@@ -1,4 +1,5 @@
 ﻿using Application.Contracts.Abstractions;
+using Application.Contracts.ExternalServices.Sms;
 using Application.Features.Auth.Dtos;
 using Application.Helpers;
 using Microsoft.AspNetCore.Identity;

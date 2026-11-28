@@ -1,4 +1,6 @@
-﻿namespace Application.Contracts.Abstractions
+﻿using Application.Contracts.ExternalServices.Sms.DTOs;
+
+namespace Application.Contracts.ExternalServices.Sms
 {
     public interface ISmsService
     {

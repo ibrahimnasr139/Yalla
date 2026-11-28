@@ -1,4 +1,4 @@
-﻿namespace Application.Common
+﻿namespace Application.Contracts.ExternalServices.Sms.DTOs
 {
     public sealed record SmsResult(bool IsSuccess, string? MessageId, string? Error)
     {

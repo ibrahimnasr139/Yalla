@@ -1,6 +1,12 @@
 ﻿using Application.Contracts.Abstractions;
+using Application.Contracts.ExternalServices.GooglePlaces;
+using Application.Contracts.ExternalServices.GoogleRoutes;
+using Application.Contracts.ExternalServices.Sms;
 using Infrastructure.Seeders;
 using Infrastructure.Services;
+using Infrastructure.Services.ExternalServices.GooglePlaces;
+using Infrastructure.Services.ExternalServices.GoogleRoutes;
+using Infrastructure.Services.ExternalServices.Sms;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using StackExchange.Redis;
@@ -77,6 +83,16 @@ namespace Infrastructure.Extensions
                .ValidateDataAnnotations()
                .ValidateOnStart();
 
+            builder.Services.AddOptions<GooglePlacesOptions>()
+               .BindConfiguration(nameof(GooglePlacesOptions))
+               .ValidateDataAnnotations()
+               .ValidateOnStart();
+
+            builder.Services.AddOptions<GoogleRoutesOptions>()
+               .BindConfiguration(nameof(GoogleRoutesOptions))
+               .ValidateDataAnnotations()
+               .ValidateOnStart();
+
             builder.Services.AddSingleton<ISmsService, FakeSmsService>();
 
             //builder.Services.AddOptions<WhySmsOptions>()
@@ -93,13 +109,19 @@ namespace Infrastructure.Extensions
             //    client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
             //});
 
+            builder.Services.AddHttpClient<IGooglePlacesService, GooglePlacesService>();
+            builder.Services.AddHttpClient<IGooglePlacePhotosService, GooglePlacePhotosService>();
+            builder.Services.AddHttpClient<IGoogleRoutesService, GoogleRoutesService>();
+
+            builder.Services.AddSingleton<IOtpRateLimitService, OtpRateLimitService>();
+
             builder.Services.AddScoped<ISeeder, Seeder>();
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
-            builder.Services.AddSingleton<IOtpRateLimitService, OtpRateLimitService>();
             builder.Services.AddScoped<ITokenProvider, TokenProvider>();
             builder.Services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
             builder.Services.AddScoped<IPassengerRepository, PassengerRepository>();
             builder.Services.AddScoped<IDevicePushTokenRepository, DevicePushTokenRepository>();
+            builder.Services.AddScoped<IDeliveryFeeCalculator, DeliveryFeeCalculator>();
         }
         private static string BuildPostgresConnectionString(IConfiguration configuration)
         {

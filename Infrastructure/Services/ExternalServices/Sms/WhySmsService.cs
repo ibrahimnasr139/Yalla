@@ -1,12 +1,12 @@
-﻿using Application.Common;
-using Application.Contracts.Abstractions;
+﻿using Application.Contracts.ExternalServices.Sms;
+using Application.Contracts.ExternalServices.Sms.DTOs;
 using Application.Helpers;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Infrastructure.Services
+namespace Infrastructure.Services.ExternalServices.Sms
 {
     internal sealed class WhySmsService : ISmsService
     {

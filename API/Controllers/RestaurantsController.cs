@@ -1,0 +1,32 @@
+﻿using Application.Common;
+using Application.Constants;
+using Application.Features.Restaurant.Queries.GetNearbyRestaurants;
+using MediatR;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace API.Controllers
+{
+    [Route("api/[controller]")]
+    [Authorize(Roles = RoleConstants.PASSENGER)]
+    [ApiController]
+    public class RestaurantsController : ControllerBase
+    {
+        private readonly IMediator _mediator;
+
+        public RestaurantsController(IMediator mediator)
+        {
+            _mediator = mediator;
+        }
+
+        [HttpGet("nearby")]
+        public async Task<IActionResult> GetNearbyRestaurants([FromQuery] GetNearbyRestaurantsQuery query, CancellationToken cancellationToken)
+        {
+            var result = await _mediator.Send(query, cancellationToken);
+            return result.Match<IActionResult>(
+                 success => Ok(success),
+                 error => StatusCode((int)error.StatusCode, new ErrorDto { Error = error.Message })
+            );
+        }
+    }
+}
