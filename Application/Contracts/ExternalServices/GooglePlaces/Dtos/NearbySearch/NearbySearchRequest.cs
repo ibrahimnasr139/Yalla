@@ -4,6 +4,6 @@
         double Latitude,
         double Longitude,
         Domain.Enums.GooglePlaceType PlaceType,
-        double Radius = 5000,
+        double Radius = 10_000,
         int MaxResultCount = 20);
 }

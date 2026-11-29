@@ -11,7 +11,5 @@ namespace Domain.Entities
         public DateTime? UpdatedAt { get; set; }
         public string UserId { get; set; } = default!;
         public ApplicationUser User { get; set; } = default!;
-        public Cart Cart { get; set; } = default!;
-        public ICollection<Order> Orders { get; set; } = [];
     }
 }

@@ -90,10 +90,14 @@ namespace Application.Features.Restaurant.Queries.GetNearbyRestaurants
                 if (route.Condition != "ROUTE_EXISTS" || route.DistanceMeters is not int distanceMeters)
                     continue;
 
+                if (distanceMeters < 0)
+                    return CaptainErrors.InvalidDistance;
+
                 if (!_deliveryFeeCalculator.IsWithinDeliveryRange(distanceMeters))
                     continue;
 
                 var deliveryFee = _deliveryFeeCalculator.Calculate(distanceMeters);
+
                 string? imageUrl = null;
                 var photoName = place.Photos?.FirstOrDefault(photo => !string.IsNullOrWhiteSpace(photo.Name))?.Name;
 

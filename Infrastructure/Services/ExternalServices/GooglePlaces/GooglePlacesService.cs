@@ -18,7 +18,6 @@ namespace Infrastructure.Services.ExternalServices.GooglePlaces
             _options = options.Value;
             _httpClient.BaseAddress = new Uri(_options.BaseUrl);
         }
-
         public async Task<NearbySearchResponse> SearchNearbyAsync(NearbySearchRequest request, CancellationToken cancellationToken)
         {
             ValidateRequest(request);
@@ -96,10 +95,7 @@ namespace Infrastructure.Services.ExternalServices.GooglePlaces
                 GooglePlaceType.RESTAURANT => "restaurant",
                 GooglePlaceType.SUPERMARKET => "supermarket",
                 GooglePlaceType.PHARMACY => "pharmacy",
-
-                _ => throw new ArgumentOutOfRangeException(
-                    nameof(type),
-                    "نوع المكان غير مدعوم.")
+                _ => throw new ArgumentOutOfRangeException(nameof(type), "نوع المكان غير مدعوم.")
             };
         }
     }
