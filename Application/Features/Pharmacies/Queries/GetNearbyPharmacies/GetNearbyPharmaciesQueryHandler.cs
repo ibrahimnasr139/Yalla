@@ -3,14 +3,13 @@ using Application.Contracts.ExternalServices.GooglePlaces;
 using Application.Contracts.ExternalServices.GooglePlaces.Dtos.NearbySearch;
 using Application.Contracts.ExternalServices.GoogleRoutes;
 using Application.Contracts.ExternalServices.GoogleRoutes.Dtos;
-using Application.Features.Pharmacies.Dtos;
 using Application.Features.Restaurant.Dtos;
 using Microsoft.AspNetCore.Identity;
 using System.Globalization;
 
 namespace Application.Features.Pharmacies.Queries.GetNearbyPharmacies
 {
-    internal sealed class GetNearbyPharmaciesQueryHandler : IRequestHandler<GetNearbyPharmaciesQuery, OneOf<IEnumerable<NearbyPharmacyDto>, Error>>
+    internal sealed class GetNearbyPharmaciesQueryHandler : IRequestHandler<GetNearbyPharmaciesQuery, OneOf<IEnumerable<PlaceDto>, Error>>
     {
         private readonly IGooglePlacesService _googlePlacesService;
         private readonly IGoogleRoutesService _googleRoutesService;
@@ -32,7 +31,7 @@ namespace Application.Features.Pharmacies.Queries.GetNearbyPharmacies
             _deliveryFeeCalculator = deliveryFeeCalculator;
         }
 
-        public async Task<OneOf<IEnumerable<NearbyPharmacyDto>, Error>> Handle(GetNearbyPharmaciesQuery request, CancellationToken cancellationToken)
+        public async Task<OneOf<IEnumerable<PlaceDto>, Error>> Handle(GetNearbyPharmaciesQuery request, CancellationToken cancellationToken)
         {
             var userId = _currentUser.UserId;
             if (userId is null)
@@ -60,7 +59,7 @@ namespace Application.Features.Pharmacies.Queries.GetNearbyPharmacies
             );
             return pharmacies;
         }
-        private async Task<List<NearbyPharmacyDto>> GetNearbyPharmaciesAsync(double latitude, double longitude, CancellationToken cancellationToken)
+        private async Task<List<PlaceDto>> GetNearbyPharmaciesAsync(double latitude, double longitude, CancellationToken cancellationToken)
         {
             var searchRequest = new NearbySearchRequest(latitude, longitude, GooglePlaceType.PHARMACY);
 
@@ -74,7 +73,7 @@ namespace Application.Features.Pharmacies.Queries.GetNearbyPharmacies
                 .Select(place => new RouteLocation(place.Location!.Latitude, place.Location.Longitude))
                 .ToList();
 
-            var places = new List<NearbyPharmacyDto>();
+            var places = new List<PlaceDto>();
 
             if (destinations.Count == 0)
                 return places;
@@ -143,7 +142,7 @@ namespace Application.Features.Pharmacies.Queries.GetNearbyPharmacies
 
                 var etaMinutes = GetDurationInMinutes(route.Duration);
 
-                places.Add(new NearbyPharmacyDto
+                places.Add(new PlaceDto
                 {
                     Id = place.Id,
                     Name = place.DisplayName!.Text!,

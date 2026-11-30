@@ -1,6 +1,6 @@
-﻿namespace Application.Features.Pharmacies.Dtos
+﻿namespace Application.Features.Restaurant.Dtos
 {
-    public sealed class NearbyPharmacyDto
+    public sealed class PlaceDto
     {
         public string Id { get; set; } = default!;
         public string Name { get; set; } = default!;

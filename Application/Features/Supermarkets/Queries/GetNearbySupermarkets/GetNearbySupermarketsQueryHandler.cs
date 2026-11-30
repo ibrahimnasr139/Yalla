@@ -3,13 +3,13 @@ using Application.Contracts.ExternalServices.GooglePlaces;
 using Application.Contracts.ExternalServices.GooglePlaces.Dtos.NearbySearch;
 using Application.Contracts.ExternalServices.GoogleRoutes;
 using Application.Contracts.ExternalServices.GoogleRoutes.Dtos;
-using Application.Features.Supermarkets.Dtos;
+using Application.Features.Restaurant.Dtos;
 using Microsoft.AspNetCore.Identity;
 using System.Globalization;
 
 namespace Application.Features.Supermarkets.Queries.GetNearbySupermarkets
 {
-    internal sealed class GetNearbySupermarketsQueryHandler : IRequestHandler<GetNearbySupermarketsQuery, OneOf<IEnumerable<NearbySupermarketDto>, Error>>
+    internal sealed class GetNearbySupermarketsQueryHandler : IRequestHandler<GetNearbySupermarketsQuery, OneOf<IEnumerable<PlaceDto>, Error>>
     {
         private readonly IGooglePlacesService _googlePlacesService;
         private readonly IGoogleRoutesService _googleRoutesService;
@@ -30,7 +30,7 @@ namespace Application.Features.Supermarkets.Queries.GetNearbySupermarkets
             _userManager = userManager;
             _deliveryFeeCalculator = deliveryFeeCalculator;
         }
-        public async Task<OneOf<IEnumerable<NearbySupermarketDto>, Error>> Handle(GetNearbySupermarketsQuery request, CancellationToken cancellationToken)
+        public async Task<OneOf<IEnumerable<PlaceDto>, Error>> Handle(GetNearbySupermarketsQuery request, CancellationToken cancellationToken)
         {
             var userId = _currentUser.UserId;
             if (userId is null)
@@ -58,7 +58,7 @@ namespace Application.Features.Supermarkets.Queries.GetNearbySupermarkets
             );
             return supermarkets;
         }
-        private async Task<List<NearbySupermarketDto>> GetNearbySupermarketsAsync(double latitude, double longitude, CancellationToken cancellationToken)
+        private async Task<List<PlaceDto>> GetNearbySupermarketsAsync(double latitude, double longitude, CancellationToken cancellationToken)
         {
             var searchRequest = new NearbySearchRequest(latitude, longitude, GooglePlaceType.SUPERMARKET);
 
@@ -72,7 +72,7 @@ namespace Application.Features.Supermarkets.Queries.GetNearbySupermarkets
                 .Select(place => new RouteLocation(place.Location!.Latitude, place.Location.Longitude))
                 .ToList();
 
-            var places = new List<NearbySupermarketDto>();
+            var places = new List<PlaceDto>();
 
             if (destinations.Count == 0)
                 return places;
@@ -141,7 +141,7 @@ namespace Application.Features.Supermarkets.Queries.GetNearbySupermarkets
 
                 var etaMinutes = GetDurationInMinutes(route.Duration);
 
-                places.Add(new NearbySupermarketDto
+                places.Add(new PlaceDto
                 {
                     Id = place.Id,
                     Name = place.DisplayName!.Text!,
@@ -162,7 +162,6 @@ namespace Application.Features.Supermarkets.Queries.GetNearbySupermarkets
 
             return places;
         }
-
         private static int? GetDurationInMinutes(string? duration)
         {
             if (string.IsNullOrWhiteSpace(duration) || !duration.EndsWith('s'))

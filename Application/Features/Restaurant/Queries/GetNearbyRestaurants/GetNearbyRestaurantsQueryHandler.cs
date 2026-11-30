@@ -9,7 +9,7 @@ using System.Globalization;
 
 namespace Application.Features.Restaurant.Queries.GetNearbyRestaurants
 {
-    internal sealed class GetNearbyRestaurantsQueryHandler : IRequestHandler<GetNearbyRestaurantsQuery, OneOf<IEnumerable<NearbyRestaurantDto>, Error>>
+    internal sealed class GetNearbyRestaurantsQueryHandler : IRequestHandler<GetNearbyRestaurantsQuery, OneOf<IEnumerable<PlaceDto>, Error>>
     {
         private readonly IGooglePlacesService _googlePlacesService;
         private readonly IGoogleRoutesService _googleRoutesService;
@@ -30,7 +30,7 @@ namespace Application.Features.Restaurant.Queries.GetNearbyRestaurants
             _deliveryFeeCalculator = deliveryFeeCalculator;
             _hybridCache = hybridCache;
         }
-        public async Task<OneOf<IEnumerable<NearbyRestaurantDto>, Error>> Handle(GetNearbyRestaurantsQuery request, CancellationToken cancellationToken)
+        public async Task<OneOf<IEnumerable<PlaceDto>, Error>> Handle(GetNearbyRestaurantsQuery request, CancellationToken cancellationToken)
         {
             var userId = _currentUser.UserId;
             if (userId is null)
@@ -62,7 +62,7 @@ namespace Application.Features.Restaurant.Queries.GetNearbyRestaurants
             return restaurants;
         }
 
-        private async Task<List<NearbyRestaurantDto>> GetNearbyRestaurantsAsync(double latitude, double longitude, CancellationToken cancellationToken)
+        private async Task<List<PlaceDto>> GetNearbyRestaurantsAsync(double latitude, double longitude, CancellationToken cancellationToken)
         {
             var searchRequest = new NearbySearchRequest(latitude, longitude, GooglePlaceType.RESTAURANT);
 
@@ -76,7 +76,7 @@ namespace Application.Features.Restaurant.Queries.GetNearbyRestaurants
                 .Select(place => new RouteLocation(place.Location!.Latitude, place.Location.Longitude))
                 .ToList();
 
-            var places = new List<NearbyRestaurantDto>();
+            var places = new List<PlaceDto>();
 
             if (destinations.Count == 0)
                 return places;
@@ -145,7 +145,7 @@ namespace Application.Features.Restaurant.Queries.GetNearbyRestaurants
 
                 var etaMinutes = GetDurationInMinutes(route.Duration);
 
-                places.Add(new NearbyRestaurantDto
+                places.Add(new PlaceDto
                 {
                     Id = place.Id,
                     Name = place.DisplayName!.Text!,

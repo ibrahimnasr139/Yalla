@@ -1,5 +1,6 @@
 ﻿using Application.Contracts.ExternalServices.GooglePlaces;
 using Application.Contracts.ExternalServices.GooglePlaces.Dtos.NearbySearch;
+using Application.Contracts.ExternalServices.GooglePlaces.Dtos.TextSearch;
 using Domain.Enums;
 using Microsoft.Extensions.Options;
 using System.Text.Json;
@@ -11,6 +12,7 @@ namespace Infrastructure.Services.ExternalServices.GooglePlaces
         private readonly HttpClient _httpClient;
         private readonly GooglePlacesOptions _options;
         private const string NearbySearchEndpoint = "./places:searchNearby";
+        private const string TextSearchEndpoint = "./places:searchText";
         private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
         public GooglePlacesService(HttpClient httpClient, IOptions<GooglePlacesOptions> options)
         {
@@ -20,7 +22,7 @@ namespace Infrastructure.Services.ExternalServices.GooglePlaces
         }
         public async Task<NearbySearchResponse> SearchNearbyAsync(NearbySearchRequest request, CancellationToken cancellationToken)
         {
-            ValidateRequest(request);
+            ValidateNearbySearchRequest(request);
 
             using var httpRequest = new HttpRequestMessage(HttpMethod.Post, NearbySearchEndpoint);
 
@@ -57,6 +59,51 @@ namespace Infrastructure.Services.ExternalServices.GooglePlaces
             var result = await response.Content.ReadFromJsonAsync<NearbySearchResponse>(JsonOptions, cancellationToken);
             return result ?? new NearbySearchResponse();
         }
+        public async Task<TextSearchResponse> SearchTextAsync(TextSearchRequest request, CancellationToken cancellationToken)
+        {
+            ValidateTextSearchRequest(request);
+
+            using var httpRequest = new HttpRequestMessage(HttpMethod.Post, TextSearchEndpoint);
+
+            httpRequest.Headers.Add("X-Goog-Api-Key", _options.ApiKey);
+
+            httpRequest.Headers.Add("X-Goog-FieldMask", GetTextSearchFieldMask());
+
+            object? locationBias = request.Latitude.HasValue
+                ? new
+                {
+                    circle = new
+                    {
+                        center = new
+                        {
+                            latitude = request.Latitude.Value,
+                            longitude = request.Longitude!.Value
+                        },
+                        radius = request.Radius!.Value
+                    }
+                } : null;
+
+            var requestBody = new
+            {
+                textQuery = request.TextQuery,
+                pageSize = request.PageSize,
+                pageToken = request.PageToken,
+                locationBias,
+                languageCode = "ar",
+                regionCode = "EG"
+            };
+
+            httpRequest.Content = JsonContent.Create(requestBody, options: JsonOptions);
+
+            using var response = await _httpClient.SendAsync(httpRequest, cancellationToken);
+
+            response.EnsureSuccessStatusCode();
+
+            var result = await response.Content.ReadFromJsonAsync<TextSearchResponse>(JsonOptions, cancellationToken);
+
+            return result ?? new TextSearchResponse();
+        }
+
         private static string GetNearbySearchFieldMask()
         {
             return string.Join(",",
@@ -72,7 +119,7 @@ namespace Infrastructure.Services.ExternalServices.GooglePlaces
                 "places.photos",
                 "places.currentOpeningHours.openNow");
         }
-        private static void ValidateRequest(NearbySearchRequest request)
+        private static void ValidateNearbySearchRequest(NearbySearchRequest request)
         {
             ArgumentNullException.ThrowIfNull(request, "طلب البحث لا يمكن أن يكون فارغًا.");
 
@@ -88,6 +135,51 @@ namespace Infrastructure.Services.ExternalServices.GooglePlaces
             if (request.MaxResultCount is < 1 or > 20)
                 throw new ArgumentOutOfRangeException(nameof(request.MaxResultCount), "عدد النتائج يجب أن يكون بين 1 و20.");
         }
+        private static string GetTextSearchFieldMask()
+        {
+            return string.Join(",",
+                "places.id",
+                "places.displayName",
+                "places.formattedAddress",
+                "places.location",
+                "places.primaryType",
+                "places.primaryTypeDisplayName",
+                "places.types",
+                "places.rating",
+                "places.userRatingCount",
+                "places.photos",
+                "places.currentOpeningHours.openNow",
+                "nextPageToken");
+        }
+        private static void ValidateTextSearchRequest(TextSearchRequest request)
+        {
+            ArgumentNullException.ThrowIfNull(request);
+
+            if (string.IsNullOrWhiteSpace(request.TextQuery))
+                throw new ArgumentException("نص البحث مطلوب.", nameof(request.TextQuery));
+
+            if (request.PageSize is < 1 or > 20)
+                throw new ArgumentOutOfRangeException(nameof(request.PageSize), "عدد النتائج يجب أن يكون بين 1 و20.");
+
+            var hasLatitude = request.Latitude.HasValue;
+            var hasLongitude = request.Longitude.HasValue;
+            var hasRadius = request.Radius.HasValue;
+
+            if (hasLatitude != hasLongitude || hasLatitude != hasRadius)
+                throw new ArgumentException("يجب إرسال Latitude وLongitude وRadius معًا.");
+
+            if (!hasLatitude)
+                return;
+
+            if (request.Latitude is < -90 or > 90)
+                throw new ArgumentOutOfRangeException(nameof(request.Latitude));
+
+            if (request.Longitude is < -180 or > 180)
+                throw new ArgumentOutOfRangeException(nameof(request.Longitude));
+
+            if (request.Radius is <= 0 or > 50_000)
+                throw new ArgumentOutOfRangeException(nameof(request.Radius));
+        }
         private static string GetGooglePlaceType(GooglePlaceType type)
         {
             return type switch
@@ -95,6 +187,8 @@ namespace Infrastructure.Services.ExternalServices.GooglePlaces
                 GooglePlaceType.RESTAURANT => "restaurant",
                 GooglePlaceType.SUPERMARKET => "supermarket",
                 GooglePlaceType.PHARMACY => "pharmacy",
+                GooglePlaceType.BAKERY => "bakery",
+                GooglePlaceType.PRODUCE => "produce",
                 _ => throw new ArgumentOutOfRangeException(nameof(type), "نوع المكان غير مدعوم.")
             };
         }

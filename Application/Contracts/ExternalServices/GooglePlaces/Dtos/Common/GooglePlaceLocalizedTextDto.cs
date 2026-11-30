@@ -1,4 +1,4 @@
-﻿namespace Application.Contracts.ExternalServices.GooglePlaces.Dtos.NearbySearch
+﻿namespace Application.Contracts.ExternalServices.GooglePlaces.Dtos.Common
 {
     public sealed class GooglePlaceLocalizedTextDto
     {

@@ -4,6 +4,8 @@
     {
         RESTAURANT,
         SUPERMARKET,
-        PHARMACY
+        PHARMACY,
+        PRODUCE,
+        BAKERY
     }
 }

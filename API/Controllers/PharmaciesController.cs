@@ -1,4 +1,5 @@
-﻿using Application.Constants;
+﻿using Application.Common;
+using Application.Constants;
 using Application.Features.Pharmacies.Queries.GetNearbyPharmacies;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -23,7 +24,7 @@ namespace API.Controllers
             var result = await _mediator.Send(query, cancellationToken);
             return result.Match<IActionResult>(
                 pharmacies => Ok(pharmacies),
-                error => BadRequest(new { message = error.Message })
+                error => StatusCode((int)error.StatusCode, new ErrorDto { Error = error.Message })
             );
         }
     }
