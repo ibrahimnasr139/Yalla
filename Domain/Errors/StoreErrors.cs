@@ -15,5 +15,14 @@ namespace Domain.Errors
 
         public static Error InvalidLimit =>
             new("Stores.InvalidLimit", "الحد الأقصى للنتائج غير صالح.", HttpStatusCode.BadRequest);
+        
+        public static Error StoreNotFound =>
+            new("Stores.StoreNotFound", "المتجر غير موجود.", HttpStatusCode.NotFound);
+
+        public static Error PlaceLocationNotFound =>
+            new("Stores.PlaceLocationNotFound", "إحداثيات الموقع للمتجر غير موجودة.", HttpStatusCode.NotFound);
+
+        public static Error RouteNotFound =>
+            new("Stores.RouteNotFound", "لا يمكن العثور على طريق من موقعك إلى المتجر.", HttpStatusCode.NotFound);
     }
 }

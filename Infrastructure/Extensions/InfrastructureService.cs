@@ -122,6 +122,7 @@ namespace Infrastructure.Extensions
             builder.Services.AddScoped<IPassengerRepository, PassengerRepository>();
             builder.Services.AddScoped<IDevicePushTokenRepository, DevicePushTokenRepository>();
             builder.Services.AddScoped<IDeliveryFeeCalculator, DeliveryFeeCalculator>();
+            builder.Services.AddScoped<IRestaurantRepository, RestaurantRepository>();
         }
         private static string BuildPostgresConnectionString(IConfiguration configuration)
         {

@@ -1,8 +1,10 @@
 ﻿using Application.Contracts.ExternalServices.GooglePlaces;
 using Application.Contracts.ExternalServices.GooglePlaces.Dtos.NearbySearch;
+using Application.Contracts.ExternalServices.GooglePlaces.Dtos.PlaceDetails;
 using Application.Contracts.ExternalServices.GooglePlaces.Dtos.TextSearch;
 using Domain.Enums;
 using Microsoft.Extensions.Options;
+using System.Globalization;
 using System.Text.Json;
 
 namespace Infrastructure.Services.ExternalServices.GooglePlaces
@@ -13,6 +15,7 @@ namespace Infrastructure.Services.ExternalServices.GooglePlaces
         private readonly GooglePlacesOptions _options;
         private const string NearbySearchEndpoint = "./places:searchNearby";
         private const string TextSearchEndpoint = "./places:searchText";
+        private const string PlaceDetailsEndpoint = "./places/{0}";
         private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
         public GooglePlacesService(HttpClient httpClient, IOptions<GooglePlacesOptions> options)
         {
@@ -103,6 +106,25 @@ namespace Infrastructure.Services.ExternalServices.GooglePlaces
 
             return result ?? new TextSearchResponse();
         }
+        public async Task<PlaceDetailsResponse> GetPlaceDetailsAsync(string placeId, CancellationToken cancellationToken)
+        {
+            ValidatePlaceDetailsRequest(placeId);
+
+            var endpoint = string.Format(CultureInfo.InvariantCulture, PlaceDetailsEndpoint, Uri.EscapeDataString(placeId));
+
+            using var httpRequest = new HttpRequestMessage(HttpMethod.Get, endpoint);
+
+            httpRequest.Headers.Add("X-Goog-Api-Key", _options.ApiKey);
+            httpRequest.Headers.Add("X-Goog-FieldMask", GetPlaceDetailsFieldMask());
+
+            using var response = await _httpClient.SendAsync(httpRequest, cancellationToken);
+
+            response.EnsureSuccessStatusCode();
+
+            var result = await response.Content.ReadFromJsonAsync<PlaceDetailsResponse>(JsonOptions, cancellationToken);
+
+            return result ?? new PlaceDetailsResponse();
+        }
 
         private static string GetNearbySearchFieldMask()
         {
@@ -135,6 +157,7 @@ namespace Infrastructure.Services.ExternalServices.GooglePlaces
             if (request.MaxResultCount is < 1 or > 20)
                 throw new ArgumentOutOfRangeException(nameof(request.MaxResultCount), "عدد النتائج يجب أن يكون بين 1 و20.");
         }
+
         private static string GetTextSearchFieldMask()
         {
             return string.Join(",",
@@ -180,6 +203,28 @@ namespace Infrastructure.Services.ExternalServices.GooglePlaces
             if (request.Radius is <= 0 or > 50_000)
                 throw new ArgumentOutOfRangeException(nameof(request.Radius));
         }
+
+        private static void ValidatePlaceDetailsRequest(string placeId)
+        {
+            if (string.IsNullOrWhiteSpace(placeId))
+                throw new ArgumentException("Google Place ID is required.", nameof(placeId));
+        }
+        private static string GetPlaceDetailsFieldMask()
+        {
+            return string.Join(",",
+                "id",
+                "displayName",
+                "formattedAddress",
+                "location",
+                "primaryTypeDisplayName",
+                "rating",
+                "userRatingCount",
+                "nationalPhoneNumber",
+                "internationalPhoneNumber",
+                "photos",
+                "currentOpeningHours.openNow");
+        }
+
         private static string GetGooglePlaceType(GooglePlaceType type)
         {
             return type switch
