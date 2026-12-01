@@ -1,4 +1,4 @@
-﻿using Application.Contracts.ExternalServices.GooglePlaces.Dtos.Common;
+﻿using Application.Contracts.ExternalServices.Google.Places.Dtos.Common;
 
 namespace Application.Features.Places.Dtos
 {

@@ -1,5 +1,5 @@
-﻿using Application.Contracts.ExternalServices.GooglePlaces;
-using Application.Contracts.ExternalServices.GooglePlaces.Dtos.Common;
+﻿using Application.Contracts.ExternalServices.Google.Places;
+using Application.Contracts.ExternalServices.Google.Places.Dtos.Common;
 using Application.Features.Places.Dtos;
 using Microsoft.AspNetCore.Identity;
 

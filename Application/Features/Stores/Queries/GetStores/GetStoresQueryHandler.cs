@@ -1,14 +1,15 @@
 ﻿using Application.Contracts.Abstractions;
-using Application.Contracts.ExternalServices.GooglePlaces;
-using Application.Contracts.ExternalServices.GooglePlaces.Dtos.Common;
-using Application.Contracts.ExternalServices.GooglePlaces.Dtos.NearbySearch;
-using Application.Contracts.ExternalServices.GooglePlaces.Dtos.TextSearch;
-using Application.Contracts.ExternalServices.GoogleRoutes;
-using Application.Contracts.ExternalServices.GoogleRoutes.Dtos;
+using Application.Contracts.ExternalServices.Google.Routes;
+using Application.Contracts.ExternalServices.Google.Places;
+using Application.Contracts.ExternalServices.Google.Places.Dtos.Common;
+using Application.Contracts.ExternalServices.Google.Places.Dtos.NearbySearch;
+using Application.Contracts.ExternalServices.Google.Places.Dtos.TextSearch;
+using Application.Contracts.ExternalServices.Google.Routes.Dtos;
 using Application.Features.Restaurant.Dtos;
 using Microsoft.AspNetCore.Identity;
 using System.Globalization;
 using System.Text;
+using Application.Helpers;
 
 namespace Application.Features.Stores.Queries.GetStores
 {
@@ -49,7 +50,7 @@ namespace Application.Features.Stores.Queries.GetStores
             if (!user.IsActive)
                 return UserErrors.AccountDisabled;
 
-            if (!IsValidLocation(request.Lat, request.Lang))
+            if (!IsValidLocationHelper.IsValidLocation(request.Lat, request.Lang))
                 return StoreErrors.InvalidLocation;
 
             if (!IsValidSort(request.Sort))
@@ -275,10 +276,6 @@ namespace Application.Features.Stores.Queries.GetStores
             return double.TryParse(duration, NumberStyles.Float, CultureInfo.InvariantCulture, out var seconds)
                 ? seconds
                 : null;
-        }
-        private static bool IsValidLocation(double lat, double lng)
-        {
-            return double.IsFinite(lat) && double.IsFinite(lng) && lat is >= -90 and <= 90 && lng is >= -180 and <= 180;
         }
         private static bool IsValidSort(string? sort)
         {

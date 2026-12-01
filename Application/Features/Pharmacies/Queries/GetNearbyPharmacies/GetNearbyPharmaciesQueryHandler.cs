@@ -1,8 +1,8 @@
 ﻿using Application.Contracts.Abstractions;
-using Application.Contracts.ExternalServices.GooglePlaces;
-using Application.Contracts.ExternalServices.GooglePlaces.Dtos.NearbySearch;
-using Application.Contracts.ExternalServices.GoogleRoutes;
-using Application.Contracts.ExternalServices.GoogleRoutes.Dtos;
+using Application.Contracts.ExternalServices.Google.Routes;
+using Application.Contracts.ExternalServices.Google.Places;
+using Application.Contracts.ExternalServices.Google.Places.Dtos.NearbySearch;
+using Application.Contracts.ExternalServices.Google.Routes.Dtos;
 using Application.Features.Restaurant.Dtos;
 using Microsoft.AspNetCore.Identity;
 using System.Globalization;

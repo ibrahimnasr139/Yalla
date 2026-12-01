@@ -1,6 +1,7 @@
-﻿using Application.Contracts.ExternalServices.GooglePlaces;
-using Application.Contracts.ExternalServices.GooglePlaces.Dtos.TextSearch;
+﻿using Application.Contracts.ExternalServices.Google.Places;
+using Application.Contracts.ExternalServices.Google.Places.Dtos.TextSearch;
 using Application.Features.Places.Dtos;
+using Application.Helpers;
 using Microsoft.AspNetCore.Identity;
 
 namespace Application.Features.Places.Queries.AutocompletePlace
@@ -33,7 +34,7 @@ namespace Application.Features.Places.Queries.AutocompletePlace
             if (!user.IsActive)
                 return UserErrors.AccountDisabled;
 
-            if (!IsValidLocation(request.Lat, request.Lng))
+            if (!IsValidLocationHelper.IsValidLocation(request.Lat, request.Lng))
                 return StoreErrors.InvalidLocation;
 
             var searchRequest = new TextSearchRequest
@@ -53,10 +54,6 @@ namespace Application.Features.Places.Queries.AutocompletePlace
                 .ToList();
             return new PlaceAutocompleteDto(items);
 
-        }
-        private static bool IsValidLocation(double lat, double lng)
-        {
-            return double.IsFinite(lat) && double.IsFinite(lng) && lat is >= -90 and <= 90 && lng is >= -180 and <= 180;
         }
     }
 }

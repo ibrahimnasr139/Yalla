@@ -1,10 +1,11 @@
 ﻿using Application.Contracts.Abstractions;
-using Application.Contracts.ExternalServices.GooglePlaces;
-using Application.Contracts.ExternalServices.GoogleRoutes;
-using Application.Contracts.ExternalServices.GoogleRoutes.Dtos;
+using Application.Contracts.ExternalServices.Google.Routes;
+using Application.Contracts.ExternalServices.Google.Places;
+using Application.Contracts.ExternalServices.Google.Routes.Dtos;
 using Application.Contracts.Repositories;
 using Application.Features.Stores.Dtos;
 using Microsoft.AspNetCore.Identity;
+using Application.Helpers;
 
 namespace Application.Features.Stores.Queries.GetStoreById
 {
@@ -43,7 +44,7 @@ namespace Application.Features.Stores.Queries.GetStoreById
             if (!user.IsActive)
                 return UserErrors.AccountDisabled;
 
-            if (!IsValidLocation(request.Lat, request.Lng))
+            if (!IsValidLocationHelper.IsValidLocation(request.Lat, request.Lng))
                 return StoreErrors.InvalidLocation;
 
             var hasMenu = await _restaurantRepository.RestaurantHasMenuAsync(request.StoreId, cancellationToken);
@@ -121,10 +122,6 @@ namespace Application.Features.Stores.Queries.GetStoreById
                 DistanceMeters = distance,
                 HasMenu = hasMenu
             };
-        }
-        private static bool IsValidLocation(double lat, double lng)
-        {
-            return double.IsFinite(lat) && double.IsFinite(lng) && lat is >= -90 and <= 90 && lng is >= -180 and <= 180;
         }
     }
 }

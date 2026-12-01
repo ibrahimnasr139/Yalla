@@ -25,10 +25,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Features\Pharmacies\Commands\" />
     <Folder Include="Features\Pharmacies\Dtos\" />
-    <Folder Include="Features\Restaurant\Commands\" />
-    <Folder Include="Features\Supermarkets\Commands\" />
     <Folder Include="Features\Supermarkets\Dtos\" />
   </ItemGroup>
 
