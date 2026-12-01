@@ -64,7 +64,6 @@ namespace Infrastructure.Services.ExternalServices.GoogleRoutes
                             }
                         }
                     }),
-
                     travelMode = request.TravelMode,
                     routingPreference = request.RoutingPreference
                 },

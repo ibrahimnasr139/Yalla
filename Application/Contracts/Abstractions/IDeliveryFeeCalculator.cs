@@ -3,6 +3,6 @@
     public interface IDeliveryFeeCalculator
     {
         bool IsWithinDeliveryRange(int distanceMeters);
-        decimal Calculate(int distanceMeters);
+        int Calculate(int distanceMeters);
     }
 }

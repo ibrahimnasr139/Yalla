@@ -2,6 +2,6 @@
 {
     public interface IRestaurantRepository
     {
-        Task<Restaurant?> GetRestaurantByGooglePlaceIdAsync(string googlePlaceId, CancellationToken cancellationToken);
+        Task<bool> RestaurantHasMenuAsync(string googlePlaceId, CancellationToken cancellationToken);
     }
 }

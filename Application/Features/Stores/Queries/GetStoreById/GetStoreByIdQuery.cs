@@ -2,5 +2,5 @@
 
 namespace Application.Features.Stores.Queries.GetStoreById
 {
-    public sealed record GetStoreByIdQuery(string StoreId, double? Lat, double? Lng) : IRequest<OneOf<StoreDto, Error>>;
+    public sealed record GetStoreByIdQuery(string StoreId, double Lat, double Lng) : IRequest<OneOf<StoreDto, Error>>;
 }

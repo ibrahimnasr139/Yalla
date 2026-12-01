@@ -32,9 +32,9 @@ namespace API.Controllers
 
 
         [HttpGet("{storeId}")]
-        public async Task<IActionResult> GetStoreById([FromRoute] string storeId, [FromQuery] double? lat, double? lng, CancellationToken cancellationToken)
+        public async Task<IActionResult> GetStoreById([FromRoute] string storeId, [FromQuery] double lat, [FromQuery] double lng, CancellationToken cancellationToken)
         {
-            var result = await _mediator.Send(new GetStoreByIdQuery(storeId, lat, lng), cancellationToken); 
+            var result = await _mediator.Send(new GetStoreByIdQuery(storeId, lat, lng), cancellationToken);
             return result.Match<IActionResult>(
                 store => Ok(store),
                 error => StatusCode((int)error.StatusCode, new ErrorDto { Error = error.Message })

@@ -43,16 +43,14 @@ namespace Application.Features.Stores.Queries.GetStoreById
             if (!user.IsActive)
                 return UserErrors.AccountDisabled;
 
-            if (request.Lat.HasValue && !IsValidLocation(request.Lat.Value, request.Lng!.Value))
+            if (!IsValidLocation(request.Lat, request.Lng))
                 return StoreErrors.InvalidLocation;
 
-            var restaurant = await _restaurantRepository.GetRestaurantByGooglePlaceIdAsync(request.StoreId, cancellationToken);
-            if (restaurant is null)
-                return StoreErrors.StoreNotFound;
+            var hasMenu = await _restaurantRepository.RestaurantHasMenuAsync(request.StoreId, cancellationToken);
 
-            var place = await _googlePlacesService.GetPlaceDetailsAsync(restaurant.GooglePlaceId, cancellationToken);
+            var place = await _googlePlacesService.GetPlaceDetailsAsync(request.StoreId, cancellationToken);
 
-            string? imageUrl = restaurant.LogoUrl;
+            string? imageUrl = null;
             var photoName = place.Photos?.FirstOrDefault(x => !string.IsNullOrWhiteSpace(x.Name))?.Name;
             if (!string.IsNullOrWhiteSpace(photoName))
             {
@@ -64,45 +62,35 @@ namespace Application.Features.Stores.Queries.GetStoreById
                 {
                 }
             }
+            
+            if (place.Location is null)
+                return StoreErrors.PlaceLocationNotFound;
 
-            var distanceMeters = 0;
-            var deliveryFeePiastres = 0;
-            if (request.Lat.HasValue)
+            var routeRequest = new RouteMatrixRequest
             {
-                if (place.Location is null)
-                    return StoreErrors.PlaceLocationNotFound;
+                Origin = new RouteLocation(request.Lat, request.Lng),
+                Destinations = new List<RouteLocation> { new(place.Location.Latitude, place.Location.Longitude) }
+            };
+            var routes = await _googleRoutesService.ComputeRouteMatrixAsync(routeRequest, cancellationToken);
+            if (routes is null)
+                return StoreErrors.RouteNotFound;
 
-                var routeRequest = new RouteMatrixRequest
-                {
-                    Origin = new RouteLocation(request.Lat.Value, request.Lng!.Value),
-                    Destinations =
-                    [
-                        new RouteLocation(place.Location.Latitude, place.Location.Longitude)
-                    ]
-                };
+            var route = routes.FirstOrDefault(r => r.DestinationIndex == 0);
+            if (route is null || route.Condition != "ROUTE_EXISTS")
+                return StoreErrors.RouteNotFound;
 
-                var routes = await _googleRoutesService.ComputeRouteMatrixAsync(routeRequest, cancellationToken);
+            if (route.DistanceMeters is not int distance || distance < 0)
+                return StoreErrors.InvalidLocation;
 
-                var route = routes.FirstOrDefault(x => x.DestinationIndex == 0);
-                if (route is null || route.Condition != "ROUTE_EXISTS")
-                    return StoreErrors.RouteNotFound;
-
-                if (route.DistanceMeters is not int distance || distance < 0)
-                    return StoreErrors.InvalidLocation;
-
-                distanceMeters = distance;
-                if (_deliveryFeeCalculator.IsWithinDeliveryRange(distanceMeters))
-                {
-                    var deliveryFee = _deliveryFeeCalculator.Calculate(distanceMeters);
-                    deliveryFeePiastres = decimal.ToInt32(decimal.Round(deliveryFee * 100m, 0, MidpointRounding.AwayFromZero));
-                }
-            }
+            int deliveryFeePiastres = 0;
+            if (_deliveryFeeCalculator.IsWithinDeliveryRange(distance))
+                deliveryFeePiastres = _deliveryFeeCalculator.Calculate(distance);
 
             var isOpen = place.CurrentOpeningHours?.OpenNow;
-            var response = new StoreDto
+            return new StoreDto
             {
-                Id = place.Id ?? restaurant.GooglePlaceId,
-                Name = place.DisplayName?.Text ?? restaurant.Name,
+                Id = request.StoreId,
+                Name = place.DisplayName?.Text!,
                 Category = place.PrimaryTypeDisplayName?.Text!,
                 Cuisine = string.Empty,
                 Rating = place.Rating ?? 0,
@@ -130,11 +118,9 @@ namespace Application.Features.Stores.Queries.GetStoreById
                     },
                 Phone = place.NationalPhoneNumber ?? place.InternationalPhoneNumber ?? string.Empty,
                 DeliveryFeePiastres = deliveryFeePiastres,
-                DistanceMeters = distanceMeters,
-                HasMenu = restaurant.Menu is { IsActive: true }
+                DistanceMeters = distance,
+                HasMenu = hasMenu
             };
-
-            return response;
         }
         private static bool IsValidLocation(double lat, double lng)
         {
