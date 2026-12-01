@@ -50,7 +50,7 @@ namespace Application.Features.Stores.Queries.GetStores
             if (!user.IsActive)
                 return UserErrors.AccountDisabled;
 
-            if (!IsValidLocationHelper.IsValidLocation(request.Lat, request.Lang))
+            if (!IsValidLocationHelper.IsValidLocation(request.Lat, request.Lng))
                 return StoreErrors.InvalidLocation;
 
             if (!IsValidSort(request.Sort))
@@ -83,7 +83,7 @@ namespace Application.Features.Stores.Queries.GetStores
 
             var routeRequest = new RouteMatrixRequest
             {
-                Origin = new RouteLocation(request.Lat, request.Lang),
+                Origin = new RouteLocation(request.Lat, request.Lng),
                 Destinations = validPlaces.Select(place => new RouteLocation
                 (
                     place.Location!.Latitude,
@@ -201,7 +201,7 @@ namespace Application.Features.Stores.Queries.GetStores
                         PageSize = GooglePageSize,
                         PageToken = googlePageToken,
                         Latitude = request.Lat,
-                        Longitude = request.Lang,
+                        Longitude = request.Lng,
                         Radius = SearchRadius
                     };
 
@@ -215,7 +215,7 @@ namespace Application.Features.Stores.Queries.GetStores
 
                 return allPlaces.DistinctBy(place => place.Id).ToList();
             }
-            var nearbyRequest = new NearbySearchRequest(request.Lat, request.Lang, category);
+            var nearbyRequest = new NearbySearchRequest(request.Lat, request.Lng, category);
             var nearbyResponse = await _googlePlacesService.SearchNearbyAsync(nearbyRequest, cancellationToken);
             return nearbyResponse.Places ?? [];
         }
