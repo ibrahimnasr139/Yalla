@@ -48,7 +48,7 @@ namespace Application.Features.Stores.Queries.GetStoreById
 
             var hasMenu = await _restaurantRepository.RestaurantHasMenuAsync(request.StoreId, cancellationToken);
 
-            var place = await _googlePlacesService.GetPlaceDetailsAsync(request.StoreId, cancellationToken);
+            var place = await _googlePlacesService.GetPlaceDetailsAsync(request.StoreId, null, cancellationToken);
 
             string? imageUrl = null;
             var photoName = place.Photos?.FirstOrDefault(x => !string.IsNullOrWhiteSpace(x.Name))?.Name;
@@ -62,7 +62,7 @@ namespace Application.Features.Stores.Queries.GetStoreById
                 {
                 }
             }
-            
+
             if (place.Location is null)
                 return StoreErrors.PlaceLocationNotFound;
 

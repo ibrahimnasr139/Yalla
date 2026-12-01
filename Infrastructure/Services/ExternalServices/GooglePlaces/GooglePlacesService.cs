@@ -1,5 +1,4 @@
 ﻿using Application.Contracts.ExternalServices.GooglePlaces;
-using Application.Contracts.ExternalServices.GooglePlaces.Dtos.Autocomplete;
 using Application.Contracts.ExternalServices.GooglePlaces.Dtos.NearbySearch;
 using Application.Contracts.ExternalServices.GooglePlaces.Dtos.PlaceDetails;
 using Application.Contracts.ExternalServices.GooglePlaces.Dtos.TextSearch;
@@ -17,7 +16,6 @@ namespace Infrastructure.Services.ExternalServices.GooglePlaces
         private const string NearbySearchEndpoint = "./places:searchNearby";
         private const string TextSearchEndpoint = "./places:searchText";
         private const string PlaceDetailsEndpoint = "./places/{0}";
-        private const string AutocompleteEndpoint = "./places:autocomplete";
         private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
         public GooglePlacesService(HttpClient httpClient, IOptions<GooglePlacesOptions> options)
         {
@@ -71,11 +69,23 @@ namespace Infrastructure.Services.ExternalServices.GooglePlaces
             using var httpRequest = new HttpRequestMessage(HttpMethod.Post, TextSearchEndpoint);
 
             httpRequest.Headers.Add("X-Goog-Api-Key", _options.ApiKey);
-
             httpRequest.Headers.Add("X-Goog-FieldMask", GetTextSearchFieldMask());
 
-            object? locationBias = request.Latitude.HasValue
-                ? new
+            var requestBody = new Dictionary<string, object?>
+            {
+                ["textQuery"] = request.TextQuery.Trim(),
+                ["pageSize"] = request.PageSize,
+                ["languageCode"] = "ar",
+                ["regionCode"] = "EG"
+            };
+
+            if (!string.IsNullOrWhiteSpace(request.PageToken))
+                requestBody["pageToken"] = request.PageToken;
+
+            if (request.Latitude.HasValue)
+            {
+                requestBody["rankPreference"] = "DISTANCE";
+                requestBody["locationBias"] = new
                 {
                     circle = new
                     {
@@ -86,33 +96,23 @@ namespace Infrastructure.Services.ExternalServices.GooglePlaces
                         },
                         radius = request.Radius!.Value
                     }
-                } : null;
-
-            var requestBody = new
-            {
-                textQuery = request.TextQuery,
-                pageSize = request.PageSize,
-                pageToken = request.PageToken,
-                locationBias,
-                languageCode = "ar",
-                regionCode = "EG"
-            };
+                };
+            }
 
             httpRequest.Content = JsonContent.Create(requestBody, options: JsonOptions);
-
             using var response = await _httpClient.SendAsync(httpRequest, cancellationToken);
-
             response.EnsureSuccessStatusCode();
-
             var result = await response.Content.ReadFromJsonAsync<TextSearchResponse>(JsonOptions, cancellationToken);
-
             return result ?? new TextSearchResponse();
         }
-        public async Task<PlaceDetailsResponse> GetPlaceDetailsAsync(string placeId, CancellationToken cancellationToken)
+        public async Task<PlaceDetailsResponse> GetPlaceDetailsAsync(string placeId, string? sessionToken, CancellationToken cancellationToken)
         {
             ValidatePlaceDetailsRequest(placeId);
 
             var endpoint = string.Format(CultureInfo.InvariantCulture, PlaceDetailsEndpoint, Uri.EscapeDataString(placeId));
+
+            if (!string.IsNullOrWhiteSpace(sessionToken))
+                endpoint += $"?sessionToken={Uri.EscapeDataString(sessionToken)}";
 
             using var httpRequest = new HttpRequestMessage(HttpMethod.Get, endpoint);
 
@@ -126,70 +126,6 @@ namespace Infrastructure.Services.ExternalServices.GooglePlaces
             var result = await response.Content.ReadFromJsonAsync<PlaceDetailsResponse>(JsonOptions, cancellationToken);
 
             return result ?? new PlaceDetailsResponse();
-        }
-        public async Task<IEnumerable<PlaceAutocompleteSuggestionDto>> AutocompleteAsync(PlaceAutocompleteRequest request, CancellationToken cancellationToken)
-        {
-            ValidateAutocompleteRequest(request);
-
-            const int restrictionRadius = 10_000;
-
-            var latitude = request.Latitude!.Value;
-            var longitude = request.Longitude!.Value;
-
-            var requestBody = new Dictionary<string, object?>
-            {
-                ["input"] = request.Input.Trim(),
-                ["includedRegionCodes"] = new[] { "eg" },
-                ["languageCode"] = "ar",
-                ["regionCode"] = "EG",
-
-                ["locationRestriction"] = new
-                {
-                    circle = new
-                    {
-                        center = new
-                        {
-                            latitude,
-                            longitude
-                        },
-                        radius = restrictionRadius
-                    }
-                },
-                ["origin"] = new
-                {
-                    latitude,
-                    longitude
-                }
-            };
-
-            if (!string.IsNullOrWhiteSpace(request.SessionToken))
-                requestBody["sessionToken"] = request.SessionToken;
-
-            using var httpRequest = new HttpRequestMessage(HttpMethod.Post, AutocompleteEndpoint);
-
-            httpRequest.Headers.Add("X-Goog-Api-Key", _options.ApiKey);
-
-            httpRequest.Headers.Add("X-Goog-FieldMask", GetAutocompleteFieldMask());
-
-            httpRequest.Content = JsonContent.Create(requestBody, options: JsonOptions);
-
-            using var response = await _httpClient.SendAsync(httpRequest, cancellationToken);
-
-            response.EnsureSuccessStatusCode();
-
-            var result = await response.Content.ReadFromJsonAsync<PlaceAutocompleteResponse>(JsonOptions, cancellationToken);
-
-            return result?.Suggestions?
-                .Where(x => x.PlacePrediction is not null)
-                .Select(x => x.PlacePrediction!)
-                .Where(x => !string.IsNullOrWhiteSpace(x.PlaceId) && !string.IsNullOrWhiteSpace(x.StructuredFormat?.MainText?.Text))
-                .Select(x => new PlaceAutocompleteSuggestionDto
-                {
-                    PlaceId = x.PlaceId!,
-                    Primary = x.StructuredFormat!.MainText!.Text!,
-                    Secondary = x.StructuredFormat.SecondaryText?.Text,
-                    DistanceMeters = x.DistanceMeters
-                }).ToList() ?? [];
         }
 
         private static void ValidateNearbySearchRequest(NearbySearchRequest request)
@@ -242,28 +178,6 @@ namespace Infrastructure.Services.ExternalServices.GooglePlaces
             if (string.IsNullOrWhiteSpace(placeId))
                 throw new ArgumentException("Google Place ID is required.", nameof(placeId));
         }
-        private static void ValidateAutocompleteRequest(PlaceAutocompleteRequest request)
-        {
-            ArgumentNullException.ThrowIfNull(request);
-
-            if (string.IsNullOrWhiteSpace(request.Input))
-                throw new ArgumentException("نص البحث مطلوب.", nameof(request.Input));
-
-            var hasLatitude = request.Latitude.HasValue;
-            var hasLongitude = request.Longitude.HasValue;
-
-            if (hasLatitude != hasLongitude)
-                throw new ArgumentException("يجب إرسال Latitude وLongitude معًا.");
-
-            if (!hasLatitude)
-                return;
-
-            if (request.Latitude is < -90 or > 90)
-                throw new ArgumentOutOfRangeException(nameof(request.Latitude), "خط العرض يجب أن يكون بين -90 و90.");
-
-            if (request.Longitude is < -180 or > 180)
-                throw new ArgumentOutOfRangeException(nameof(request.Longitude), "خط الطول يجب أن يكون بين -180 و180.");
-        }
 
         private static string GetNearbySearchFieldMask()
         {
@@ -311,14 +225,6 @@ namespace Infrastructure.Services.ExternalServices.GooglePlaces
                 "photos",
                 "currentOpeningHours.openNow");
         }
-        private static string GetAutocompleteFieldMask()
-        {
-            return string.Join(",",
-                "suggestions.placePrediction.placeId",
-                "suggestions.placePrediction.structuredFormat",
-                "suggestions.placePrediction.distanceMeters");
-        }
-
         private static string GetGooglePlaceType(GooglePlaceType type)
         {
             return type switch

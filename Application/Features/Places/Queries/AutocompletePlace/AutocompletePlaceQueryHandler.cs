@@ -1,5 +1,5 @@
 ﻿using Application.Contracts.ExternalServices.GooglePlaces;
-using Application.Contracts.ExternalServices.GooglePlaces.Dtos.Autocomplete;
+using Application.Contracts.ExternalServices.GooglePlaces.Dtos.TextSearch;
 using Application.Features.Places.Dtos;
 using Microsoft.AspNetCore.Identity;
 
@@ -7,6 +7,8 @@ namespace Application.Features.Places.Queries.AutocompletePlace
 {
     internal sealed class AutocompletePlaceQueryHandler : IRequestHandler<AutocompletePlaceQuery, OneOf<PlaceAutocompleteDto, Error>>
     {
+        private const int SearchRadius = 50_000;
+        private const int PageSize = 20;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IGooglePlacesService _googlePlacesService;
         private readonly ICurrentUser _currentUser;
@@ -34,10 +36,23 @@ namespace Application.Features.Places.Queries.AutocompletePlace
             if (!IsValidLocation(request.Lat, request.Lng))
                 return StoreErrors.InvalidLocation;
 
-            var autocompleteRequest = new PlaceAutocompleteRequest(request.Q, request.SessionToken, request.Lat, request.Lng);
-            var suggestions = await _googlePlacesService.AutocompleteAsync(autocompleteRequest, cancellationToken);
-            var items = suggestions.Select(x => new PlaceAutocompleteItemDto(x.PlaceId, x.Primary, x.Secondary)).ToList();
+            var searchRequest = new TextSearchRequest
+            {
+                TextQuery = request.Q.Trim(),
+                PageSize = PageSize,
+                Latitude = request.Lat,
+                Longitude = request.Lng,
+                Radius = SearchRadius
+            };
+
+            var response = await _googlePlacesService.SearchTextAsync(searchRequest, cancellationToken);
+
+            var items = (response.Places ?? [])
+                .Where(place => !string.IsNullOrWhiteSpace(place.Id) && !string.IsNullOrWhiteSpace(place.DisplayName?.Text))
+                .Select(place => new PlaceAutocompleteItemDto(place.Id, place.DisplayName!.Text!, place.FormattedAddress))
+                .ToList();
             return new PlaceAutocompleteDto(items);
+
         }
         private static bool IsValidLocation(double lat, double lng)
         {

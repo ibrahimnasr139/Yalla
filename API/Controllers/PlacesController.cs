@@ -1,6 +1,7 @@
 ﻿using Application.Common;
 using Application.Constants;
 using Application.Features.Places.Queries.AutocompletePlace;
+using Application.Features.Places.Queries.GetPlaceDetails;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -25,6 +26,17 @@ namespace API.Controllers
             var result = await _mediator.Send(query, cancellationToken);
             return result.Match<IActionResult>(
                 success => Created(string.Empty, success),
+                error => StatusCode((int)error.StatusCode, new ErrorDto { Error = error.Message })
+            );
+        }
+
+
+        [HttpGet("{placeId}")]
+        public async Task<IActionResult> GetPlaceDetails(string placeId, [FromQuery] string sessionToken, CancellationToken cancellationToken)
+        {
+            var result = await _mediator.Send(new GetPlaceDetailsQuery(placeId, sessionToken), cancellationToken);
+            return result.Match<IActionResult>(
+                success => Ok(success),
                 error => StatusCode((int)error.StatusCode, new ErrorDto { Error = error.Message })
             );
         }
