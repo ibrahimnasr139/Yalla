@@ -2,7 +2,7 @@
 
 namespace Application.Features.Stores.Queries.GetStores
 {
-    public sealed record GetStoresQuery(GooglePlaceType? Category, double Lat, double Lang, string Sort = "distance",
+    public sealed record GetStoresQuery(GooglePlaceType? Category, double Lat, double Lng, string Sort = "distance",
         bool? Open = null, bool? FreeDelivery = null, string? Q = null, string? Cursor = null, int Limit = 6)
         : IRequest<OneOf<PlacesDto, Error>>;
 
