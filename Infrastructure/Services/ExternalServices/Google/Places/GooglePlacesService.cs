@@ -12,16 +12,16 @@ namespace Infrastructure.Services.ExternalServices.Google.Places
     internal sealed class GooglePlacesService : IGooglePlacesService
     {
         private readonly HttpClient _httpClient;
-        private readonly GooglePlacesOptions _options;
+        private readonly GoogleOptions _options;
         private const string NearbySearchEndpoint = "./places:searchNearby";
         private const string TextSearchEndpoint = "./places:searchText";
         private const string PlaceDetailsEndpoint = "./places/{0}";
         private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
-        public GooglePlacesService(HttpClient httpClient, IOptions<GooglePlacesOptions> options)
+        public GooglePlacesService(HttpClient httpClient, IOptions<GoogleOptions> options)
         {
             _httpClient = httpClient;
             _options = options.Value;
-            _httpClient.BaseAddress = new Uri(_options.BaseUrl);
+            _httpClient.BaseAddress = new Uri(_options.PlacesBaseUrl);
         }
         public async Task<NearbySearchResponse> SearchNearbyAsync(NearbySearchRequest request, CancellationToken cancellationToken)
         {

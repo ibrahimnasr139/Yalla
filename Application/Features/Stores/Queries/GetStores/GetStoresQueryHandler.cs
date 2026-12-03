@@ -1,15 +1,15 @@
 ﻿using Application.Contracts.Abstractions;
-using Application.Contracts.ExternalServices.Google.Routes;
 using Application.Contracts.ExternalServices.Google.Places;
 using Application.Contracts.ExternalServices.Google.Places.Dtos.Common;
 using Application.Contracts.ExternalServices.Google.Places.Dtos.NearbySearch;
 using Application.Contracts.ExternalServices.Google.Places.Dtos.TextSearch;
-using Application.Contracts.ExternalServices.Google.Routes.Dtos;
+using Application.Contracts.ExternalServices.Google.Routes;
+using Application.Contracts.ExternalServices.Google.Routes.Dtos.ComputeRouteMatrix;
 using Application.Features.Restaurant.Dtos;
+using Application.Helpers;
 using Microsoft.AspNetCore.Identity;
 using System.Globalization;
 using System.Text;
-using Application.Helpers;
 
 namespace Application.Features.Stores.Queries.GetStores
 {
@@ -50,7 +50,7 @@ namespace Application.Features.Stores.Queries.GetStores
             if (!user.IsActive)
                 return UserErrors.AccountDisabled;
 
-            if (!IsValidLocationHelper.IsValidLocation(request.Lat, request.Lng))
+            if (!ValidLocationHelper.IsValidLocation(request.Lat, request.Lng))
                 return StoreErrors.InvalidLocation;
 
             if (!IsValidSort(request.Sort))

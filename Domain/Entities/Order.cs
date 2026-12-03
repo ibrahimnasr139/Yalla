@@ -13,7 +13,7 @@ namespace Domain.Entities
         public decimal DiscountAmount { get; set; }
         public decimal DeliveryFee { get; set; }
         public decimal TotalAmount { get; set; }
-        public string DeliveryAddress { get; set; } = default!; 
+        public string DeliveryAddress { get; set; } = default!;
         public string? CustomerNotes { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime? UpdatedAt { get; set; }

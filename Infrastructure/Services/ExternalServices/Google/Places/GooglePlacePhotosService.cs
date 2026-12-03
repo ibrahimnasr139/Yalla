@@ -9,14 +9,14 @@ namespace Infrastructure.Services.ExternalServices.Google.Places
     {
         private const int MaxWidthPx = 800;
         private readonly HttpClient _httpClient;
-        private readonly GooglePlacesOptions _options;
+        private readonly GoogleOptions _options;
         private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
-        public GooglePlacePhotosService(HttpClient httpClient, IOptions<GooglePlacesOptions> options)
+        public GooglePlacePhotosService(HttpClient httpClient, IOptions<GoogleOptions> options)
         {
             _httpClient = httpClient;
             _options = options.Value;
-            _httpClient.BaseAddress = new Uri(_options.BaseUrl);
+            _httpClient.BaseAddress = new Uri(_options.PlacesBaseUrl);
         }
         public async Task<string?> GetPhotoUriAsync(string photoName, CancellationToken cancellationToken)
         {

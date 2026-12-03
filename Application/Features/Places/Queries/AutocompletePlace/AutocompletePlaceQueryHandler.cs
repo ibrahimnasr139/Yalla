@@ -34,7 +34,7 @@ namespace Application.Features.Places.Queries.AutocompletePlace
             if (!user.IsActive)
                 return UserErrors.AccountDisabled;
 
-            if (!IsValidLocationHelper.IsValidLocation(request.Lat, request.Lng))
+            if (!ValidLocationHelper.IsValidLocation(request.Lat, request.Lng))
                 return StoreErrors.InvalidLocation;
 
             var searchRequest = new TextSearchRequest

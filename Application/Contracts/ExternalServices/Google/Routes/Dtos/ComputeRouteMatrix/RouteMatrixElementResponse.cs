@@ -1,6 +1,6 @@
-﻿namespace Application.Contracts.ExternalServices.Google.Routes.Dtos
+﻿namespace Application.Contracts.ExternalServices.Google.Routes.Dtos.ComputeRouteMatrix
 {
-    public sealed class RouteMatrixElementDto
+    public sealed class RouteMatrixElementResponse
     {
         public int OriginIndex { get; set; }
 

@@ -2,6 +2,6 @@
 
 namespace Application.Features.Places.Queries.AutocompletePlace
 {
-    public sealed record AutocompletePlaceQuery(string Q, double Lat, double Lng) 
+    public sealed record AutocompletePlaceQuery(string Q, double Lat, double Lng)
         : IRequest<OneOf<PlaceAutocompleteDto, Error>>;
 }

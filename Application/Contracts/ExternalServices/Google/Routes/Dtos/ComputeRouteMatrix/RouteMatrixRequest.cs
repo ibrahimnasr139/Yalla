@@ -1,4 +1,4 @@
-﻿namespace Application.Contracts.ExternalServices.Google.Routes.Dtos
+﻿namespace Application.Contracts.ExternalServices.Google.Routes.Dtos.ComputeRouteMatrix
 {
     public sealed class RouteMatrixRequest
     {

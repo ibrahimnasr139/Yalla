@@ -1,6 +1,6 @@
 ﻿namespace Infrastructure.Persistence.Configurations;
 
-public sealed class RestaurantConfiguration: IEntityTypeConfiguration<Restaurant>
+public sealed class RestaurantConfiguration : IEntityTypeConfiguration<Restaurant>
 {
     public void Configure(EntityTypeBuilder<Restaurant> builder)
     {

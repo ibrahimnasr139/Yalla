@@ -31,7 +31,7 @@ namespace Application.Features.Geo.Queries.ReverseGeocode
             if (!user.IsActive)
                 return UserErrors.AccountDisabled;
 
-            if (!IsValidLocationHelper.IsValidLocation(request.Lat, request.Lng))
+            if (!ValidLocationHelper.IsValidLocation(request.Lat, request.Lng))
                 return StoreErrors.InvalidLocation;
 
             var response = await _googleGeocodingService.ReverseGeocodeAsync(request.Lat, request.Lng, cancellationToken);

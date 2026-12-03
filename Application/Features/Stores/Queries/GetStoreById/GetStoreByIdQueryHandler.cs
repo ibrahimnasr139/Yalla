@@ -1,11 +1,11 @@
 ﻿using Application.Contracts.Abstractions;
-using Application.Contracts.ExternalServices.Google.Routes;
 using Application.Contracts.ExternalServices.Google.Places;
-using Application.Contracts.ExternalServices.Google.Routes.Dtos;
+using Application.Contracts.ExternalServices.Google.Routes;
+using Application.Contracts.ExternalServices.Google.Routes.Dtos.ComputeRouteMatrix;
 using Application.Contracts.Repositories;
 using Application.Features.Stores.Dtos;
-using Microsoft.AspNetCore.Identity;
 using Application.Helpers;
+using Microsoft.AspNetCore.Identity;
 
 namespace Application.Features.Stores.Queries.GetStoreById
 {
@@ -44,7 +44,7 @@ namespace Application.Features.Stores.Queries.GetStoreById
             if (!user.IsActive)
                 return UserErrors.AccountDisabled;
 
-            if (!IsValidLocationHelper.IsValidLocation(request.Lat, request.Lng))
+            if (!ValidLocationHelper.IsValidLocation(request.Lat, request.Lng))
                 return StoreErrors.InvalidLocation;
 
             var hasMenu = await _restaurantRepository.RestaurantHasMenuAsync(request.StoreId, cancellationToken);

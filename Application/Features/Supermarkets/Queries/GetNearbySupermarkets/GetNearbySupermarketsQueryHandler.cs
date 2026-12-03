@@ -1,8 +1,8 @@
 ﻿using Application.Contracts.Abstractions;
-using Application.Contracts.ExternalServices.Google.Routes;
 using Application.Contracts.ExternalServices.Google.Places;
 using Application.Contracts.ExternalServices.Google.Places.Dtos.NearbySearch;
-using Application.Contracts.ExternalServices.Google.Routes.Dtos;
+using Application.Contracts.ExternalServices.Google.Routes;
+using Application.Contracts.ExternalServices.Google.Routes.Dtos.ComputeRouteMatrix;
 using Application.Features.Restaurant.Dtos;
 using Microsoft.AspNetCore.Identity;
 using System.Globalization;
@@ -85,7 +85,7 @@ namespace Application.Features.Supermarkets.Queries.GetNearbySupermarkets
 
             var routeResults = await _googleRoutesService.ComputeRouteMatrixAsync(routeRequest, cancellationToken);
 
-            var routesByPlaceId = new Dictionary<string, RouteMatrixElementDto>();
+            var routesByPlaceId = new Dictionary<string, RouteMatrixElementResponse>();
 
             foreach (var route in routeResults)
             {

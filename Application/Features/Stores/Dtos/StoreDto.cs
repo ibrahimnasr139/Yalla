@@ -2,7 +2,7 @@
 {
     public sealed class StoreDto
     {
-       public string Id { get; set; } = null!;
+        public string Id { get; set; } = null!;
         public string Name { get; set; } = null!;
         public string Category { get; set; } = null!;
         public string Cuisine { get; set; } = null!;

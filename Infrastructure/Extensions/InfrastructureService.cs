@@ -85,18 +85,8 @@ namespace Infrastructure.Extensions
                .ValidateDataAnnotations()
                .ValidateOnStart();
 
-            builder.Services.AddOptions<GooglePlacesOptions>()
-               .BindConfiguration(nameof(GooglePlacesOptions))
-               .ValidateDataAnnotations()
-               .ValidateOnStart();
-
-            builder.Services.AddOptions<GoogleRoutesOptions>()
-               .BindConfiguration(nameof(GoogleRoutesOptions))
-               .ValidateDataAnnotations()
-               .ValidateOnStart();
-
-            builder.Services.AddOptions<GoogleGeocodingOptions>()
-               .BindConfiguration(nameof(GoogleGeocodingOptions))
+            builder.Services.AddOptions<GoogleOptions>()
+               .BindConfiguration(nameof(GoogleOptions))
                .ValidateDataAnnotations()
                .ValidateOnStart();
 
@@ -131,6 +121,8 @@ namespace Infrastructure.Extensions
             builder.Services.AddScoped<IDevicePushTokenRepository, DevicePushTokenRepository>();
             builder.Services.AddScoped<IDeliveryFeeCalculator, DeliveryFeeCalculator>();
             builder.Services.AddScoped<IRestaurantRepository, RestaurantRepository>();
+            builder.Services.AddScoped<IVehicleTypeCalculator, VehicleTypeCalculator>();
+            builder.Services.AddScoped<IETACalculator, EtaCalculator>();
         }
         private static string BuildPostgresConnectionString(IConfiguration configuration)
         {

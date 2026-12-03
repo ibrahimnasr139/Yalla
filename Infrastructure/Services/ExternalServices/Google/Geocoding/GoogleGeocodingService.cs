@@ -9,15 +9,15 @@ namespace Infrastructure.Services.ExternalServices.Google.Geocoding
     internal sealed class GoogleGeocodingService : IGoogleGeocodingService
     {
         private readonly HttpClient _httpClient;
-        private readonly GoogleGeocodingOptions _options;
+        private readonly GoogleOptions _options;
         private const string ReverseGeocodeEndpoint = "json";
         private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
-        public GoogleGeocodingService(HttpClient httpClient, IOptions<GoogleGeocodingOptions> options)
+        public GoogleGeocodingService(HttpClient httpClient, IOptions<GoogleOptions> options)
         {
             _httpClient = httpClient;
             _options = options.Value;
-            _httpClient.BaseAddress = new Uri(_options.BaseUrl);
+            _httpClient.BaseAddress = new Uri(_options.GeocodingBaseUrl);
         }
         public async Task<ReverseGeocodeResponse> ReverseGeocodeAsync(double latitude, double longitude, CancellationToken cancellationToken)
         {

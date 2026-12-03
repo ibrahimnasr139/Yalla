@@ -1,6 +1,6 @@
 ﻿namespace Infrastructure.Persistence.Configurations;
 
-public sealed class OrderOfferConfiguration: IEntityTypeConfiguration<OrderOffer>
+public sealed class OrderOfferConfiguration : IEntityTypeConfiguration<OrderOffer>
 {
     public void Configure(EntityTypeBuilder<OrderOffer> builder)
     {
