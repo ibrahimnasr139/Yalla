@@ -9,7 +9,7 @@ namespace Domain.Entities
         public string OrderNumber { get; set; } = null!;
         public string IdempotencyKey { get; set; } = null!;
         public ServiceType ServiceType { get; set; }
-        public OrderStatus Status { get; set; }
+        public OrderStatus Status { get; set; } = OrderStatus.PENDING;
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime? UpdatedAt { get; set; }
         public DateTime? CompletedAt { get; set; }
@@ -25,5 +25,6 @@ namespace Domain.Entities
         public ParcelOrder? ParcelOrder { get; set; }
         public StoreDeliveryOrder? StoreDeliveryOrder { get; set; }
         public RideOrder? RideOrder { get; set; }
+        public List<OrderPayment> Payments { get; set; } = [];
     }
 }

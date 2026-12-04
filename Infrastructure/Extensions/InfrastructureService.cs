@@ -123,6 +123,9 @@ namespace Infrastructure.Extensions
             builder.Services.AddScoped<IStoreRepository, StoreRepository>();
             builder.Services.AddScoped<IVehicleTypeCalculator, VehicleTypeCalculator>();
             builder.Services.AddScoped<IETACalculator, EtaCalculator>();
+            builder.Services.AddScoped<IOrderRepository, OrderRepository>();
+            builder.Services.AddScoped<IParcelOrderRepository, ParcelOrderRepository>();
+            builder.Services.AddScoped<IOrderPaymentRepository, OrderPaymentRepository>();
         }
         private static string BuildPostgresConnectionString(IConfiguration configuration)
         {

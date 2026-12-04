@@ -18,5 +18,14 @@ namespace Domain.Errors
 
         public static Error InvalidPackageCount =>
             new("Orders.InvalidPackageCount", "عدد الطرود يجب أن يكون أكبر من صفر.", HttpStatusCode.BadRequest);
+
+        public static Error InvalidPickupLocation =>
+            new("Orders.InvalidPickupLocation", "إحداثيات موقع الاستلام غير صالحة.", HttpStatusCode.BadRequest);
+
+        public static Error InvalidDestinationLocation =>
+            new("Orders.InvalidDestinationLocation", "إحداثيات موقع التسليم غير صالحة.", HttpStatusCode.BadRequest);
+
+        public static Error DuplicateOrder =>
+            new("Orders.DuplicateOrder", "تم تقديم طلب مماثل مسبقًا.", HttpStatusCode.Conflict);
     }
 }

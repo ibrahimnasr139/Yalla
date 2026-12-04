@@ -808,6 +808,39 @@ namespace Infrastructure.Persistence.Migrations
                     b.ToTable("OrderOfferItems");
                 });
 
+            modelBuilder.Entity("Domain.Entities.OrderPayment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Method")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Purpose")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrderId");
+
+                    b.HasIndex("OrderId", "Status");
+
+                    b.ToTable("OrderPayments");
+                });
+
             modelBuilder.Entity("Domain.Entities.ParcelOrder", b =>
                 {
                     b.Property<Guid>("OrderId")
@@ -1543,6 +1576,17 @@ namespace Infrastructure.Persistence.Migrations
                     b.Navigation("OrderOffer");
                 });
 
+            modelBuilder.Entity("Domain.Entities.OrderPayment", b =>
+                {
+                    b.HasOne("Domain.Entities.Order", "Order")
+                        .WithMany("Payments")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Order");
+                });
+
             modelBuilder.Entity("Domain.Entities.ParcelOrder", b =>
                 {
                     b.HasOne("Domain.Entities.Order", "Order")
@@ -1727,6 +1771,8 @@ namespace Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Domain.Entities.Order", b =>
                 {
                     b.Navigation("ParcelOrder");
+
+                    b.Navigation("Payments");
 
                     b.Navigation("RideOrder");
 
