@@ -1,6 +1,7 @@
 ﻿using Application.Common;
 using Application.Constants;
 using Application.Features.Orders.Queries.GetParcelOrder;
+using Application.Features.Orders.Queries.GetStoreQuote;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -19,12 +20,23 @@ namespace API.Controllers
         }
 
         [HttpGet("parcel/quote")]
-        public async Task<IActionResult> GetParcelOrder([FromQuery] GetParcelQuery query, CancellationToken cancellationToken)
+        public async Task<IActionResult> GetParcelQuote([FromQuery] GetParcelQuery query, CancellationToken cancellationToken)
         {
             var result = await _mediator.Send(query, cancellationToken);
             return result.Match<IActionResult>(
                  success => Created(string.Empty, success),
                  error => StatusCode((int)error.StatusCode, new ErrorDto { Error = error.Message })
+            );
+        }
+
+
+        [HttpGet("store/quote")]
+        public async Task<IActionResult> GetStoreQuote([FromQuery] GetStoreQuoteQuery query, CancellationToken cancellationToken)
+        {
+            var result = await _mediator.Send(query, cancellationToken);
+            return result.Match<IActionResult>(
+                success => Created(string.Empty, success),
+                error => StatusCode((int)error.StatusCode, new ErrorDto { Error = error.Message })
             );
         }
     }

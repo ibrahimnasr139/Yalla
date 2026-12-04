@@ -1,6 +1,6 @@
 ﻿namespace Application.Features.Orders.Dtos
 {
-    public sealed class ParcelDto
+    public sealed class QuoteDto
     {
         public int ShippingFeePiastres { get; set; }
         public int EtaMin { get; set; }

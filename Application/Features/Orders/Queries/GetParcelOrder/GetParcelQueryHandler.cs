@@ -9,7 +9,7 @@ using System.Globalization;
 
 namespace Application.Features.Orders.Queries.GetParcelOrder
 {
-    internal sealed class GetParcelQueryHandler : IRequestHandler<GetParcelQuery, OneOf<ParcelDto, Error>>
+    internal sealed class GetParcelQueryHandler : IRequestHandler<GetParcelQuery, OneOf<QuoteDto, Error>>
     {
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly ICurrentUser _currentUser;
@@ -28,7 +28,7 @@ namespace Application.Features.Orders.Queries.GetParcelOrder
             _vehicleTypeCalculator = vehicleTypeCalculator;
             _etaCalculator = etaCalculator;
         }
-        public async Task<OneOf<ParcelDto, Error>> Handle(GetParcelQuery request, CancellationToken cancellationToken)
+        public async Task<OneOf<QuoteDto, Error>> Handle(GetParcelQuery request, CancellationToken cancellationToken)
         {
             var userId = _currentUser.UserId;
             if (userId is null)
@@ -72,7 +72,7 @@ namespace Application.Features.Orders.Queries.GetParcelOrder
             var shippingFee = _deliveryFeeCalculator.Calculate(route.DistanceMeters);
             var vehicleType = _vehicleTypeCalculator.Calculate(request.PackageSize, request.PackageCount);
 
-            return new ParcelDto
+            return new QuoteDto
             {
                 ShippingFeePiastres = shippingFee,
                 EtaMin = etaMin,
