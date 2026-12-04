@@ -18,11 +18,11 @@ public sealed class OfferConfiguration : IEntityTypeConfiguration<Offer>
         builder.Property(x => x.DiscountValue)
             .HasPrecision(18, 2);
 
-        builder.HasOne(o => o.Restaurant)
+        builder.HasOne(o => o.Store)
             .WithMany(r => r.Offers)
-            .HasForeignKey(x => x.RestaurantId)
+            .HasForeignKey(x => x.StoreId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasIndex(x => x.RestaurantId);
+        builder.HasIndex(x => x.StoreId);
     }
 }

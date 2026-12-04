@@ -9,12 +9,12 @@ public sealed class CartConfiguration : IEntityTypeConfiguration<Cart>
             .HasForeignKey<Cart>(c => c.PassengerId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasOne(c => c.Restaurant)
+        builder.HasOne(c => c.Store)
             .WithMany(r => r.Carts)
-            .HasForeignKey(c => c.RestaurantId)
+            .HasForeignKey(c => c.StoreId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasIndex(x => x.RestaurantId);
+        builder.HasIndex(x => x.StoreId);
         builder.HasIndex(x => x.PassengerId).IsUnique();
     }
 }

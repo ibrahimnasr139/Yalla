@@ -8,10 +8,10 @@ public sealed class OrderOfferConfiguration : IEntityTypeConfiguration<OrderOffe
             .HasPrecision(18, 2)
             .IsRequired();
 
-        builder.HasOne(oi => oi.Order)
-            .WithMany(o => o.OrderOffers)
-            .HasForeignKey(x => x.OrderId)
-            .OnDelete(DeleteBehavior.Cascade);
+        //builder.HasOne(oi => oi.Order)
+        //    .WithMany(o => o.OrderOffers)
+        //    .HasForeignKey(x => x.OrderId)
+        //    .OnDelete(DeleteBehavior.Cascade);
 
         builder.HasOne(oi => oi.Offer)
             .WithMany(o => o.OrderOffers)

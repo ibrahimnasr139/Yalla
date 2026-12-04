@@ -16,8 +16,8 @@ namespace Domain.Entities
         public DateTime? UpdatedAt { get; set; }
         public DateTimeOffset StartAt { get; set; }
         public DateTimeOffset? EndAt { get; set; }
-        public Guid RestaurantId { get; set; }
-        public Restaurant Restaurant { get; set; } = default!;
+        public Guid StoreId { get; set; }
+        public Store Store { get; set; } = default!;
         public ICollection<OfferItem> OfferItems { get; set; } = [];
         public ICollection<OrderOffer> OrderOffers { get; set; } = [];
     }

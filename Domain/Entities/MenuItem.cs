@@ -7,17 +7,18 @@ namespace Domain.Entities
         public Guid Id { get; set; } = Guid.CreateVersion7();
         public string Name { get; set; } = default!;
         public string? Description { get; set; }
-        public decimal Price { get; set; }
-        public string? ImageUrl { get; set; }
         public bool IsAvailable { get; set; }
-        public int DisplayOrder { get; set; }
+        public bool IsActive { get; set; }
+        public string? ImageUrl { get; set; }
+        public int SortOrder { get; set; }
+        public int BasePricePiastres { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime? UpdatedAt { get; set; }
         public Guid MenuCategoryId { get; set; }
         public MenuCategory MenuCategory { get; set; } = default!;
-        public ICollection<MenuItemDiscount> MenuItemDiscounts { get; set; } = [];
         public ICollection<OfferItem> OfferItems { get; set; } = [];
         public ICollection<CartItem> CartItems { get; set; } = [];
-        public ICollection<OrderItem> OrderItems { get; set; } = [];
+        public ICollection<DeliveryItem> DeliveryItems { get; set; } = [];
+        public ICollection<MenuOptionGroup> MenuOptionGroups { get; set; } = [];
     }
 }

@@ -130,10 +130,16 @@ namespace Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<DateTime?>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<Guid>("PassengerId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("RestaurantId")
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("StoreId")
                         .HasColumnType("uuid");
 
                     b.Property<DateTime?>("UpdatedAt")
@@ -144,7 +150,7 @@ namespace Infrastructure.Persistence.Migrations
                     b.HasIndex("PassengerId")
                         .IsUnique();
 
-                    b.HasIndex("RestaurantId");
+                    b.HasIndex("StoreId");
 
                     b.ToTable("Carts");
                 });
@@ -181,6 +187,94 @@ namespace Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("CartItems");
+                });
+
+            modelBuilder.Entity("Domain.Entities.CartItemOption", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CartItemId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("MenuOptionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MenuOptionId");
+
+                    b.HasIndex("CartItemId", "MenuOptionId")
+                        .IsUnique();
+
+                    b.ToTable("CartItemOptions");
+                });
+
+            modelBuilder.Entity("Domain.Entities.DeliveryItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Details")
+                        .HasColumnType("text");
+
+                    b.Property<int>("EstimatedUnitPricePiastres")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("LineTotalPiastres")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("MenuItemId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("MenuItemId1")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("Quantity")
+                        .HasColumnType("numeric");
+
+                    b.Property<int?>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("StoreDeliveryOrderId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Unit")
+                        .HasColumnType("text");
+
+                    b.Property<int?>("UnitPricePiastres")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MenuItemId");
+
+                    b.HasIndex("MenuItemId1");
+
+                    b.HasIndex("StoreDeliveryOrderId");
+
+                    b.ToTable("DeliveryItems");
                 });
 
             modelBuilder.Entity("Domain.Entities.DevicePushToken", b =>
@@ -253,7 +347,7 @@ namespace Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<Guid>("RestaurantId")
+                    b.Property<Guid>("StoreId")
                         .HasColumnType("uuid");
 
                     b.Property<DateTime?>("UpdatedAt")
@@ -261,7 +355,7 @@ namespace Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("RestaurantId")
+                    b.HasIndex("StoreId")
                         .IsUnique();
 
                     b.ToTable("Menus");
@@ -276,12 +370,6 @@ namespace Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("Description")
-                        .HasColumnType("text");
-
-                    b.Property<int>("DisplayOrder")
-                        .HasColumnType("integer");
-
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
@@ -292,12 +380,15 @@ namespace Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("MenuId");
+                    b.HasIndex("MenuId", "SortOrder");
 
                     b.ToTable("MenuCategories");
                 });
@@ -308,17 +399,20 @@ namespace Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<int>("BasePricePiastres")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Description")
                         .HasColumnType("text");
 
-                    b.Property<int>("DisplayOrder")
-                        .HasColumnType("integer");
-
                     b.Property<string>("ImageUrl")
                         .HasColumnType("text");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
 
                     b.Property<bool>("IsAvailable")
                         .HasColumnType("boolean");
@@ -330,21 +424,17 @@ namespace Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<decimal>("Price")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("MenuCategoryId");
+                    b.HasIndex("MenuCategoryId", "SortOrder");
 
-                    b.ToTable("MenuItems", null, t =>
-                        {
-                            t.HasCheckConstraint("CK_MenuItems_Price", "\"Price\" >= 0");
-                        });
+                    b.ToTable("MenuItems");
                 });
 
             modelBuilder.Entity("Domain.Entities.MenuItemDiscount", b =>
@@ -390,6 +480,96 @@ namespace Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Domain.Entities.MenuOption", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsAvailable")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsDefault")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("MenuOptionGroupId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("PriceDeltaPiastres")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MenuOptionGroupId");
+
+                    b.ToTable("MenuOptions");
+                });
+
+            modelBuilder.Entity("Domain.Entities.MenuOptionGroup", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsRequired")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("MaxSelect")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("MenuItemId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("MinSelect")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("SelectionType")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MenuItemId");
+
+                    b.HasIndex("MenuItemId", "SortOrder");
+
+                    b.ToTable("MenuOptionGroups", t =>
+                        {
+                            t.HasCheckConstraint("CK_MenuOptionGroups_MaxSelect", "\"MaxSelect\" >= \"MinSelect\"");
+
+                            t.HasCheckConstraint("CK_MenuOptionGroups_MinSelect", "\"MinSelect\" >= 0");
+
+                            t.HasCheckConstraint("CK_MenuOptionGroups_Required", "\"IsRequired\" = FALSE OR \"MinSelect\" >= 1");
+
+                            t.HasCheckConstraint("CK_MenuOptionGroups_SingleSelection", "\"SelectionType\" <> 0 OR \"MaxSelect\" <= 1");
+                        });
+                });
+
             modelBuilder.Entity("Domain.Entities.Offer", b =>
                 {
                     b.Property<Guid>("Id")
@@ -422,18 +602,18 @@ namespace Infrastructure.Persistence.Migrations
                     b.Property<int>("OfferType")
                         .HasColumnType("integer");
 
-                    b.Property<Guid>("RestaurantId")
-                        .HasColumnType("uuid");
-
                     b.Property<DateTimeOffset>("StartAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("StoreId")
+                        .HasColumnType("uuid");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("RestaurantId");
+                    b.HasIndex("StoreId");
 
                     b.ToTable("Offers", null, t =>
                         {
@@ -497,23 +677,34 @@ namespace Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<string>("CancelReason")
+                        .HasColumnType("text");
+
+                    b.Property<int?>("CancelReasonCode")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("CancelledAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CancelledById")
+                        .HasColumnType("text");
+
+                    b.Property<int?>("CancelledByType")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("CustomerNotes")
-                        .HasColumnType("text");
+                    b.Property<DateTime?>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("DeliveryAddress")
+                    b.Property<string>("IdempotencyKey")
                         .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<decimal>("DeliveryFee")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
-
-                    b.Property<decimal>("DiscountAmount")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
 
                     b.Property<string>("OrderNumber")
                         .IsRequired()
@@ -525,100 +716,29 @@ namespace Infrastructure.Persistence.Migrations
                     b.Property<Guid>("PassengerId")
                         .HasColumnType("uuid");
 
-                    b.Property<int>("PaymentMethod")
+                    b.Property<int>("ServiceType")
                         .HasColumnType("integer");
-
-                    b.Property<Guid>("RestaurantId")
-                        .HasColumnType("uuid");
 
                     b.Property<int>("Status")
                         .HasColumnType("integer");
-
-                    b.Property<decimal>("Subtotal")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
-
-                    b.Property<decimal>("TotalAmount")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CreatedAt");
+                    b.HasIndex("CancelledById");
 
                     b.HasIndex("OrderNumber")
                         .IsUnique();
 
-                    b.HasIndex("PassengerId");
-
-                    b.HasIndex("RestaurantId");
-
-                    b.HasIndex("Status");
+                    b.HasIndex("PassengerId", "IdempotencyKey")
+                        .IsUnique();
 
                     b.ToTable("Orders", null, t =>
                         {
                             t.HasCheckConstraint("CK_Orders_Amounts", "\"Subtotal\" >= 0 AND \"DiscountAmount\" >= 0 AND \"DeliveryFee\" >= 0 AND \"TotalAmount\" >= 0");
                         });
-                });
-
-            modelBuilder.Entity("Domain.Entities.OrderItem", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<decimal>("FinalUnitPrice")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
-
-                    b.Property<decimal>("ItemDiscountAmount")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
-
-                    b.Property<string>("ItemName")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<Guid>("MenuItemId")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Notes")
-                        .HasColumnType("text");
-
-                    b.Property<decimal>("OfferDiscountAmount")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
-
-                    b.Property<Guid>("OrderId")
-                        .HasColumnType("uuid");
-
-                    b.Property<int>("Quantity")
-                        .HasColumnType("integer");
-
-                    b.Property<decimal>("TotalPrice")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
-
-                    b.Property<decimal>("UnitPrice")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
-
-                    b.Property<DateTime?>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("MenuItemId");
-
-                    b.HasIndex("OrderId");
-
-                    b.ToTable("OrderItems");
                 });
 
             modelBuilder.Entity("Domain.Entities.OrderOffer", b =>
@@ -672,9 +792,6 @@ namespace Infrastructure.Persistence.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)");
 
-                    b.Property<Guid>("OrderItemId")
-                        .HasColumnType("uuid");
-
                     b.Property<Guid>("OrderOfferId")
                         .HasColumnType("uuid");
 
@@ -686,11 +803,90 @@ namespace Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("OrderItemId");
-
                     b.HasIndex("OrderOfferId");
 
                     b.ToTable("OrderOfferItems");
+                });
+
+            modelBuilder.Entity("Domain.Entities.ParcelOrder", b =>
+                {
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("DeclaredValuePiastres")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("DeliveryNotes")
+                        .HasColumnType("text");
+
+                    b.Property<string>("DestinationLabel")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("DestinationLatitude")
+                        .HasPrecision(10, 7)
+                        .HasColumnType("numeric(10,7)");
+
+                    b.Property<decimal>("DestinationLongitude")
+                        .HasPrecision(10, 7)
+                        .HasColumnType("numeric(10,7)");
+
+                    b.Property<bool>("IsFragile")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("PackageDescription")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("PackageSize")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PackageType")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PaidBy")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("PickupLabel")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("PickupLatitude")
+                        .HasPrecision(10, 7)
+                        .HasColumnType("numeric(10,7)");
+
+                    b.Property<decimal>("PickupLongitude")
+                        .HasPrecision(10, 7)
+                        .HasColumnType("numeric(10,7)");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ReceiverName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ReceiverPhone")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("SenderName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("SenderPhone")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("OrderId");
+
+                    b.ToTable("ParcelOrders");
                 });
 
             modelBuilder.Entity("Domain.Entities.Passenger", b =>
@@ -758,39 +954,228 @@ namespace Infrastructure.Persistence.Migrations
                     b.ToTable("RefreshTokens");
                 });
 
-            modelBuilder.Entity("Domain.Entities.Restaurant", b =>
+            modelBuilder.Entity("Domain.Entities.RideOrder", b =>
+                {
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int?>("AgreedFarePiastres")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DestinationAddress")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("DestinationLatitude")
+                        .HasPrecision(10, 7)
+                        .HasColumnType("numeric(10,7)");
+
+                    b.Property<decimal>("DestinationLongitude")
+                        .HasPrecision(10, 7)
+                        .HasColumnType("numeric(10,7)");
+
+                    b.Property<int>("EstimatedDistanceMeters")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("EstimatedDurationSeconds")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("PassengerNote")
+                        .HasColumnType("text");
+
+                    b.Property<int>("PassengerOfferedFarePiastres")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("PickupAddress")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("PickupLatitude")
+                        .HasPrecision(10, 7)
+                        .HasColumnType("numeric(10,7)");
+
+                    b.Property<decimal>("PickupLongitude")
+                        .HasPrecision(10, 7)
+                        .HasColumnType("numeric(10,7)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("VehicleType")
+                        .HasColumnType("integer");
+
+                    b.HasKey("OrderId");
+
+                    b.ToTable("RideOrders");
+                });
+
+            modelBuilder.Entity("Domain.Entities.Store", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<string>("Address")
+                        .HasColumnType("text");
+
+                    b.Property<int>("Category")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Cuisine")
+                        .HasColumnType("text");
 
                     b.Property<string>("GooglePlaceId")
                         .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)");
 
+                    b.Property<string>("ImageUrl")
+                        .HasColumnType("text");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
-                    b.Property<string>("LogoUrl")
-                        .HasColumnType("text");
+                    b.Property<bool?>("IsOpen")
+                        .HasColumnType("boolean");
+
+                    b.Property<decimal>("Latitude")
+                        .HasPrecision(10, 7)
+                        .HasColumnType("numeric(10,7)");
+
+                    b.Property<decimal>("Longitude")
+                        .HasPrecision(10, 7)
+                        .HasColumnType("numeric(10,7)");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<string>("Phone")
+                        .HasColumnType("text");
+
+                    b.Property<decimal?>("Rating")
+                        .HasPrecision(3, 2)
+                        .HasColumnType("numeric(3,2)");
+
+                    b.Property<int>("RatingCount")
+                        .HasColumnType("integer");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Category");
+
                     b.HasIndex("GooglePlaceId")
                         .IsUnique();
 
-                    b.ToTable("Restaurants");
+                    b.HasIndex("IsActive", "Category");
+
+                    b.HasIndex("Latitude", "Longitude");
+
+                    b.ToTable("Stores", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Stores_Latitude", "\"Latitude\" >= -90 AND \"Latitude\" <= 90");
+
+                            t.HasCheckConstraint("CK_Stores_Longitude", "\"Longitude\" >= -180 AND \"Longitude\" <= 180");
+
+                            t.HasCheckConstraint("CK_Stores_Rating", "\"Rating\" IS NULL OR (\"Rating\" >= 0 AND \"Rating\" <= 5)");
+
+                            t.HasCheckConstraint("CK_Stores_RatingCount", "\"RatingCount\" >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("Domain.Entities.StoreDeliveryOrder", b =>
+                {
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("ActualReceiptAmountPiastres")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("CartId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CustomerInstructions")
+                        .HasColumnType("text");
+
+                    b.Property<string>("DestinationAddress")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("DestinationLabel")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("DestinationLatitude")
+                        .HasPrecision(10, 7)
+                        .HasColumnType("numeric(10,7)");
+
+                    b.Property<decimal>("DestinationLongitude")
+                        .HasPrecision(10, 7)
+                        .HasColumnType("numeric(10,7)");
+
+                    b.Property<int>("EstimatedDistanceMeters")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("EstimatedDurationSeconds")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("EstimatedItemsAmountPiastres")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ItemsSubtotalPiastres")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("PickupAddressSnapshot")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("PickupLatitude")
+                        .HasPrecision(10, 7)
+                        .HasColumnType("numeric(10,7)");
+
+                    b.Property<decimal>("PickupLongitude")
+                        .HasPrecision(10, 7)
+                        .HasColumnType("numeric(10,7)");
+
+                    b.Property<int>("ReceiptStatus")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Source")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("StoreId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("StoreNameSnapshot")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("StorePhoneSnapshot")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("OrderId");
+
+                    b.HasIndex("CartId");
+
+                    b.HasIndex("StoreId");
+
+                    b.ToTable("StoreDeliveryOrders");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
@@ -933,15 +1318,15 @@ namespace Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Domain.Entities.Restaurant", "Restaurant")
+                    b.HasOne("Domain.Entities.Store", "Store")
                         .WithMany("Carts")
-                        .HasForeignKey("RestaurantId")
+                        .HasForeignKey("StoreId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Passenger");
 
-                    b.Navigation("Restaurant");
+                    b.Navigation("Store");
                 });
 
             modelBuilder.Entity("Domain.Entities.CartItem", b =>
@@ -963,6 +1348,47 @@ namespace Infrastructure.Persistence.Migrations
                     b.Navigation("MenuItem");
                 });
 
+            modelBuilder.Entity("Domain.Entities.CartItemOption", b =>
+                {
+                    b.HasOne("Domain.Entities.CartItem", "CartItem")
+                        .WithMany("CartItemOptions")
+                        .HasForeignKey("CartItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.MenuOption", "MenuOption")
+                        .WithMany("CartItemOptions")
+                        .HasForeignKey("MenuOptionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("CartItem");
+
+                    b.Navigation("MenuOption");
+                });
+
+            modelBuilder.Entity("Domain.Entities.DeliveryItem", b =>
+                {
+                    b.HasOne("Domain.Entities.MenuItem", "MenuItem")
+                        .WithMany()
+                        .HasForeignKey("MenuItemId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Domain.Entities.MenuItem", null)
+                        .WithMany("DeliveryItems")
+                        .HasForeignKey("MenuItemId1");
+
+                    b.HasOne("Domain.Entities.StoreDeliveryOrder", "StoreDeliveryOrder")
+                        .WithMany("DeliveryItems")
+                        .HasForeignKey("StoreDeliveryOrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("MenuItem");
+
+                    b.Navigation("StoreDeliveryOrder");
+                });
+
             modelBuilder.Entity("Domain.Entities.DevicePushToken", b =>
                 {
                     b.HasOne("Domain.Entities.ApplicationUser", "User")
@@ -976,13 +1402,13 @@ namespace Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Domain.Entities.Menu", b =>
                 {
-                    b.HasOne("Domain.Entities.Restaurant", "Restaurant")
+                    b.HasOne("Domain.Entities.Store", "Store")
                         .WithOne("Menu")
-                        .HasForeignKey("Domain.Entities.Menu", "RestaurantId")
+                        .HasForeignKey("Domain.Entities.Menu", "StoreId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.Navigation("Restaurant");
+                    b.Navigation("Store");
                 });
 
             modelBuilder.Entity("Domain.Entities.MenuCategory", b =>
@@ -1010,7 +1436,29 @@ namespace Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Domain.Entities.MenuItemDiscount", b =>
                 {
                     b.HasOne("Domain.Entities.MenuItem", "MenuItem")
-                        .WithMany("MenuItemDiscounts")
+                        .WithMany()
+                        .HasForeignKey("MenuItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("MenuItem");
+                });
+
+            modelBuilder.Entity("Domain.Entities.MenuOption", b =>
+                {
+                    b.HasOne("Domain.Entities.MenuOptionGroup", "MenuOptionGroup")
+                        .WithMany("MenuOptions")
+                        .HasForeignKey("MenuOptionGroupId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("MenuOptionGroup");
+                });
+
+            modelBuilder.Entity("Domain.Entities.MenuOptionGroup", b =>
+                {
+                    b.HasOne("Domain.Entities.MenuItem", "MenuItem")
+                        .WithMany("MenuOptionGroups")
                         .HasForeignKey("MenuItemId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -1020,13 +1468,13 @@ namespace Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Domain.Entities.Offer", b =>
                 {
-                    b.HasOne("Domain.Entities.Restaurant", "Restaurant")
+                    b.HasOne("Domain.Entities.Store", "Store")
                         .WithMany("Offers")
-                        .HasForeignKey("RestaurantId")
+                        .HasForeignKey("StoreId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.Navigation("Restaurant");
+                    b.Navigation("Store");
                 });
 
             modelBuilder.Entity("Domain.Entities.OfferItem", b =>
@@ -1050,40 +1498,20 @@ namespace Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Domain.Entities.Order", b =>
                 {
+                    b.HasOne("Domain.Entities.ApplicationUser", "CancelledBy")
+                        .WithMany()
+                        .HasForeignKey("CancelledById")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("Domain.Entities.Passenger", "Passenger")
                         .WithMany("Orders")
                         .HasForeignKey("PassengerId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Domain.Entities.Restaurant", "Restaurant")
-                        .WithMany("Orders")
-                        .HasForeignKey("RestaurantId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                    b.Navigation("CancelledBy");
 
                     b.Navigation("Passenger");
-
-                    b.Navigation("Restaurant");
-                });
-
-            modelBuilder.Entity("Domain.Entities.OrderItem", b =>
-                {
-                    b.HasOne("Domain.Entities.MenuItem", "MenuItem")
-                        .WithMany("OrderItems")
-                        .HasForeignKey("MenuItemId")
-                        .OnDelete(DeleteBehavior.SetNull)
-                        .IsRequired();
-
-                    b.HasOne("Domain.Entities.Order", "Order")
-                        .WithMany("OrderItems")
-                        .HasForeignKey("OrderId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("MenuItem");
-
-                    b.Navigation("Order");
                 });
 
             modelBuilder.Entity("Domain.Entities.OrderOffer", b =>
@@ -1094,7 +1522,7 @@ namespace Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.SetNull);
 
                     b.HasOne("Domain.Entities.Order", "Order")
-                        .WithMany("OrderOffers")
+                        .WithMany()
                         .HasForeignKey("OrderId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -1106,21 +1534,24 @@ namespace Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Domain.Entities.OrderOfferItem", b =>
                 {
-                    b.HasOne("Domain.Entities.OrderItem", "OrderItem")
-                        .WithMany("OrderOfferItems")
-                        .HasForeignKey("OrderItemId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
                     b.HasOne("Domain.Entities.OrderOffer", "OrderOffer")
                         .WithMany("OrderOfferItems")
                         .HasForeignKey("OrderOfferId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("OrderItem");
-
                     b.Navigation("OrderOffer");
+                });
+
+            modelBuilder.Entity("Domain.Entities.ParcelOrder", b =>
+                {
+                    b.HasOne("Domain.Entities.Order", "Order")
+                        .WithOne("ParcelOrder")
+                        .HasForeignKey("Domain.Entities.ParcelOrder", "OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Order");
                 });
 
             modelBuilder.Entity("Domain.Entities.Passenger", b =>
@@ -1143,6 +1574,44 @@ namespace Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Domain.Entities.RideOrder", b =>
+                {
+                    b.HasOne("Domain.Entities.Order", "Order")
+                        .WithOne("RideOrder")
+                        .HasForeignKey("Domain.Entities.RideOrder", "OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Order");
+                });
+
+            modelBuilder.Entity("Domain.Entities.StoreDeliveryOrder", b =>
+                {
+                    b.HasOne("Domain.Entities.Cart", "Cart")
+                        .WithMany("StoreDeliveryOrders")
+                        .HasForeignKey("CartId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.Order", "Order")
+                        .WithOne("StoreDeliveryOrder")
+                        .HasForeignKey("Domain.Entities.StoreDeliveryOrder", "OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.Store", "Store")
+                        .WithMany("StoreDeliveryOrders")
+                        .HasForeignKey("StoreId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Cart");
+
+                    b.Navigation("Order");
+
+                    b.Navigation("Store");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -1208,6 +1677,13 @@ namespace Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Domain.Entities.Cart", b =>
                 {
                     b.Navigation("CartItems");
+
+                    b.Navigation("StoreDeliveryOrders");
+                });
+
+            modelBuilder.Entity("Domain.Entities.CartItem", b =>
+                {
+                    b.Navigation("CartItemOptions");
                 });
 
             modelBuilder.Entity("Domain.Entities.Menu", b =>
@@ -1224,11 +1700,21 @@ namespace Infrastructure.Persistence.Migrations
                 {
                     b.Navigation("CartItems");
 
-                    b.Navigation("MenuItemDiscounts");
+                    b.Navigation("DeliveryItems");
+
+                    b.Navigation("MenuOptionGroups");
 
                     b.Navigation("OfferItems");
+                });
 
-                    b.Navigation("OrderItems");
+            modelBuilder.Entity("Domain.Entities.MenuOption", b =>
+                {
+                    b.Navigation("CartItemOptions");
+                });
+
+            modelBuilder.Entity("Domain.Entities.MenuOptionGroup", b =>
+                {
+                    b.Navigation("MenuOptions");
                 });
 
             modelBuilder.Entity("Domain.Entities.Offer", b =>
@@ -1240,14 +1726,11 @@ namespace Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Domain.Entities.Order", b =>
                 {
-                    b.Navigation("OrderItems");
+                    b.Navigation("ParcelOrder");
 
-                    b.Navigation("OrderOffers");
-                });
+                    b.Navigation("RideOrder");
 
-            modelBuilder.Entity("Domain.Entities.OrderItem", b =>
-                {
-                    b.Navigation("OrderOfferItems");
+                    b.Navigation("StoreDeliveryOrder");
                 });
 
             modelBuilder.Entity("Domain.Entities.OrderOffer", b =>
@@ -1263,16 +1746,20 @@ namespace Infrastructure.Persistence.Migrations
                     b.Navigation("Orders");
                 });
 
-            modelBuilder.Entity("Domain.Entities.Restaurant", b =>
+            modelBuilder.Entity("Domain.Entities.Store", b =>
                 {
                     b.Navigation("Carts");
 
-                    b.Navigation("Menu")
-                        .IsRequired();
+                    b.Navigation("Menu");
 
                     b.Navigation("Offers");
 
-                    b.Navigation("Orders");
+                    b.Navigation("StoreDeliveryOrders");
+                });
+
+            modelBuilder.Entity("Domain.Entities.StoreDeliveryOrder", b =>
+                {
+                    b.Navigation("DeliveryItems");
                 });
 #pragma warning restore 612, 618
         }

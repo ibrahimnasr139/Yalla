@@ -6,9 +6,7 @@ public sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
     {
         builder.ToTable("Orders", table =>
         {
-            table.HasCheckConstraint(
-                "CK_Orders_Amounts",
-                "\"Subtotal\" >= 0 AND \"DiscountAmount\" >= 0 " +
+            table.HasCheckConstraint("CK_Orders_Amounts", "\"Subtotal\" >= 0 AND \"DiscountAmount\" >= 0 " +
                 "AND \"DeliveryFee\" >= 0 AND \"TotalAmount\" >= 0");
         });
 
@@ -18,41 +16,24 @@ public sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
             .ValueGeneratedOnAdd()
             .IsRequired();
 
-        builder.HasIndex(x => x.OrderNumber)
-            .IsUnique();
-
-        builder.Property(x => x.Subtotal)
-            .HasPrecision(18, 2)
-            .IsRequired();
-
-        builder.Property(x => x.DiscountAmount)
-            .HasPrecision(18, 2)
-            .IsRequired();
-
-        builder.Property(x => x.DeliveryFee)
-            .HasPrecision(18, 2)
-            .IsRequired();
-
-        builder.Property(x => x.TotalAmount)
-            .HasPrecision(18, 2)
-            .IsRequired();
+        builder.Property(x => x.IdempotencyKey)
+               .IsRequired()
+               .HasMaxLength(100);
 
         builder.HasOne(o => o.Passenger)
             .WithMany(p => p.Orders)
             .HasForeignKey(x => x.PassengerId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne(o => o.Restaurant)
-            .WithMany(r => r.Orders)
-            .HasForeignKey(x => x.RestaurantId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne(x => x.CancelledBy)
+               .WithMany()
+               .HasForeignKey(x => x.CancelledById)
+               .OnDelete(DeleteBehavior.SetNull);
 
-        builder.HasIndex(x => x.PassengerId);
+        builder.HasIndex(x => new { x.PassengerId, x.IdempotencyKey })
+               .IsUnique();
 
-        builder.HasIndex(x => x.RestaurantId);
-
-        builder.HasIndex(x => x.Status);
-
-        builder.HasIndex(x => x.CreatedAt);
+        builder.HasIndex(x => x.OrderNumber)
+               .IsUnique();
     }
 }

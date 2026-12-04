@@ -8,19 +8,25 @@ namespace Infrastructure.Persistence
         internal DbSet<RefreshToken> RefreshTokens { get; set; }
         internal DbSet<Passenger> Passengers { get; set; }
         internal DbSet<DevicePushToken> DevicePushTokens { get; set; }
-        internal DbSet<Restaurant> Restaurants { get; set; }
+        internal DbSet<Store> Stores { get; set; }
         internal DbSet<Menu> Menus { get; set; }
         internal DbSet<MenuCategory> MenuCategories { get; set; }
         internal DbSet<MenuItem> MenuItems { get; set; }
         internal DbSet<MenuItemDiscount> MenuItemDiscounts { get; set; }
+        internal DbSet<MenuOptionGroup> MenuOptionGroups { get; set; }
+        internal DbSet<MenuOption> MenuOptions { get; set; }
+        internal DbSet<Order> Orders { get; set; }
+        internal DbSet<ParcelOrder> ParcelOrders { get; set; }
+        internal DbSet<StoreDeliveryOrder> StoreDeliveryOrders { get; set; }
+        internal DbSet<RideOrder> RideOrders { get; set; }
+        internal DbSet<DeliveryItem> DeliveryItems { get; set; }
         internal DbSet<Offer> Offers { get; set; }
         internal DbSet<OfferItem> OfferItems { get; set; }
-        internal DbSet<Order> Orders { get; set; }
-        internal DbSet<OrderItem> OrderItems { get; set; }
         internal DbSet<OrderOffer> OrderOffers { get; set; }
         internal DbSet<OrderOfferItem> OrderOfferItems { get; set; }
         internal DbSet<Cart> Carts { get; set; }
         internal DbSet<CartItem> CartItems { get; set; }
+        internal DbSet<CartItemOption> CartItemOptions { get; set; }
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
         protected override void OnModelCreating(ModelBuilder builder)
         {

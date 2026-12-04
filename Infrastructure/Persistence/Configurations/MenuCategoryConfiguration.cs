@@ -9,6 +9,6 @@ public sealed class MenuCategoryConfiguration : IEntityTypeConfiguration<MenuCat
             .HasForeignKey(x => x.MenuId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasIndex(x => x.MenuId);
+        builder.HasIndex(x => new { x.MenuId, x.SortOrder });
     }
 }

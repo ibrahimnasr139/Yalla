@@ -11,7 +11,7 @@ namespace Domain.Entities
         public DateTime? UpdatedAt { get; set; }
         public Guid OrderOfferId { get; set; }
         public OrderOffer OrderOffer { get; set; } = default!;
-        public Guid OrderItemId { get; set; }
-        public OrderItem OrderItem { get; set; } = default!;
+        //public Guid OrderItemId { get; set; }
+        //public OrderItem OrderItem { get; set; } = default!;
     }
 }

@@ -17,11 +17,11 @@ namespace Application.Features.Stores.Queries.GetStoreById
         private readonly IDeliveryFeeCalculator _deliveryFeeCalculator;
         private readonly IGooglePlacePhotosService _googlePlacePhotosService;
         private readonly ICurrentUser _currentUser;
-        private readonly IRestaurantRepository _restaurantRepository;
+        private readonly IStoreRepository _restaurantRepository;
 
         public GetStoreByIdQueryHandler(UserManager<ApplicationUser> userManager, IGooglePlacesService googlePlacesService,
             IGoogleRoutesService googleRoutesService, IDeliveryFeeCalculator deliveryFeeCalculator,
-            IGooglePlacePhotosService googlePlacePhotosService, ICurrentUser currentUser, IRestaurantRepository restaurantRepository)
+            IGooglePlacePhotosService googlePlacePhotosService, ICurrentUser currentUser, IStoreRepository restaurantRepository)
         {
             _userManager = userManager;
             _googlePlacesService = googlePlacesService;

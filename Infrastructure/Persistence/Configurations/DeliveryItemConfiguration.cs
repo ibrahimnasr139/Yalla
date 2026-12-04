@@ -1,0 +1,18 @@
+﻿namespace Infrastructure.Persistence.Configurations
+{
+    internal sealed class DeliveryItemConfiguration : IEntityTypeConfiguration<DeliveryItem>
+    {
+        public void Configure(EntityTypeBuilder<DeliveryItem> builder)
+        {
+            builder.HasOne(x => x.StoreDeliveryOrder)
+                   .WithMany(x => x.DeliveryItems)
+                   .HasForeignKey(x => x.StoreDeliveryOrderId)
+                   .OnDelete(DeleteBehavior.Cascade);
+
+            builder.HasOne(x => x.MenuItem)
+                   .WithMany()
+                   .HasForeignKey(x => x.MenuItemId)
+                   .OnDelete(DeleteBehavior.SetNull);
+        }
+    }
+}

@@ -19,11 +19,6 @@ public sealed class MenuItemDiscountConfiguration : IEntityTypeConfiguration<Men
             .HasPrecision(18, 2)
             .IsRequired();
 
-        builder.HasOne(mid => mid.MenuItem)
-            .WithMany(mi => mi.MenuItemDiscounts)
-            .HasForeignKey(x => x.MenuItemId)
-            .OnDelete(DeleteBehavior.Cascade);
-
         builder.HasIndex(x => x.MenuItemId);
     }
 }

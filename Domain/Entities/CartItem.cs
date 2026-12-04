@@ -13,5 +13,6 @@ namespace Domain.Entities
         public Cart Cart { get; set; } = default!;
         public Guid MenuItemId { get; set; }
         public MenuItem MenuItem { get; set; } = default!;
+        public ICollection<CartItemOption> CartItemOptions { get; set; } = [];
     }
 }

@@ -2,6 +2,6 @@
 
 namespace Application.Features.Orders.Queries.GetStoreQuote
 {
-    public sealed record GetStoreQuoteQuery(string? StoreId, double? PickupLat, double? PickupLng, double DestLat, 
+    public sealed record GetStoreQuoteQuery(string? StoreId, double? PickupLat, double? PickupLng, double DestLat,
         double DestLng) : IRequest<OneOf<StoreQuoteDto, Error>>;
 }
