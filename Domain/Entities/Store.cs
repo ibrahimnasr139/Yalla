@@ -16,8 +16,8 @@ namespace Domain.Entities
         public bool IsActive { get; set; }
         public bool? IsOpen { get; set; }
         public string? Address { get; set; }
-        public decimal Latitude { get; set; }
-        public decimal Longitude { get; set; }
+        public double Latitude { get; set; }
+        public double Longitude { get; set; }
         public string? Phone { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime? UpdatedAt { get; set; }

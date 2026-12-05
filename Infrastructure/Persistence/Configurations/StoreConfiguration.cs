@@ -30,14 +30,6 @@ public sealed class StoreConfiguration : IEntityTypeConfiguration<Store>
         builder.Property(x => x.Rating)
                .HasPrecision(3, 2);
 
-        builder.Property(x => x.Latitude)
-               .HasPrecision(10, 7)
-               .IsRequired();
-
-        builder.Property(x => x.Longitude)
-            .HasPrecision(10, 7)
-            .IsRequired();
-
         builder.HasIndex(x => x.GooglePlaceId)
             .IsUnique();
 

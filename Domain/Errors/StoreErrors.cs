@@ -21,5 +21,8 @@ namespace Domain.Errors
 
         public static Error RouteNotFound =>
             new("Stores.RouteNotFound", "لا يمكن العثور على طريق من موقعك إلى المتجر.", HttpStatusCode.NotFound);
+
+        public static Error StoreNotFound =>
+            new("Stores.StoreNotFound", "المتجر غير موجود.", HttpStatusCode.NotFound);
     }
 }

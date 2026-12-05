@@ -47,7 +47,7 @@ namespace Application.Features.Stores.Queries.GetStoreById
             if (!ValidLocationHelper.IsValidLocation(request.Lat, request.Lng))
                 return StoreErrors.InvalidLocation;
 
-            var hasMenu = await _restaurantRepository.RestaurantHasMenuAsync(request.StoreId, cancellationToken);
+            var hasMenu = await _restaurantRepository.StoreHasMenuAsync(request.StoreId, cancellationToken);
 
             var place = await _googlePlacesService.GetPlaceDetailsAsync(request.StoreId, null, cancellationToken);
 

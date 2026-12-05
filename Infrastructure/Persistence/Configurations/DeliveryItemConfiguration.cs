@@ -10,8 +10,9 @@
                    .OnDelete(DeleteBehavior.Cascade);
 
             builder.HasOne(x => x.MenuItem)
-                   .WithMany()
+                   .WithMany(x => x.DeliveryItems)
                    .HasForeignKey(x => x.MenuItemId)
+                   .IsRequired(false)
                    .OnDelete(DeleteBehavior.SetNull);
         }
     }

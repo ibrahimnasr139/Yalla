@@ -238,9 +238,6 @@ namespace Infrastructure.Persistence.Migrations
                     b.Property<Guid?>("MenuItemId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid?>("MenuItemId1")
-                        .HasColumnType("uuid");
-
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text");
@@ -269,8 +266,6 @@ namespace Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("MenuItemId");
-
-                    b.HasIndex("MenuItemId1");
 
                     b.HasIndex("StoreDeliveryOrderId");
 
@@ -329,6 +324,52 @@ namespace Infrastructure.Persistence.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("DevicePushTokens");
+                });
+
+            modelBuilder.Entity("Domain.Entities.FileUpload", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<long>("Size")
+                        .HasMaxLength(1100000000)
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("StorageProvider")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UploadedBy")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Url")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UploadedBy");
+
+                    b.ToTable("Files");
                 });
 
             modelBuilder.Entity("Domain.Entities.Menu", b =>
@@ -741,6 +782,36 @@ namespace Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Domain.Entities.OrderAttachment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("FileId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Purpose")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FileId");
+
+                    b.HasIndex("OrderId");
+
+                    b.ToTable("OrderAttachments");
+                });
+
             modelBuilder.Entity("Domain.Entities.OrderOffer", b =>
                 {
                     b.Property<Guid>("Id")
@@ -859,13 +930,11 @@ namespace Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<decimal>("DestinationLatitude")
-                        .HasPrecision(10, 7)
-                        .HasColumnType("numeric(10,7)");
+                    b.Property<double>("DestinationLatitude")
+                        .HasColumnType("double precision");
 
-                    b.Property<decimal>("DestinationLongitude")
-                        .HasPrecision(10, 7)
-                        .HasColumnType("numeric(10,7)");
+                    b.Property<double>("DestinationLongitude")
+                        .HasColumnType("double precision");
 
                     b.Property<bool>("IsFragile")
                         .HasColumnType("boolean");
@@ -887,13 +956,11 @@ namespace Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<decimal>("PickupLatitude")
-                        .HasPrecision(10, 7)
-                        .HasColumnType("numeric(10,7)");
+                    b.Property<double>("PickupLatitude")
+                        .HasColumnType("double precision");
 
-                    b.Property<decimal>("PickupLongitude")
-                        .HasPrecision(10, 7)
-                        .HasColumnType("numeric(10,7)");
+                    b.Property<double>("PickupLongitude")
+                        .HasColumnType("double precision");
 
                     b.Property<int>("Quantity")
                         .HasColumnType("integer");
@@ -1002,13 +1069,11 @@ namespace Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<decimal>("DestinationLatitude")
-                        .HasPrecision(10, 7)
-                        .HasColumnType("numeric(10,7)");
+                    b.Property<double>("DestinationLatitude")
+                        .HasColumnType("double precision");
 
-                    b.Property<decimal>("DestinationLongitude")
-                        .HasPrecision(10, 7)
-                        .HasColumnType("numeric(10,7)");
+                    b.Property<double>("DestinationLongitude")
+                        .HasColumnType("double precision");
 
                     b.Property<int>("EstimatedDistanceMeters")
                         .HasColumnType("integer");
@@ -1026,13 +1091,11 @@ namespace Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<decimal>("PickupLatitude")
-                        .HasPrecision(10, 7)
-                        .HasColumnType("numeric(10,7)");
+                    b.Property<double>("PickupLatitude")
+                        .HasColumnType("double precision");
 
-                    b.Property<decimal>("PickupLongitude")
-                        .HasPrecision(10, 7)
-                        .HasColumnType("numeric(10,7)");
+                    b.Property<double>("PickupLongitude")
+                        .HasColumnType("double precision");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -1077,13 +1140,11 @@ namespace Infrastructure.Persistence.Migrations
                     b.Property<bool?>("IsOpen")
                         .HasColumnType("boolean");
 
-                    b.Property<decimal>("Latitude")
-                        .HasPrecision(10, 7)
-                        .HasColumnType("numeric(10,7)");
+                    b.Property<double>("Latitude")
+                        .HasColumnType("double precision");
 
-                    b.Property<decimal>("Longitude")
-                        .HasPrecision(10, 7)
-                        .HasColumnType("numeric(10,7)");
+                    b.Property<double>("Longitude")
+                        .HasColumnType("double precision");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -1130,10 +1191,10 @@ namespace Infrastructure.Persistence.Migrations
                     b.Property<Guid>("OrderId")
                         .HasColumnType("uuid");
 
-                    b.Property<int>("ActualReceiptAmountPiastres")
+                    b.Property<int?>("ActualReceiptAmountPiastres")
                         .HasColumnType("integer");
 
-                    b.Property<Guid>("CartId")
+                    b.Property<Guid?>("CartId")
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
@@ -1150,13 +1211,11 @@ namespace Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<decimal>("DestinationLatitude")
-                        .HasPrecision(10, 7)
-                        .HasColumnType("numeric(10,7)");
+                    b.Property<double>("DestinationLatitude")
+                        .HasColumnType("double precision");
 
-                    b.Property<decimal>("DestinationLongitude")
-                        .HasPrecision(10, 7)
-                        .HasColumnType("numeric(10,7)");
+                    b.Property<double>("DestinationLongitude")
+                        .HasColumnType("double precision");
 
                     b.Property<int>("EstimatedDistanceMeters")
                         .HasColumnType("integer");
@@ -1164,23 +1223,18 @@ namespace Infrastructure.Persistence.Migrations
                     b.Property<int>("EstimatedDurationSeconds")
                         .HasColumnType("integer");
 
-                    b.Property<int>("EstimatedItemsAmountPiastres")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("ItemsSubtotalPiastres")
+                    b.Property<int?>("ItemsSubtotalPiastres")
                         .HasColumnType("integer");
 
                     b.Property<string>("PickupAddressSnapshot")
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<decimal>("PickupLatitude")
-                        .HasPrecision(10, 7)
-                        .HasColumnType("numeric(10,7)");
+                    b.Property<double>("PickupLatitude")
+                        .HasColumnType("double precision");
 
-                    b.Property<decimal>("PickupLongitude")
-                        .HasPrecision(10, 7)
-                        .HasColumnType("numeric(10,7)");
+                    b.Property<double>("PickupLongitude")
+                        .HasColumnType("double precision");
 
                     b.Property<int>("ReceiptStatus")
                         .HasColumnType("integer");
@@ -1196,7 +1250,6 @@ namespace Infrastructure.Persistence.Migrations
                         .HasColumnType("text");
 
                     b.Property<string>("StorePhoneSnapshot")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<DateTime?>("UpdatedAt")
@@ -1403,13 +1456,9 @@ namespace Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Domain.Entities.DeliveryItem", b =>
                 {
                     b.HasOne("Domain.Entities.MenuItem", "MenuItem")
-                        .WithMany()
+                        .WithMany("DeliveryItems")
                         .HasForeignKey("MenuItemId")
                         .OnDelete(DeleteBehavior.SetNull);
-
-                    b.HasOne("Domain.Entities.MenuItem", null)
-                        .WithMany("DeliveryItems")
-                        .HasForeignKey("MenuItemId1");
 
                     b.HasOne("Domain.Entities.StoreDeliveryOrder", "StoreDeliveryOrder")
                         .WithMany("DeliveryItems")
@@ -1428,6 +1477,17 @@ namespace Infrastructure.Persistence.Migrations
                         .WithMany("DevicePushTokens")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Domain.Entities.FileUpload", b =>
+                {
+                    b.HasOne("Domain.Entities.ApplicationUser", "User")
+                        .WithMany("Files")
+                        .HasForeignKey("UploadedBy")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("User");
@@ -1547,6 +1607,25 @@ namespace Infrastructure.Persistence.Migrations
                     b.Navigation("Passenger");
                 });
 
+            modelBuilder.Entity("Domain.Entities.OrderAttachment", b =>
+                {
+                    b.HasOne("Domain.Entities.FileUpload", "File")
+                        .WithMany("OrderAttachments")
+                        .HasForeignKey("FileId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.Order", "Order")
+                        .WithMany("OrderAttachments")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("File");
+
+                    b.Navigation("Order");
+                });
+
             modelBuilder.Entity("Domain.Entities.OrderOffer", b =>
                 {
                     b.HasOne("Domain.Entities.Offer", "Offer")
@@ -1636,8 +1715,7 @@ namespace Infrastructure.Persistence.Migrations
                     b.HasOne("Domain.Entities.Cart", "Cart")
                         .WithMany("StoreDeliveryOrders")
                         .HasForeignKey("CartId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.HasOne("Domain.Entities.Order", "Order")
                         .WithOne("StoreDeliveryOrder")
@@ -1713,6 +1791,8 @@ namespace Infrastructure.Persistence.Migrations
                 {
                     b.Navigation("DevicePushTokens");
 
+                    b.Navigation("Files");
+
                     b.Navigation("Passenger");
 
                     b.Navigation("RefreshTokens");
@@ -1728,6 +1808,11 @@ namespace Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Domain.Entities.CartItem", b =>
                 {
                     b.Navigation("CartItemOptions");
+                });
+
+            modelBuilder.Entity("Domain.Entities.FileUpload", b =>
+                {
+                    b.Navigation("OrderAttachments");
                 });
 
             modelBuilder.Entity("Domain.Entities.Menu", b =>
@@ -1770,6 +1855,8 @@ namespace Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Domain.Entities.Order", b =>
                 {
+                    b.Navigation("OrderAttachments");
+
                     b.Navigation("ParcelOrder");
 
                     b.Navigation("Payments");

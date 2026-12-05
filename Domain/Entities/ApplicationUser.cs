@@ -19,5 +19,6 @@ namespace Domain.Entities
         public ICollection<RefreshToken> RefreshTokens { get; set; } = [];
         public Passenger? Passenger { get; set; }
         public ICollection<DevicePushToken> DevicePushTokens { get; set; } = [];
+        public ICollection<FileUpload> Files { get; set; } = [];
     }
 }

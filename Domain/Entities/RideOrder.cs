@@ -8,11 +8,11 @@ namespace Domain.Entities
         public Guid OrderId { get; set; }
         public Order Order { get; set; } = default!;
         public VehicleType VehicleType { get; set; }
-        public decimal PickupLatitude { get; set; }
-        public decimal PickupLongitude { get; set; }
+        public double PickupLatitude { get; set; }
+        public double PickupLongitude { get; set; }
         public string PickupAddress { get; set; } = default!;
-        public decimal DestinationLatitude { get; set; }
-        public decimal DestinationLongitude { get; set; }
+        public double DestinationLatitude { get; set; }
+        public double DestinationLongitude { get; set; }
         public string DestinationAddress { get; set; } = default!;
         public int EstimatedDistanceMeters { get; set; }
         public int EstimatedDurationSeconds { get; set; }

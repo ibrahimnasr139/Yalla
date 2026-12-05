@@ -28,6 +28,8 @@ namespace Infrastructure.Persistence
         internal DbSet<CartItem> CartItems { get; set; }
         internal DbSet<CartItemOption> CartItemOptions { get; set; }
         internal DbSet<OrderPayment> OrderPayments { get; set; }
+        internal DbSet<FileUpload> Files { get; set; }
+        internal DbSet<OrderAttachment> OrderAttachments { get; set; }
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
         protected override void OnModelCreating(ModelBuilder builder)
         {

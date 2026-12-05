@@ -11,26 +11,11 @@
                 .HasForeignKey<StoreDeliveryOrder>(x => x.OrderId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            builder.Property(x => x.PickupLatitude)
-                .HasPrecision(10, 7)
-                .IsRequired();
-
-            builder.Property(x => x.PickupLongitude)
-                .HasPrecision(10, 7)
-                .IsRequired();
-
-            builder.Property(x => x.DestinationLatitude)
-                .HasPrecision(10, 7)
-                .IsRequired();
-
-            builder.Property(x => x.DestinationLongitude)
-                .HasPrecision(10, 7)
-                .IsRequired();
-
             builder.HasOne(x => x.Cart)
                 .WithMany(c => c.StoreDeliveryOrders)
                 .HasForeignKey(x => x.CartId)
-                .OnDelete(DeleteBehavior.Restrict);
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.SetNull);
 
             builder.HasOne(x => x.Store)
                 .WithMany(r => r.StoreDeliveryOrders)

@@ -25,6 +25,7 @@ namespace Domain.Entities
         public ParcelOrder? ParcelOrder { get; set; }
         public StoreDeliveryOrder? StoreDeliveryOrder { get; set; }
         public RideOrder? RideOrder { get; set; }
-        public List<OrderPayment> Payments { get; set; } = [];
+        public ICollection<OrderPayment> Payments { get; set; } = [];
+        public ICollection<OrderAttachment> OrderAttachments { get; set; } = [];
     }
 }

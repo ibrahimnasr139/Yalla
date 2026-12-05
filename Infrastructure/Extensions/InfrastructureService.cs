@@ -1,10 +1,12 @@
 ﻿using Application.Contracts.Abstractions;
+using Application.Contracts.ExternalServices.Files;
 using Application.Contracts.ExternalServices.Google.Geocoding;
 using Application.Contracts.ExternalServices.Google.Places;
 using Application.Contracts.ExternalServices.Google.Routes;
 using Application.Contracts.ExternalServices.Sms;
 using Infrastructure.Seeders;
 using Infrastructure.Services;
+using Infrastructure.Services.ExternalServices.Files;
 using Infrastructure.Services.ExternalServices.Google.Geocoding;
 using Infrastructure.Services.ExternalServices.Google.Places;
 using Infrastructure.Services.ExternalServices.Google.Routes;
@@ -90,6 +92,16 @@ namespace Infrastructure.Extensions
                .ValidateDataAnnotations()
                .ValidateOnStart();
 
+            builder.Services.AddOptions<BunnyOptions>()
+               .BindConfiguration(nameof(BunnyOptions))
+               .ValidateDataAnnotations()
+               .ValidateOnStart();
+
+            builder.Services.AddOptions<Application.Common.Options.FileOptions>()
+               .BindConfiguration(nameof(Application.Common.Options.FileOptions))
+               .ValidateDataAnnotations()
+               .ValidateOnStart();
+
             builder.Services.AddSingleton<ISmsService, FakeSmsService>();
 
             //builder.Services.AddOptions<WhySmsOptions>()
@@ -126,6 +138,10 @@ namespace Infrastructure.Extensions
             builder.Services.AddScoped<IOrderRepository, OrderRepository>();
             builder.Services.AddScoped<IParcelOrderRepository, ParcelOrderRepository>();
             builder.Services.AddScoped<IOrderPaymentRepository, OrderPaymentRepository>();
+            builder.Services.AddScoped<IStoreDeliveryOrderRepository, StoreDeliveryOrderRepository>();
+            builder.Services.AddScoped<IOrderAttachmentRepository, OrderAttachmentRepository>();
+            builder.Services.AddScoped<IFileService, FileService>();
+            builder.Services.AddScoped<IFileUploadRepository, FileUploadRepository>();
         }
         private static string BuildPostgresConnectionString(IConfiguration configuration)
         {

@@ -27,5 +27,8 @@ namespace Domain.Errors
 
         public static Error DuplicateOrder =>
             new("Orders.DuplicateOrder", "تم تقديم طلب مماثل مسبقًا.", HttpStatusCode.Conflict);
+
+        public static Error DeliveryOutOfRange =>
+            new("Orders.DeliveryOutOfRange", "المسافة تتجاوز الحد الأقصى للتوصيل.", HttpStatusCode.BadRequest);
     }
 }
