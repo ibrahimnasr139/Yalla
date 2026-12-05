@@ -5,7 +5,7 @@ namespace Domain.Entities
 {
     public sealed class FileUpload : IAuditable
     {
-        public Guid Id { get; set; } = Guid.CreateVersion7();
+        public Guid Id { get; set; }
         public string Name { get; set; } = string.Empty;
         public long Size { get; set; }
         public FileType Type { get; set; }

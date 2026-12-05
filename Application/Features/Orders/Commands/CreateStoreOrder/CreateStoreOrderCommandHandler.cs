@@ -129,7 +129,6 @@ namespace Application.Features.Orders.Commands.CreateStoreOrder
 
             var attachments = request.AttachmentFileIds.Select(fileId => new OrderAttachment
             {
-                Purpose = Purpose.SERVICE_FEE,
                 OrderId = order.Id,
                 FileId = fileId
             }).ToList();

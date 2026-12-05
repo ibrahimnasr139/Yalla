@@ -2,6 +2,8 @@
 {
     public interface IFileUploadRepository
     {
+        Task CreateFileAsync(FileUpload fileUpload, CancellationToken cancellationToken);
         Task<List<FileUpload>> GetFilesByIdsAsync(List<Guid> fileIds, string userId, CancellationToken cancellationToken);
+        Task<FileUpload?> GetFileByIdAsync(Guid fileId, CancellationToken cancellationToken);
     }
 }
