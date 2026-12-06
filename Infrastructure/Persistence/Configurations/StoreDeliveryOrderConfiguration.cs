@@ -20,7 +20,8 @@
             builder.HasOne(x => x.Store)
                 .WithMany(r => r.StoreDeliveryOrders)
                 .HasForeignKey(x => x.StoreId)
-                .OnDelete(DeleteBehavior.Restrict);
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.SetNull);
         }
     }
 }

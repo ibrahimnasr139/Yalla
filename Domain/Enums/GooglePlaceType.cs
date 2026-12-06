@@ -6,6 +6,12 @@
         SUPERMARKET,
         PHARMACY,
         PRODUCE,
-        BAKERY
+        BAKERY,
+        BUTCHERS,
+        DESSERT,
+        COFFEE,
+        FLOWERS,
+        ELECTRONICS,
+        CLOTHING,
     }
 }

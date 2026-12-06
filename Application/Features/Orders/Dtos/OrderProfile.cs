@@ -37,13 +37,13 @@ namespace Application.Features.Orders.Dtos
             CreateMap<CreateStoreOrderCommand, StoreDeliveryOrder>()
                 .ForMember(dest => dest.OrderId, opt => opt.Ignore())
                 .ForMember(dest => dest.StoreId, opt => opt.Ignore())
-                .ForMember(dest => dest.PickupLatitude, opt => opt.MapFrom(src => src.Pickup.Latitude))
-                .ForMember(dest => dest.PickupLongitude, opt => opt.MapFrom(src => src.Pickup.Longitude))
-                .ForMember(dest => dest.PickupAddressSnapshot, opt => opt.MapFrom(src => src.PickupAddressSnapshot))
+                .ForMember(dest => dest.DeliveryItems, opt => opt.Ignore())
+                .ForMember(dest => dest.PickupLatitude, opt => opt.MapFrom(src => src.Pickup.Location.Latitude))
+                .ForMember(dest => dest.PickupLongitude, opt => opt.MapFrom(src => src.Pickup.Location.Longitude))
                 .ForMember(dest => dest.DestinationLabel, opt => opt.MapFrom(src => src.Destination.Label))
-                .ForMember(dest => dest.DestinationAddress, opt => opt.MapFrom(src => src.Destination.Address))
                 .ForMember(dest => dest.DestinationLatitude, opt => opt.MapFrom(src => src.Destination.Location.Latitude))
                 .ForMember(dest => dest.DestinationLongitude, opt => opt.MapFrom(src => src.Destination.Location.Longitude))
+                .ForMember(dest => dest.ItemsSubtotalPiastres, opt => opt.MapFrom(src => src.ExpectedTotalPiastres))
                 .ForMember(dest => dest.DeliveryItems, opt => opt.MapFrom(src => src.Items));
 
             CreateMap<DeliveryItemDto, DeliveryItem>();

@@ -2,7 +2,7 @@
 {
     public sealed class PaymentDto
     {
-        public PaymentMethod Method { get; set; }
         public Purpose Purpose { get; set; }
+        public PaymentMethod Method { get; set; }
     }
 }

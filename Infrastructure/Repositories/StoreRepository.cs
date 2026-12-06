@@ -9,7 +9,7 @@
         }
         public async Task<Store?> GetStoreByGoogleIdAsync(string googlePlaceId, CancellationToken cancellationToken)
         {
-            return await _context.Stores.AsNoTracking().FirstOrDefaultAsync(s => s.GooglePlaceId == googlePlaceId, cancellationToken);
+            return await _context.Stores.AsNoTracking().FirstOrDefaultAsync(s => s.GooglePlaceId == googlePlaceId && s.IsActive, cancellationToken);
         }
         public async Task<bool> StoreHasMenuAsync(string googlePlaceId, CancellationToken cancellationToken)
         {

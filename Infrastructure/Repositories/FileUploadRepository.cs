@@ -13,7 +13,7 @@
         }
         public async Task<List<FileUpload>> GetFilesByIdsAsync(List<Guid> fileIds, string userId, CancellationToken cancellationToken)
         {
-            return await _context.Files.Where(f => fileIds.Contains(f.Id) && f.UploadedBy == userId)
+            return await _context.Files.AsNoTracking().Where(f => fileIds.Contains(f.Id) && f.UploadedBy == userId)
                 .ToListAsync(cancellationToken);
         }
         public async Task<FileUpload?> GetFileByIdAsync(Guid fileId, CancellationToken cancellationToken)

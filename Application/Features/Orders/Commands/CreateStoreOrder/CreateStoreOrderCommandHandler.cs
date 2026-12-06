@@ -11,40 +11,41 @@ namespace Application.Features.Orders.Commands.CreateStoreOrder
 {
     internal sealed class CreateStoreOrderCommandHandler : IRequestHandler<CreateStoreOrderCommand, OneOf<string, Error>>
     {
-        private readonly ICurrentUser _currentUser;
-        private readonly UserManager<ApplicationUser> _userManager;
-        private readonly IOrderRepository _orderRepository;
         private readonly IStoreDeliveryOrderRepository _storeDeliveryOrderRepository;
-        private readonly IUnitOfWork _unitOfWork;
-        private readonly IPassengerRepository _passengerRepository;
-        private readonly IOrderPaymentRepository _orderPaymentRepository;
-        private readonly IStoreRepository _storeRepository;
-        private readonly IMapper _mapper;
-        private readonly IGoogleRoutesService _googleRoutesService;
-        private readonly IDeliveryFeeCalculator _deliveryFeeCalculator;
         private readonly IOrderAttachmentRepository _orderAttachmentRepository;
+        private readonly IOrderPaymentRepository _orderPaymentRepository;
+        private readonly IDeliveryFeeCalculator _deliveryFeeCalculator;
         private readonly IFileUploadRepository _fileUploadRepository;
-
+        private readonly IPassengerRepository _passengerRepository;
+        private readonly IGoogleRoutesService _googleRoutesService;
+        private readonly UserManager<ApplicationUser> _userManager;
+        private readonly IStoreRepository _storeRepository;
+        private readonly IOrderRepository _orderRepository;
+        private readonly ICartRepository _cartRepository;
+        private readonly ICurrentUser _currentUser;
+        private readonly IUnitOfWork _unitOfWork;
+        private readonly IMapper _mapper;
         public CreateStoreOrderCommandHandler(ICurrentUser currentUser, UserManager<ApplicationUser> userManager,
-            IOrderRepository orderRepository, IStoreDeliveryOrderRepository storeDeliveryOrderRepository, IUnitOfWork unitOfWork,
-            IPassengerRepository passengerRepository, IOrderPaymentRepository orderPaymentRepository,
-            IStoreRepository storeRepository, IMapper mapper, IGoogleRoutesService googleRoutesService,
+            IOrderRepository orderRepository, IStoreDeliveryOrderRepository storeDeliveryOrderRepository, IMapper mapper,
+            IPassengerRepository passengerRepository, IOrderPaymentRepository orderPaymentRepository, IUnitOfWork unitOfWork,
+            IStoreRepository storeRepository, IGoogleRoutesService googleRoutesService, IFileUploadRepository fileUploadRepository,
             IDeliveryFeeCalculator deliveryFeeCalculator, IOrderAttachmentRepository orderAttachmentRepository,
-            IFileUploadRepository fileUploadRepository)
+            ICartRepository cartRepository)
         {
+            _storeDeliveryOrderRepository = storeDeliveryOrderRepository;
+            _orderAttachmentRepository = orderAttachmentRepository;
+            _orderPaymentRepository = orderPaymentRepository;
+            _deliveryFeeCalculator = deliveryFeeCalculator;
+            _fileUploadRepository = fileUploadRepository;
+            _passengerRepository = passengerRepository;
+            _googleRoutesService = googleRoutesService;
+            _storeRepository = storeRepository;
+            _orderRepository = orderRepository;
+            _cartRepository = cartRepository;
             _currentUser = currentUser;
             _userManager = userManager;
-            _orderRepository = orderRepository;
-            _storeDeliveryOrderRepository = storeDeliveryOrderRepository;
             _unitOfWork = unitOfWork;
-            _passengerRepository = passengerRepository;
-            _orderPaymentRepository = orderPaymentRepository;
-            _storeRepository = storeRepository;
             _mapper = mapper;
-            _googleRoutesService = googleRoutesService;
-            _deliveryFeeCalculator = deliveryFeeCalculator;
-            _orderAttachmentRepository = orderAttachmentRepository;
-            _fileUploadRepository = fileUploadRepository;
         }
         public async Task<OneOf<string, Error>> Handle(CreateStoreOrderCommand request, CancellationToken cancellationToken)
         {
@@ -70,18 +71,58 @@ namespace Application.Features.Orders.Commands.CreateStoreOrder
             if (existingOrder is not null)
                 return OrderErrors.DuplicateOrder;
 
-            var store = await _storeRepository.GetStoreByGoogleIdAsync(request.StoreId, cancellationToken);
-            if (store is null)
-                return StoreErrors.StoreNotFound;
+            var isMenuOrder = !string.IsNullOrWhiteSpace(request.StoreId) &&
+                (request.Items is null || request.Items.Count == 0);
 
-            if (!(ValidLocationHelper.IsValidLocation(request.Pickup.Latitude, request.Pickup.Longitude)))
+            Store? store = null;
+            Cart? cart = null;
+            var deliveryItems = new List<DeliveryItem>();
+
+            if (!string.IsNullOrWhiteSpace(request.StoreId))
+            {
+                store = await _storeRepository.GetStoreByGoogleIdAsync(request.StoreId, cancellationToken);
+                if (store is null)
+                    return StoreErrors.StoreNotFound;
+
+                if (store.Category != request.StoreCategory)
+                    return StoreErrors.InvalidStoreCategory;
+
+                if (isMenuOrder)
+                {
+                    cart = await _cartRepository.GetCartAsync(passenger.Id, store.Id, cancellationToken);
+                    if (cart is null || cart.CartItems.Count == 0)
+                        return CartErrors.CartNotFoundOrEmpty;
+
+                    if (cart.CartItems.Any(ci =>!ci.MenuItem.IsActive || !ci.MenuItem.IsAvailable))
+                        return CartErrors.CartContainsUnavailableItems;
+
+                    deliveryItems = cart.CartItems.Select(ci => new DeliveryItem
+                    {
+                        Name = ci.MenuItem.Name,
+                        Details = ci.MenuItem.Description,
+                        Quantity = ci.Quantity,
+                        Notes = ci.Notes,
+                        MenuItemId = ci.MenuItemId,
+                        EstimatedUnitPricePiastres = ci.MenuItem.BasePricePiastres,
+                    }).ToList();
+                }
+            }
+
+            if (!isMenuOrder)
+            {
+                if (request.Items is null || request.Items.Count == 0)
+                    return CartErrors.CartNotFoundOrEmpty;
+                deliveryItems = _mapper.Map<List<DeliveryItem>>(request.Items);
+            }
+
+            if (!(ValidLocationHelper.IsValidLocation(request.Pickup.Location.Latitude, request.Pickup.Location.Longitude)))
                 return OrderErrors.InvalidPickupLocation;
 
             if (!ValidLocationHelper.IsValidLocation(request.Destination.Location.Latitude, request.Destination.Location.Longitude))
                 return OrderErrors.InvalidDestinationLocation;
 
-            var attachmentIds = request.AttachmentFileIds.Distinct().ToList();
-            if (attachmentIds.Count != request.AttachmentFileIds.Count)
+            var attachmentIds = request.AttachmentFileIds?.Distinct().ToList() ?? [];
+            if (request.AttachmentFileIds is not null && attachmentIds.Count != request.AttachmentFileIds.Count)
                 return FileErrors.InvalidAttachments;
 
             if (attachmentIds.Count > 0)
@@ -94,7 +135,7 @@ namespace Application.Features.Orders.Commands.CreateStoreOrder
             var route = await _googleRoutesService.ComputeRouteAsync(
                 new ComputeRouteRequest
                 {
-                    Origin = new RouteLocation(store.Latitude, store.Longitude),
+                    Origin = new RouteLocation(request.Pickup.Location.Latitude, request.Pickup.Location.Longitude),
                     Destination = new RouteLocation(request.Destination.Location.Latitude, request.Destination.Location.Longitude)
                 },
                 cancellationToken
@@ -114,11 +155,14 @@ namespace Application.Features.Orders.Commands.CreateStoreOrder
 
             var storeDeliveryOrder = _mapper.Map<StoreDeliveryOrder>(request);
             storeDeliveryOrder.OrderId = order.Id;
-            storeDeliveryOrder.StoreId = store.Id;
-            storeDeliveryOrder.StoreNameSnapshot = store.Name;
-            storeDeliveryOrder.StorePhoneSnapshot = store.Phone;
+            storeDeliveryOrder.StoreId = store?.Id;
+            storeDeliveryOrder.CartId = cart?.Id;
+            storeDeliveryOrder.StoreNameSnapshot = store?.Name ?? request.Pickup.Label;
+            storeDeliveryOrder.StorePhoneSnapshot = store?.Phone;
             storeDeliveryOrder.EstimatedDistanceMeters = routeData.DistanceMeters;
             storeDeliveryOrder.EstimatedDurationSeconds = durationSeconds;
+            storeDeliveryOrder.Source = isMenuOrder ? SourceType.MENU : SourceType.FREE_TEXT;
+            storeDeliveryOrder.DeliveryItems = deliveryItems;
 
             var orderPayments = request.Payments.Select(payment => new OrderPayment
             {
@@ -127,7 +171,7 @@ namespace Application.Features.Orders.Commands.CreateStoreOrder
                 OrderId = order.Id
             }).ToList();
 
-            var attachments = request.AttachmentFileIds.Select(fileId => new OrderAttachment
+            var attachments = attachmentIds.Select(fileId => new OrderAttachment
             {
                 OrderId = order.Id,
                 FileId = fileId
@@ -139,7 +183,12 @@ namespace Application.Features.Orders.Commands.CreateStoreOrder
                 await _orderRepository.CreateOrderAsync(order, cancellationToken);
                 await _storeDeliveryOrderRepository.CreateStoreDeliveryOrderAsync(storeDeliveryOrder, cancellationToken);
                 await _orderPaymentRepository.CreateOrderPaymentsAsync(orderPayments, cancellationToken);
-                await _orderAttachmentRepository.CreateOrderAttachmentsAsync(attachments, cancellationToken);
+                if (attachments.Count > 0)
+                    await _orderAttachmentRepository.CreateOrderAttachmentsAsync(attachments, cancellationToken);
+
+                if (cart is not null)
+                    cart.Status = CartStatus.CONVERTED;
+
                 await _unitOfWork.CommitTransactionAsync(cancellationToken);
             }
             catch
@@ -156,11 +205,8 @@ namespace Application.Features.Orders.Commands.CreateStoreOrder
                 return false;
 
             var numericPart = duration[..^1];
-
-            if (!double.TryParse(numericPart, NumberStyles.Float, CultureInfo.InvariantCulture, out var value))
-                return false;
-
-            if (value < 0 || value > int.MaxValue)
+            if (!double.TryParse(numericPart, NumberStyles.Float, CultureInfo.InvariantCulture, out var value)
+                || !double.IsFinite(value) || value < 0 || value > int.MaxValue)
                 return false;
 
             seconds = (int)Math.Ceiling(value);

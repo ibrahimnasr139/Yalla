@@ -142,6 +142,7 @@ namespace Infrastructure.Extensions
             builder.Services.AddScoped<IOrderAttachmentRepository, OrderAttachmentRepository>();
             builder.Services.AddScoped<IFileService, FileService>();
             builder.Services.AddScoped<IFileUploadRepository, FileUploadRepository>();
+            builder.Services.AddScoped<ICartRepository, CartRepository>();
         }
         private static string BuildPostgresConnectionString(IConfiguration configuration)
         {

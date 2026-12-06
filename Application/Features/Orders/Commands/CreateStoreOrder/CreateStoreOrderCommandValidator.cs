@@ -1,4 +1,5 @@
-﻿using Application.Contracts.ExternalServices.Google.Places.Dtos.Common;
+﻿
+using Application.Contracts.ExternalServices.Google.Places.Dtos.Common;
 using Application.Features.Orders.Dtos;
 
 namespace Application.Features.Orders.Commands.CreateStoreOrder
@@ -7,22 +8,20 @@ namespace Application.Features.Orders.Commands.CreateStoreOrder
     {
         public CreateStoreOrderCommandValidator()
         {
-            RuleFor(x => x.ServiceType)
-                .Equal(ServiceType.STORE)
-                .WithMessage("نوع الخدمة غير صحيح.");
-
-            RuleFor(x => x.StoreId)
+            RuleFor(x => x.IdempotencyKey)
                 .NotEmpty()
-                .WithMessage("يجب تحديد المتجر.");
+                .WithMessage("مفتاح الطلب مطلوب.")
+                .MaximumLength(100)
+                .WithMessage("مفتاح الطلب لا يجب أن يتجاوز 100 حرف.");
+
+            RuleFor(x => x.StoreCategory)
+                .IsInEnum()
+                .WithMessage("تصنيف المتجر غير صحيح.");
 
             RuleFor(x => x.Pickup)
                 .NotNull()
                 .WithMessage("بيانات موقع المتجر مطلوبة.")
-                .SetValidator(new GooglePlaceLocationDtoValidator());
-
-            RuleFor(x => x.PickupAddressSnapshot)
-                .Must(x => !string.IsNullOrWhiteSpace(x))
-                .WithMessage("عنوان المتجر مطلوب.");
+                .SetValidator(new PickupDtoValidator());
 
             RuleFor(x => x.Destination)
                 .NotNull()
@@ -30,8 +29,7 @@ namespace Application.Features.Orders.Commands.CreateStoreOrder
                 .SetValidator(new StoreDestinationDtoValidator());
 
             RuleFor(x => x.Items)
-                .NotNull()
-                .NotEmpty()
+                .Must(items => items is null || items.Count > 0)
                 .WithMessage("يجب إضافة منتج واحد على الأقل.");
 
             RuleForEach(x => x.Items)
@@ -45,38 +43,53 @@ namespace Application.Features.Orders.Commands.CreateStoreOrder
             RuleForEach(x => x.Payments)
                 .SetValidator(new PaymentDtoValidator());
 
-            RuleFor(x => x.IdempotencyKey)
-                .Must(x => !string.IsNullOrWhiteSpace(x))
-                .WithMessage("مفتاح الطلب مطلوب.");
+            RuleForEach(x => x.AttachmentFileIds)
+                .Must(id => id != Guid.Empty)
+                .WithMessage("معرف الملف غير صحيح.");
 
             RuleFor(x => x.CustomerInstructions)
                 .MaximumLength(1000)
                 .WithMessage("تعليمات العميل يجب ألا تتجاوز 1000 حرف.");
+
+            // A menu checkout requires a registered store.
+            RuleFor(x => x.StoreId)
+                .NotEmpty()
+                .When(x => x.Items is null || x.Items.Count == 0)
+                .WithMessage("يجب اختيار متجر مسجل عند الطلب من المنيو.");
         }
     }
-
-    internal sealed class StoreDestinationDtoValidator : AbstractValidator<StoreDestinationDto>
+    internal sealed class StoreDestinationDtoValidator : AbstractValidator<PickupDto>
     {
         public StoreDestinationDtoValidator()
         {
             RuleFor(x => x.Label)
-                .Must(x => !string.IsNullOrWhiteSpace(x))
+                .NotEmpty()
                 .WithMessage("اسم الوجهة مطلوب.");
-
-            RuleFor(x => x.Address)
-                .Must(x => !string.IsNullOrWhiteSpace(x))
-                .WithMessage("عنوان الوجهة مطلوب.");
 
             RuleFor(x => x.Location)
                 .NotNull()
                 .WithMessage("إحداثيات الوجهة مطلوبة.")
-                .SetValidator(new GooglePlaceLocationDtoValidator());
+                .SetValidator(new PickupLocationDtoValidator());
+        }
+    }
+    internal sealed class PickupDtoValidator : AbstractValidator<PickupDto>
+    {
+        public PickupDtoValidator()
+        {
+            RuleFor(x => x.Label)
+                .NotEmpty()
+                .WithMessage("اسم موقع المتجر مطلوب.");
+
+            RuleFor(x => x.Location)
+                .NotNull()
+                .WithMessage("إحداثيات موقع المتجر مطلوبة.")
+                .SetValidator(new PickupLocationDtoValidator());
         }
     }
 
-    internal sealed class GooglePlaceLocationDtoValidator : AbstractValidator<GooglePlaceLocationDto>
+    internal sealed class PickupLocationDtoValidator : AbstractValidator<GooglePlaceLocationDto>
     {
-        public GooglePlaceLocationDtoValidator()
+        public PickupLocationDtoValidator()
         {
             RuleFor(x => x.Latitude)
                 .Must(latitude =>
@@ -93,29 +106,23 @@ namespace Application.Features.Orders.Commands.CreateStoreOrder
                 .WithMessage("خط الطول غير صحيح.");
         }
     }
-
     internal sealed class DeliveryItemDtoValidator : AbstractValidator<DeliveryItemDto>
     {
         public DeliveryItemDtoValidator()
         {
             RuleFor(x => x.Name)
-                .Must(x => !string.IsNullOrWhiteSpace(x))
+                .NotEmpty()
                 .WithMessage("اسم المنتج مطلوب.");
 
             RuleFor(x => x.Quantity)
                 .GreaterThan(0)
                 .WithMessage("كمية المنتج يجب أن تكون أكبر من صفر.");
 
-            RuleFor(x => x.Details)
-                .MaximumLength(500)
-                .WithMessage("تفاصيل المنتج يجب ألا تتجاوز 500 حرف.");
-
             RuleFor(x => x.Unit)
                 .MaximumLength(50)
                 .WithMessage("وحدة المنتج يجب ألا تتجاوز 50 حرف.");
         }
     }
-
     internal sealed class PaymentDtoValidator : AbstractValidator<PaymentDto>
     {
         public PaymentDtoValidator()

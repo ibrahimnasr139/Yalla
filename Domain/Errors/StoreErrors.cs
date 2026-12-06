@@ -24,5 +24,8 @@ namespace Domain.Errors
 
         public static Error StoreNotFound =>
             new("Stores.StoreNotFound", "المتجر غير موجود.", HttpStatusCode.NotFound);
+
+        public static Error InvalidStoreCategory =>
+            new("Stores.InvalidStoreCategory", "فئة المتجر غير صالحة.", HttpStatusCode.BadRequest);
     }
 }
