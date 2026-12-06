@@ -1,6 +1,7 @@
 ﻿using Application.Common;
 using Application.Constants;
 using Application.Features.Restaurant.Queries.GetNearbyRestaurants;
+using Application.Features.Restaurant.Queries.GetRestaurantMenu;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -28,5 +29,19 @@ namespace API.Controllers
                  error => StatusCode((int)error.StatusCode, new ErrorDto { Error = error.Message })
             );
         }
+        
+
+        [HttpGet("{restaurantId}/menu")]
+        public async Task<IActionResult> GetRestaurantMenu([FromRoute] GetRestaurantMenuQuery query, CancellationToken cancellationToken)
+        {
+            var result = await _mediator.Send(query, cancellationToken);
+            return result.Match<IActionResult>(
+                 success => Ok(success),
+                 error => StatusCode((int)error.StatusCode, new ErrorDto { Error = error.Message })
+            );
+        }
+
+
+        
     }
 }
