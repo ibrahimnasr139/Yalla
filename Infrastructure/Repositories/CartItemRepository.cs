@@ -35,5 +35,10 @@
                 .Include(ci => ci.CartItemOptions)
                 .FirstOrDefaultAsync(ci => ci.Id == cartItemId, cancellationToken);
         }
+        public async Task DeleteCartItemAsync(CartItem cartItem, CancellationToken cancellationToken)
+        {
+            _context.CartItems.Remove(cartItem);
+            await Task.CompletedTask;
+        }
     }
 }

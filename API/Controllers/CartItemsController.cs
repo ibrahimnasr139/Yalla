@@ -1,5 +1,6 @@
 ﻿using Application.Common;
 using Application.Constants;
+using Application.Features.CartItems.Commands.DeleteCartItem;
 using Application.Features.CartItems.Commands.UpdateCartItem;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -22,6 +23,18 @@ namespace API.Controllers
         public async Task<IActionResult> UpdateCartItem([FromRoute] Guid cartItemId, [FromBody] UpdateCartItemCommand command, CancellationToken cancellationToken)
         {
             var result = await _mediator.Send(command with { CartItemId = cartItemId }, cancellationToken);
+            return result.Match<IActionResult>(
+                 success => Ok(success),
+                 error => StatusCode((int)error.StatusCode, new ErrorDto { Error = error.Message })
+            );
+        }
+
+
+
+        [HttpDelete("{cartItemId}")]
+        public async Task<IActionResult> DeleteCartItem([FromRoute] DeleteCartItemCommand command, CancellationToken cancellationToken)
+        {
+            var result = await _mediator.Send(command, cancellationToken);
             return result.Match<IActionResult>(
                  success => Ok(success),
                  error => StatusCode((int)error.StatusCode, new ErrorDto { Error = error.Message })
