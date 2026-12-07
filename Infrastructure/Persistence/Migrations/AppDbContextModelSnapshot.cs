@@ -152,7 +152,7 @@ namespace Infrastructure.Persistence.Migrations
                     b.HasIndex("PassengerId", "StoreId")
                         .IsUnique();
 
-                    b.ToTable("Carts", (string)null);
+                    b.ToTable("Carts");
                 });
 
             modelBuilder.Entity("Domain.Entities.CartItem", b =>
@@ -183,10 +183,9 @@ namespace Infrastructure.Persistence.Migrations
 
                     b.HasIndex("MenuItemId");
 
-                    b.HasIndex("CartId", "MenuItemId")
-                        .IsUnique();
+                    b.HasIndex("CartId", "MenuItemId");
 
-                    b.ToTable("CartItems", (string)null);
+                    b.ToTable("CartItems");
                 });
 
             modelBuilder.Entity("Domain.Entities.CartItemOption", b =>
@@ -214,7 +213,7 @@ namespace Infrastructure.Persistence.Migrations
                     b.HasIndex("CartItemId", "MenuOptionId")
                         .IsUnique();
 
-                    b.ToTable("CartItemOptions", (string)null);
+                    b.ToTable("CartItemOptions");
                 });
 
             modelBuilder.Entity("Domain.Entities.DeliveryItem", b =>
@@ -269,7 +268,7 @@ namespace Infrastructure.Persistence.Migrations
 
                     b.HasIndex("StoreDeliveryOrderId");
 
-                    b.ToTable("DeliveryItems", (string)null);
+                    b.ToTable("DeliveryItems");
                 });
 
             modelBuilder.Entity("Domain.Entities.DevicePushToken", b =>
@@ -323,7 +322,7 @@ namespace Infrastructure.Persistence.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("DevicePushTokens", (string)null);
+                    b.ToTable("DevicePushTokens");
                 });
 
             modelBuilder.Entity("Domain.Entities.FileUpload", b =>
@@ -369,7 +368,7 @@ namespace Infrastructure.Persistence.Migrations
 
                     b.HasIndex("UploadedBy");
 
-                    b.ToTable("Files", (string)null);
+                    b.ToTable("Files");
                 });
 
             modelBuilder.Entity("Domain.Entities.Menu", b =>
@@ -399,7 +398,7 @@ namespace Infrastructure.Persistence.Migrations
                     b.HasIndex("StoreId")
                         .IsUnique();
 
-                    b.ToTable("Menus", (string)null);
+                    b.ToTable("Menus");
                 });
 
             modelBuilder.Entity("Domain.Entities.MenuCategory", b =>
@@ -431,7 +430,7 @@ namespace Infrastructure.Persistence.Migrations
 
                     b.HasIndex("MenuId", "SortOrder");
 
-                    b.ToTable("MenuCategories", (string)null);
+                    b.ToTable("MenuCategories");
                 });
 
             modelBuilder.Entity("Domain.Entities.MenuItem", b =>
@@ -475,7 +474,7 @@ namespace Infrastructure.Persistence.Migrations
 
                     b.HasIndex("MenuCategoryId", "SortOrder");
 
-                    b.ToTable("MenuItems", (string)null);
+                    b.ToTable("MenuItems");
                 });
 
             modelBuilder.Entity("Domain.Entities.MenuItemDiscount", b =>
@@ -556,7 +555,7 @@ namespace Infrastructure.Persistence.Migrations
 
                     b.HasIndex("MenuOptionGroupId");
 
-                    b.ToTable("MenuOptions", (string)null);
+                    b.ToTable("MenuOptions");
                 });
 
             modelBuilder.Entity("Domain.Entities.MenuOptionGroup", b =>
@@ -599,7 +598,7 @@ namespace Infrastructure.Persistence.Migrations
 
                     b.HasIndex("MenuItemId", "SortOrder");
 
-                    b.ToTable("MenuOptionGroups", null, t =>
+                    b.ToTable("MenuOptionGroups", t =>
                         {
                             t.HasCheckConstraint("CK_MenuOptionGroups_MaxSelect", "\"MaxSelect\" >= \"MinSelect\"");
 
@@ -809,7 +808,7 @@ namespace Infrastructure.Persistence.Migrations
 
                     b.HasIndex("OrderId");
 
-                    b.ToTable("OrderAttachments", (string)null);
+                    b.ToTable("OrderAttachments");
                 });
 
             modelBuilder.Entity("Domain.Entities.OrderOffer", b =>
@@ -847,7 +846,7 @@ namespace Infrastructure.Persistence.Migrations
 
                     b.HasIndex("OrderId");
 
-                    b.ToTable("OrderOffers", (string)null);
+                    b.ToTable("OrderOffers");
                 });
 
             modelBuilder.Entity("Domain.Entities.OrderOfferItem", b =>
@@ -876,7 +875,7 @@ namespace Infrastructure.Persistence.Migrations
 
                     b.HasIndex("OrderOfferId");
 
-                    b.ToTable("OrderOfferItems", (string)null);
+                    b.ToTable("OrderOfferItems");
                 });
 
             modelBuilder.Entity("Domain.Entities.OrderPayment", b =>
@@ -909,7 +908,7 @@ namespace Infrastructure.Persistence.Migrations
 
                     b.HasIndex("OrderId", "Status");
 
-                    b.ToTable("OrderPayments", (string)null);
+                    b.ToTable("OrderPayments");
                 });
 
             modelBuilder.Entity("Domain.Entities.ParcelOrder", b =>
@@ -986,7 +985,7 @@ namespace Infrastructure.Persistence.Migrations
 
                     b.HasKey("OrderId");
 
-                    b.ToTable("ParcelOrders", (string)null);
+                    b.ToTable("ParcelOrders");
                 });
 
             modelBuilder.Entity("Domain.Entities.Passenger", b =>
@@ -1016,7 +1015,7 @@ namespace Infrastructure.Persistence.Migrations
                     b.HasIndex("UserId")
                         .IsUnique();
 
-                    b.ToTable("Passengers", (string)null);
+                    b.ToTable("Passengers");
                 });
 
             modelBuilder.Entity("Domain.Entities.RefreshToken", b =>
@@ -1051,7 +1050,7 @@ namespace Infrastructure.Persistence.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("RefreshTokens", (string)null);
+                    b.ToTable("RefreshTokens");
                 });
 
             modelBuilder.Entity("Domain.Entities.RideOrder", b =>
@@ -1105,7 +1104,7 @@ namespace Infrastructure.Persistence.Migrations
 
                     b.HasKey("OrderId");
 
-                    b.ToTable("RideOrders", (string)null);
+                    b.ToTable("RideOrders");
                 });
 
             modelBuilder.Entity("Domain.Entities.Store", b =>
@@ -1253,7 +1252,7 @@ namespace Infrastructure.Persistence.Migrations
 
                     b.HasIndex("StoreId");
 
-                    b.ToTable("StoreDeliveryOrders", (string)null);
+                    b.ToTable("StoreDeliveryOrders");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>

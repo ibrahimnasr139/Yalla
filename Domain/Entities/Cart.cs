@@ -6,7 +6,7 @@ namespace Domain.Entities
     public sealed class Cart : IAuditable
     {
         public Guid Id { get; set; } = Guid.CreateVersion7();
-        public CartStatus Status { get; set; }
+        public CartStatus Status { get; set; } = CartStatus.ACTIVE;
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime? UpdatedAt { get; set; }
         public DateTime? ExpiresAt { get; set; }

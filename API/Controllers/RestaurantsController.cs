@@ -1,5 +1,6 @@
 ﻿using Application.Common;
 using Application.Constants;
+using Application.Features.Restaurant.Commands.AddItemToCart;
 using Application.Features.Restaurant.Queries.GetNearbyRestaurants;
 using Application.Features.Restaurant.Queries.GetRestaurantCart;
 using Application.Features.Restaurant.Queries.GetRestaurantMenu;
@@ -30,7 +31,7 @@ namespace API.Controllers
                  error => StatusCode((int)error.StatusCode, new ErrorDto { Error = error.Message })
             );
         }
-        
+
 
         [HttpGet("{restaurantId}/menu")]
         public async Task<IActionResult> GetRestaurantMenu([FromRoute] GetRestaurantMenuQuery query, CancellationToken cancellationToken)
@@ -47,6 +48,17 @@ namespace API.Controllers
         public async Task<IActionResult> GetRestaurantCart([FromRoute] GetRestaurantCartQuery query, CancellationToken cancellationToken)
         {
             var result = await _mediator.Send(query, cancellationToken);
+            return result.Match<IActionResult>(
+                 success => Ok(success),
+                 error => StatusCode((int)error.StatusCode, new ErrorDto { Error = error.Message })
+            );
+        }
+
+
+        [HttpPost("{restaurantId}/cart/items")]
+        public async Task<IActionResult> AddItemToCart([FromRoute] Guid restaurantId, [FromBody] AddItemToCartCommand command, CancellationToken cancellationToken)
+        {
+            var result = await _mediator.Send(command with { RestaurantId = restaurantId }, cancellationToken);
             return result.Match<IActionResult>(
                  success => Ok(success),
                  error => StatusCode((int)error.StatusCode, new ErrorDto { Error = error.Message })

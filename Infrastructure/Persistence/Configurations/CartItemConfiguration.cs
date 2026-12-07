@@ -14,6 +14,6 @@ public sealed class CartItemConfiguration : IEntityTypeConfiguration<CartItem>
             .HasForeignKey(x => x.MenuItemId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasIndex(x => new { x.CartId, x.MenuItemId }).IsUnique();
+        builder.HasIndex(x => new { x.CartId, x.MenuItemId });
     }
 }

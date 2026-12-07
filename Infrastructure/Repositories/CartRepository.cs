@@ -252,6 +252,16 @@ namespace Infrastructure.Repositories
 
             return new RestaurantCartDto { Cart = cartDto };
         }
+        public async Task<Cart?> GetActiveCartByRestaurantIdAsync(Guid restaurantId, Guid passengerId, CancellationToken cancellationToken)
+        {
+            return await _context.Carts.FirstOrDefaultAsync(c => c.StoreId == restaurantId && c.PassengerId == passengerId && c.Status == CartStatus.ACTIVE, cancellationToken);
+        }
+        public async Task CreateCartAsync(Cart cart, CancellationToken cancellationToken)
+        {
+            await _context.Carts.AddAsync(cart, cancellationToken);
+        }
+        
+        
         private static int CalculateDiscount(int basePricePiastres, DiscountType discountType, decimal discountValue)
         {
             return discountType switch
