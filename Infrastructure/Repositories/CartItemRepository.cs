@@ -23,5 +23,10 @@
                 .Where(ci => ci.CartId == cartId && ci.MenuItemId == menuItemId)
                 .ToListAsync(cancellationToken);
         }
+        public async Task ClearCartItemsAsync(Guid CartId, CancellationToken cancellationToken)
+        {
+            var cartItems = _context.CartItems.Where(ci => ci.CartId == CartId);
+            _context.CartItems.RemoveRange(cartItems);
+        }
     }
 }
