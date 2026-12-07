@@ -8,7 +8,7 @@ namespace Domain.Entities
         public Guid Id { get; set; } = Guid.CreateVersion7();
         public int Quantity { get; set; }
         public OfferItemRole Role { get; set; }
-        public int? RewardDiscountType { get; set; }
+        public DiscountType? RewardDiscountType { get; set; }
         public decimal? RewardDiscountValue { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime? UpdatedAt { get; set; }

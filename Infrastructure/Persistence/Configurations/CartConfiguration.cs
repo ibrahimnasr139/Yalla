@@ -5,8 +5,8 @@ public sealed class CartConfiguration : IEntityTypeConfiguration<Cart>
     public void Configure(EntityTypeBuilder<Cart> builder)
     {
         builder.HasOne(c => c.Passenger)
-            .WithOne(p => p.Cart)
-            .HasForeignKey<Cart>(c => c.PassengerId)
+            .WithMany(p => p.Carts)
+            .HasForeignKey(c => c.PassengerId)
             .OnDelete(DeleteBehavior.Cascade);
 
         builder.HasOne(c => c.Store)
@@ -15,6 +15,6 @@ public sealed class CartConfiguration : IEntityTypeConfiguration<Cart>
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasIndex(x => x.StoreId);
-        builder.HasIndex(x => x.PassengerId).IsUnique();
+        builder.HasIndex(x => new { x.PassengerId, x.StoreId }).IsUnique();
     }
 }

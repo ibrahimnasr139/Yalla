@@ -15,9 +15,9 @@ namespace Domain.Entities
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime? UpdatedAt { get; set; }
         public Guid MenuCategoryId { get; set; }
+        public MenuCategory MenuCategory { get; set; } = default!;
         public ICollection<MenuItemDiscount> ItemDiscounts { get; set; } = [];
         public ICollection<OfferItem> OfferItems { get; set; } = [];
-        public MenuCategory MenuCategory { get; set; } = default!;
         public ICollection<CartItem> CartItems { get; set; } = [];
         public ICollection<DeliveryItem> DeliveryItems { get; set; } = [];
         public ICollection<MenuOptionGroup> MenuOptionGroups { get; set; } = [];

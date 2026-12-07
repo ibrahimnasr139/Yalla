@@ -26,9 +26,13 @@ namespace Infrastructure.Repositories
         {
             return await _context.Stores.AsNoTracking().FirstOrDefaultAsync(s => s.GooglePlaceId == googlePlaceId && s.IsActive, cancellationToken);
         }
-        public Task<bool> RestaurantExistsAsync(Guid restaurantId, CancellationToken cancellationToken)
+        public Task<bool> RestaurantExistsByGoogleIdAsync(string restaurantId, CancellationToken cancellationToken)
         {
             return _context.Stores.AnyAsync(r => r.GooglePlaceId == restaurantId && r.IsActive, cancellationToken);
+        }
+        public Task<bool> RestaurantExistsAsync(Guid restaurantId, CancellationToken cancellationToken)
+        {
+            return _context.Stores.AnyAsync(r => r.Id == restaurantId && r.IsActive, cancellationToken);
         }
         public async Task<bool> StoreHasMenuAsync(string googlePlaceId, CancellationToken cancellationToken)
         {

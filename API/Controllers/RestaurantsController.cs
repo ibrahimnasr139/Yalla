@@ -1,6 +1,7 @@
 ﻿using Application.Common;
 using Application.Constants;
 using Application.Features.Restaurant.Queries.GetNearbyRestaurants;
+using Application.Features.Restaurant.Queries.GetRestaurantCart;
 using Application.Features.Restaurant.Queries.GetRestaurantMenu;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -42,6 +43,14 @@ namespace API.Controllers
         }
 
 
-        
+        [HttpGet("{restaurantId}/cart")]
+        public async Task<IActionResult> GetRestaurantCart([FromRoute] GetRestaurantCartQuery query, CancellationToken cancellationToken)
+        {
+            var result = await _mediator.Send(query, cancellationToken);
+            return result.Match<IActionResult>(
+                 success => Ok(success),
+                 error => StatusCode((int)error.StatusCode, new ErrorDto { Error = error.Message })
+            );
+        }
     }
 }
