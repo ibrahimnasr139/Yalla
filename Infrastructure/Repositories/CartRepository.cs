@@ -163,7 +163,7 @@ namespace Infrastructure.Repositories
                                     if (remainingRewardQuantity <= 0)
                                         break;
 
-                                    var discountedQuantity = Math.Min( cartItem.Quantity, remainingRewardQuantity);
+                                    var discountedQuantity = Math.Min(cartItem.Quantity, remainingRewardQuantity);
 
                                     var unitPrice = itemPrices[cartItem.Id];
 
@@ -260,8 +260,12 @@ namespace Infrastructure.Repositories
         {
             await _context.Carts.AddAsync(cart, cancellationToken);
         }
-        
-        
+        public async Task<Guid> GetStoreIdByCartIdAsync(Guid cartId, CancellationToken cancellationToken)
+        {
+            return await _context.Carts.Where(c => c.Id == cartId)
+                .Select(c => c.StoreId).FirstOrDefaultAsync(cancellationToken);
+        }
+
         private static int CalculateDiscount(int basePricePiastres, DiscountType discountType, decimal discountValue)
         {
             return discountType switch

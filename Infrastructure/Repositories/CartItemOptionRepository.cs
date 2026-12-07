@@ -11,5 +11,10 @@
         {
             await _context.CartItemOptions.AddRangeAsync(cartItemOptions, cancellationToken);
         }
+        public async Task RemoveCartItemOptionsAsync(IEnumerable<CartItemOption> cartItemOptions, CancellationToken cancellationToken)
+        {
+            _context.CartItemOptions.RemoveRange(cartItemOptions);
+            await Task.CompletedTask;
+        }
     }
 }

@@ -6,5 +6,6 @@
         Task UpdateCartItemAsync(CartItem cartItem, CancellationToken cancellationToken);
         Task<List<CartItem>> GetCartItemsWithOptionsAsync(Guid cartId, Guid menuItemId, CancellationToken cancellationToken);
         Task ClearCartItemsAsync(Guid CartId, CancellationToken cancellationToken);
+        Task<CartItem?> GetCartItemByIdAsync(Guid cartItemId, CancellationToken cancellationToken);
     }
 }

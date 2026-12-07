@@ -28,5 +28,12 @@
             var cartItems = _context.CartItems.Where(ci => ci.CartId == CartId);
             _context.CartItems.RemoveRange(cartItems);
         }
+        public async Task<CartItem?> GetCartItemByIdAsync(Guid cartItemId, CancellationToken cancellationToken)
+        {
+            return await _context.CartItems
+                .Include(ci => ci.Cart)
+                .Include(ci => ci.CartItemOptions)
+                .FirstOrDefaultAsync(ci => ci.Id == cartItemId, cancellationToken);
+        }
     }
 }
