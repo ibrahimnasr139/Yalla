@@ -8,6 +8,7 @@
         public string? ImageUrl { get; set; }
         public int PricePiastres { get; set; }
         public bool IsAvailable { get; set; }
+        public List<OptionGroupDto>? OptionGroups { get; set; }
         public DiscountItemDto? Discount { get; set; }
     }
 }

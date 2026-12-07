@@ -17,6 +17,7 @@
 
             CreateMap<MenuItem, MenuItemDto>()
                .ForMember(dest => dest.PricePiastres, opt => opt.MapFrom(src => src.BasePricePiastres))
+               .ForMember(dest => dest.OptionGroups, opt => opt.MapFrom(src => src.MenuOptionGroups.OrderBy(og => og.SortOrder)))
                .ForMember(dest => dest.Discount, opt => opt.MapFrom(src => src.ItemDiscounts
                            .Where(discount => discount.IsActive && discount.StartAt <= DateTimeOffset.UtcNow &&
                                 (discount.EndAt == null || discount.EndAt > DateTimeOffset.UtcNow))
@@ -32,6 +33,11 @@
                            })
                            .FirstOrDefault())
                 );
+
+            CreateMap<MenuOptionGroup, OptionGroupDto>()
+                .ForMember(dest => dest.Options, opt => opt.MapFrom(src => src.MenuOptions.OrderBy(option => option.SortOrder)));
+
+            CreateMap<MenuOption, OptionItemDto>();
 
 
             CreateMap<Offer, MenuOfferDto>()
