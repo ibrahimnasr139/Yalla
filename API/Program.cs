@@ -2,7 +2,9 @@ using API.Extensions;
 using Application.Extensions;
 using Hangfire;
 using Infrastructure.Extensions;
+using Infrastructure.Persistence;
 using Infrastructure.Seeders;
+using Microsoft.EntityFrameworkCore;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -12,10 +14,31 @@ builder.AddApplicationServices();
 builder.AddInfrastructureServices(builder.Configuration);
 var app = builder.Build();
 
+app.UseForwardedHeaders();
+
 using (var scope = app.Services.CreateScope())
 {
-    var seeder = scope.ServiceProvider.GetRequiredService<ISeeder>();
-    await seeder.SeedAsync();
+    var services = scope.ServiceProvider;
+    var logger = services.GetRequiredService<ILogger<Program>>();
+
+    try
+    {
+        var dbContext = services.GetRequiredService<AppDbContext>();
+
+        logger.LogInformation("Applying pending migrations (if any)...");
+        await dbContext.Database.MigrateAsync();
+        logger.LogInformation("Migrations applied successfully.");
+
+        var seeder = services.GetRequiredService<ISeeder>();
+        await seeder.SeedAsync();
+
+        logger.LogInformation("Database seeding completed successfully!");
+    }
+    catch (Exception ex)
+    {
+        logger.LogError(ex, "An error occurred while migrating or seeding the database.");
+        throw;
+    }
 }
 
 app.UseExceptionHandler();

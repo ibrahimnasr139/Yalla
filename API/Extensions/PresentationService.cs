@@ -1,5 +1,6 @@
 ﻿using API.Middlewares;
 using Application.Constants;
+using Microsoft.AspNetCore.HttpOverrides;
 using Serilog;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
@@ -69,6 +70,15 @@ namespace API.Extensions
                         }
                     )
                 );
+            });
+
+            builder.Services.Configure<ForwardedHeadersOptions>(options =>
+            {
+                options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+                options.ForwardedForHeaderName = "X-Real-IP";
+                options.KnownIPNetworks.Clear();
+                options.KnownProxies.Clear();
+                options.ForwardLimit = 1;
             });
         }
     }
