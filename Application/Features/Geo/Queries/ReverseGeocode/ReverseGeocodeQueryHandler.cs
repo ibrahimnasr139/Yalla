@@ -8,15 +8,15 @@ namespace Application.Features.Geo.Queries.ReverseGeocode
 {
     internal sealed class ReverseGeocodeQueryHandler : IRequestHandler<ReverseGeocodeQuery, OneOf<ReverseGeocodeDto, Error>>
     {
+        private readonly IGoogleGeocodingService _googleGeocodingService;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly ICurrentUser _currentUser;
-        private readonly IGoogleGeocodingService _googleGeocodingService;
         public ReverseGeocodeQueryHandler(UserManager<ApplicationUser> userManager, ICurrentUser currentUser,
             IGoogleGeocodingService googleGeocodingService)
         {
+            _googleGeocodingService = googleGeocodingService;
             _userManager = userManager;
             _currentUser = currentUser;
-            _googleGeocodingService = googleGeocodingService;
         }
         public async Task<OneOf<ReverseGeocodeDto, Error>> Handle(ReverseGeocodeQuery request, CancellationToken cancellationToken)
         {

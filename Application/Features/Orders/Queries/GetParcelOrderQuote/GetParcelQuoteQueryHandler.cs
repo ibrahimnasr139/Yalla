@@ -7,28 +7,28 @@ using Application.Helpers;
 using Microsoft.AspNetCore.Identity;
 using System.Globalization;
 
-namespace Application.Features.Orders.Queries.GetParcelOrder
+namespace Application.Features.Orders.Queries.GetParcelOrderQuote
 {
-    internal sealed class GetParcelQueryHandler : IRequestHandler<GetParcelQuery, OneOf<QuoteDto, Error>>
+    internal sealed class GetParcelQuoteQueryHandler : IRequestHandler<GetParcelQuoteQuery, OneOf<QuoteDto, Error>>
     {
-        private readonly UserManager<ApplicationUser> _userManager;
-        private readonly ICurrentUser _currentUser;
-        private readonly IGoogleRoutesService _googleRoutesService;
         private readonly IDeliveryFeeCalculator _deliveryFeeCalculator;
         private readonly IVehicleTypeCalculator _vehicleTypeCalculator;
+        private readonly UserManager<ApplicationUser> _userManager;
+        private readonly IGoogleRoutesService _googleRoutesService;
         private readonly IETACalculator _etaCalculator;
-        public GetParcelQueryHandler(UserManager<ApplicationUser> userManager, ICurrentUser currentUser,
+        private readonly ICurrentUser _currentUser;
+        public GetParcelQuoteQueryHandler(UserManager<ApplicationUser> userManager, ICurrentUser currentUser,
             IGoogleRoutesService googleRoutesService, IDeliveryFeeCalculator deliveryFeeCalculator,
             IVehicleTypeCalculator vehicleTypeCalculator, IETACalculator etaCalculator)
         {
-            _userManager = userManager;
-            _currentUser = currentUser;
-            _googleRoutesService = googleRoutesService;
             _deliveryFeeCalculator = deliveryFeeCalculator;
             _vehicleTypeCalculator = vehicleTypeCalculator;
+            _googleRoutesService = googleRoutesService;
             _etaCalculator = etaCalculator;
+            _userManager = userManager;
+            _currentUser = currentUser;
         }
-        public async Task<OneOf<QuoteDto, Error>> Handle(GetParcelQuery request, CancellationToken cancellationToken)
+        public async Task<OneOf<QuoteDto, Error>> Handle(GetParcelQuoteQuery request, CancellationToken cancellationToken)
         {
             var userId = _currentUser.UserId;
             if (userId is null)
@@ -65,7 +65,7 @@ namespace Application.Features.Orders.Queries.GetParcelOrder
             if (!_deliveryFeeCalculator.IsWithinDeliveryRange(route.DistanceMeters))
                 return OrderErrors.DistanceExceeded;
 
-            if (!TryParseGoogleDuration(route.Duration, out var durationSeconds))
+            if (!GoogleDurationHelper.TryParse(route.Duration, out var durationSeconds))
                 return OrderErrors.InvalidRouteDuration;
 
             var (etaMin, etaMax) = _etaCalculator.Calculate(durationSeconds);
@@ -80,23 +80,6 @@ namespace Application.Features.Orders.Queries.GetParcelOrder
                 DistanceMeters = route.DistanceMeters,
                 VehicleType = vehicleType
             };
-        }
-        private static bool TryParseGoogleDuration(string duration, out int seconds)
-        {
-            seconds = 0;
-            if (string.IsNullOrWhiteSpace(duration) || !duration.EndsWith('s'))
-                return false;
-
-            var numericPart = duration[..^1];
-
-            if (!double.TryParse(numericPart, NumberStyles.Float, CultureInfo.InvariantCulture, out var value))
-                return false;
-
-            if (value < 0 || value > int.MaxValue)
-                return false;
-
-            seconds = (int)Math.Ceiling(value);
-            return true;
         }
     }
 }

@@ -144,7 +144,7 @@ namespace Application.Features.Orders.Commands.CreateStoreOrder
             if (routeData is null)
                 return OrderErrors.RouteNotFound;
 
-            if (!TryParseGoogleDuration(routeData.Duration, out var durationSeconds))
+            if (!GoogleDurationHelper.TryParse(routeData.Duration, out var durationSeconds))
                 return OrderErrors.InvalidRouteDuration;
 
             if (!_deliveryFeeCalculator.IsWithinDeliveryRange(routeData.DistanceMeters))
@@ -197,20 +197,6 @@ namespace Application.Features.Orders.Commands.CreateStoreOrder
                 throw;
             }
             return ResponseConstants.StoreDeliveryOrderCreated;
-        }
-        private static bool TryParseGoogleDuration(string duration, out int seconds)
-        {
-            seconds = 0;
-            if (string.IsNullOrWhiteSpace(duration) || !duration.EndsWith('s'))
-                return false;
-
-            var numericPart = duration[..^1];
-            if (!double.TryParse(numericPart, NumberStyles.Float, CultureInfo.InvariantCulture, out var value)
-                || !double.IsFinite(value) || value < 0 || value > int.MaxValue)
-                return false;
-
-            seconds = (int)Math.Ceiling(value);
-            return true;
         }
     }
 }

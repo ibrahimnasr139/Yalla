@@ -11,25 +11,25 @@ namespace Application.Features.Stores.Queries.GetStoreById
 {
     internal sealed class GetStoreByIdQueryHandler : IRequestHandler<GetStoreByIdQuery, OneOf<StoreDto, Error>>
     {
+        private readonly IGooglePlacePhotosService _googlePlacePhotosService;
+        private readonly IDeliveryFeeCalculator _deliveryFeeCalculator;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IGooglePlacesService _googlePlacesService;
         private readonly IGoogleRoutesService _googleRoutesService;
-        private readonly IDeliveryFeeCalculator _deliveryFeeCalculator;
-        private readonly IGooglePlacePhotosService _googlePlacePhotosService;
-        private readonly ICurrentUser _currentUser;
         private readonly IStoreRepository _restaurantRepository;
+        private readonly ICurrentUser _currentUser;
 
         public GetStoreByIdQueryHandler(UserManager<ApplicationUser> userManager, IGooglePlacesService googlePlacesService,
             IGoogleRoutesService googleRoutesService, IDeliveryFeeCalculator deliveryFeeCalculator,
             IGooglePlacePhotosService googlePlacePhotosService, ICurrentUser currentUser, IStoreRepository restaurantRepository)
         {
-            _userManager = userManager;
+            _googlePlacePhotosService = googlePlacePhotosService;
+            _deliveryFeeCalculator = deliveryFeeCalculator;
+            _restaurantRepository = restaurantRepository;
             _googlePlacesService = googlePlacesService;
             _googleRoutesService = googleRoutesService;
-            _deliveryFeeCalculator = deliveryFeeCalculator;
-            _googlePlacePhotosService = googlePlacePhotosService;
+            _userManager = userManager;
             _currentUser = currentUser;
-            _restaurantRepository = restaurantRepository;
         }
         public async Task<OneOf<StoreDto, Error>> Handle(GetStoreByIdQuery request, CancellationToken cancellationToken)
         {
@@ -48,7 +48,6 @@ namespace Application.Features.Stores.Queries.GetStoreById
                 return StoreErrors.InvalidLocation;
 
             var hasMenu = await _restaurantRepository.StoreHasMenuAsync(request.StoreId, cancellationToken);
-
             var place = await _googlePlacesService.GetPlaceDetailsAsync(request.StoreId, null, cancellationToken);
 
             string? imageUrl = null;

@@ -9,5 +9,6 @@ namespace Application.Contracts.Repositories
         Task<bool> StoreHasMenuAsync(string googlePlaceId, CancellationToken cancellationToken);
         Task<bool> RestaurantExistsByGoogleIdAsync(string googlePlaceId, CancellationToken cancellationToken);
         Task<bool> RestaurantExistsAsync(Guid restaurantId, CancellationToken cancellationToken);
+        Task<Store?> GetStoreByIdAsync(Guid storeId, CancellationToken cancellationToken);
     }
 }

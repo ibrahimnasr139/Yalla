@@ -6,25 +6,25 @@ namespace Application.Features.Orders.Commands.CreateParcelOrder
 {
     internal sealed class CreatParcelOrderCommandHandler : IRequestHandler<CreatParcelOrderCommand, OneOf<string, Error>>
     {
-        private readonly ICurrentUser _currentUser;
+        private readonly IParcelOrderRepository _parcelOrderRepository;
+        private readonly IOrderPaymentRepository _orderPaymentRepository;
+        private readonly IPassengerRepository _passengerRepository;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IOrderRepository _orderRepository;
-        private readonly IParcelOrderRepository _parcelOrderRepository;
+        private readonly ICurrentUser _currentUser;
         private readonly IUnitOfWork _unitOfWork;
-        private readonly IPassengerRepository _passengerRepository;
-        private readonly IOrderPaymentRepository _orderPaymentRepository;
         private readonly IMapper _mapper;
         public CreatParcelOrderCommandHandler(ICurrentUser currentUser, UserManager<ApplicationUser> userManager,
             IOrderRepository orderRepository, IParcelOrderRepository parcelOrderRepository, IUnitOfWork unitOfWork,
             IPassengerRepository passengerRepository, IOrderPaymentRepository orderPaymentRepository, IMapper mapper)
         {
+            _orderPaymentRepository = orderPaymentRepository;
+            _parcelOrderRepository = parcelOrderRepository;
+            _passengerRepository = passengerRepository;
+            _orderRepository = orderRepository;
             _currentUser = currentUser;
             _userManager = userManager;
-            _orderRepository = orderRepository;
-            _parcelOrderRepository = parcelOrderRepository;
             _unitOfWork = unitOfWork;
-            _passengerRepository = passengerRepository;
-            _orderPaymentRepository = orderPaymentRepository;
             _mapper = mapper;
         }
         public async Task<OneOf<string, Error>> Handle(CreatParcelOrderCommand request, CancellationToken cancellationToken)

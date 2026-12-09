@@ -23,6 +23,7 @@ namespace Infrastructure.Repositories
         {
             var cart = await _context.Carts
                 .AsNoTracking()
+                .AsSplitQuery()
                 .Include(c => c.CartItems)
                     .ThenInclude(ci => ci.MenuItem)
                         .ThenInclude(mi => mi.ItemDiscounts)

@@ -55,7 +55,6 @@ namespace Application.Features.CartItems.Commands.DeleteCartItem
 
             var restaurantId = await _cartRepository.GetStoreIdByCartIdAsync(cartItem.CartId, cancellationToken);
             return await _cartRepository.GetRestaurantCartAsync(passenger.Id, restaurantId, cancellationToken);
-
         }
     }
 }

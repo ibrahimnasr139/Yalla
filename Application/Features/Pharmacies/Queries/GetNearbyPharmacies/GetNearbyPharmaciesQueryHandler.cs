@@ -4,6 +4,7 @@ using Application.Contracts.ExternalServices.Google.Places.Dtos.NearbySearch;
 using Application.Contracts.ExternalServices.Google.Routes;
 using Application.Contracts.ExternalServices.Google.Routes.Dtos.ComputeRouteMatrix;
 using Application.Features.Restaurant.Dtos;
+using Application.Helpers;
 using Microsoft.AspNetCore.Identity;
 using System.Globalization;
 
@@ -11,24 +12,27 @@ namespace Application.Features.Pharmacies.Queries.GetNearbyPharmacies
 {
     internal sealed class GetNearbyPharmaciesQueryHandler : IRequestHandler<GetNearbyPharmaciesQuery, OneOf<IEnumerable<PlaceDto>, Error>>
     {
+        private readonly IGooglePlacePhotosService _googlePlacePhotosService;
+        private readonly IDeliveryFeeCalculator _deliveryFeeCalculator;
         private readonly IGooglePlacesService _googlePlacesService;
         private readonly IGoogleRoutesService _googleRoutesService;
-        private readonly IGooglePlacePhotosService _googlePlacePhotosService;
+        private readonly UserManager<ApplicationUser> _userManager;
+        private readonly IETACalculator _etaCalculator;
         private readonly ICurrentUser _currentUser;
         private readonly HybridCache _hybridCache;
-        private readonly UserManager<ApplicationUser> _userManager;
-        private readonly IDeliveryFeeCalculator _deliveryFeeCalculator;
         public GetNearbyPharmaciesQueryHandler(IGooglePlacesService googlePlacesService, IGoogleRoutesService googleRoutesService,
             IGooglePlacePhotosService googlePlacePhotosService, ICurrentUser currentUser, HybridCache hybridCache,
-            UserManager<ApplicationUser> userManager, IDeliveryFeeCalculator deliveryFeeCalculator)
+            UserManager<ApplicationUser> userManager, IDeliveryFeeCalculator deliveryFeeCalculator,
+            IETACalculator etaCalculator)
         {
+            _googlePlacePhotosService = googlePlacePhotosService;
+            _deliveryFeeCalculator = deliveryFeeCalculator;
             _googlePlacesService = googlePlacesService;
             _googleRoutesService = googleRoutesService;
-            _googlePlacePhotosService = googlePlacePhotosService;
+            _etaCalculator = etaCalculator;
             _currentUser = currentUser;
             _hybridCache = hybridCache;
             _userManager = userManager;
-            _deliveryFeeCalculator = deliveryFeeCalculator;
         }
 
         public async Task<OneOf<IEnumerable<PlaceDto>, Error>> Handle(GetNearbyPharmaciesQuery request, CancellationToken cancellationToken)
@@ -59,24 +63,20 @@ namespace Application.Features.Pharmacies.Queries.GetNearbyPharmacies
             );
             return pharmacies;
         }
+
         private async Task<List<PlaceDto>> GetNearbyPharmaciesAsync(double latitude, double longitude, CancellationToken cancellationToken)
         {
             var searchRequest = new NearbySearchRequest(latitude, longitude, GooglePlaceType.PHARMACY);
-
             var searchResult = await _googlePlacesService.SearchNearbyAsync(searchRequest, cancellationToken);
 
             var routePlaces = searchResult.Places
-                .Where(place => !string.IsNullOrWhiteSpace(place.Id) && place.Location is not null)
-                .ToList();
+                .Where(place => !string.IsNullOrWhiteSpace(place.Id) && place.Location is not null).ToList();
+            if (routePlaces.Count == 0)
+                return [];
 
             var destinations = routePlaces
                 .Select(place => new RouteLocation(place.Location!.Latitude, place.Location.Longitude))
                 .ToList();
-
-            var places = new List<PlaceDto>();
-
-            if (destinations.Count == 0)
-                return places;
 
             var routeRequest = new RouteMatrixRequest
             {
@@ -85,13 +85,10 @@ namespace Application.Features.Pharmacies.Queries.GetNearbyPharmacies
             };
 
             var routeResults = await _googleRoutesService.ComputeRouteMatrixAsync(routeRequest, cancellationToken);
-
             var routesByPlaceId = new Dictionary<string, RouteMatrixElementResponse>();
-
             foreach (var route in routeResults)
             {
                 var index = route.DestinationIndex;
-
                 if (index < 0 || index >= routePlaces.Count)
                     continue;
 
@@ -99,40 +96,37 @@ namespace Application.Features.Pharmacies.Queries.GetNearbyPharmacies
                 routesByPlaceId[placeId] = route;
             }
 
-            foreach (var place in searchResult.Places)
+            var places = new List<PlaceDto>();
+            foreach (var place in routePlaces)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-
-                if (string.IsNullOrWhiteSpace(place.Id) ||
-                    string.IsNullOrWhiteSpace(place.DisplayName?.Text))
+                if (string.IsNullOrWhiteSpace(place.DisplayName?.Text))
                     continue;
 
                 if (!routesByPlaceId.TryGetValue(place.Id, out var route))
                     continue;
 
-                if (route.Condition != "ROUTE_EXISTS" ||
-                    route.DistanceMeters is not int distanceMeters)
-                    continue;
-
-                if (distanceMeters < 0)
+                if (route.Condition != "ROUTE_EXISTS" || route.DistanceMeters is not int distanceMeters || distanceMeters < 0)
                     continue;
 
                 if (!_deliveryFeeCalculator.IsWithinDeliveryRange(distanceMeters))
                     continue;
 
+                if (!GoogleDurationHelper.TryParse(route.Duration, out var durationSeconds))
+                    continue;
+
                 var deliveryFee = _deliveryFeeCalculator.Calculate(distanceMeters);
-
+                var (etaMin, etaMax) = _etaCalculator.Calculate(durationSeconds);
                 string? imageUrl = null;
-
-                var photoName = place.Photos?.FirstOrDefault(photo => !string.IsNullOrWhiteSpace(photo.Name))?.Name;
+                var photoName = place.Photos?
+                    .FirstOrDefault(photo => !string.IsNullOrWhiteSpace(photo.Name))
+                    ?.Name;
 
                 if (!string.IsNullOrWhiteSpace(photoName))
                 {
                     try
                     {
-                        imageUrl = await _googlePlacePhotosService.GetPhotoUriAsync(
-                            photoName,
-                            cancellationToken);
+                        imageUrl = await _googlePlacePhotosService.GetPhotoUriAsync(photoName, cancellationToken);
                     }
                     catch (HttpRequestException)
                     {
@@ -140,12 +134,10 @@ namespace Application.Features.Pharmacies.Queries.GetNearbyPharmacies
                     }
                 }
 
-                var etaMinutes = GetDurationInMinutes(route.Duration);
-
                 places.Add(new PlaceDto
                 {
                     Id = place.Id,
-                    Name = place.DisplayName!.Text!,
+                    Name = place.DisplayName.Text,
                     Category = GooglePlaceType.PHARMACY.ToString(),
                     Cuisine = null,
                     Rating = place.Rating,
@@ -154,26 +146,13 @@ namespace Application.Features.Pharmacies.Queries.GetNearbyPharmacies
                     IsOpen = place.CurrentOpeningHours?.OpenNow,
                     Badge = null,
                     DistanceMeters = distanceMeters,
-                    EtaMin = etaMinutes,
-                    EtaMax = etaMinutes,
+                    EtaMin = etaMin,
+                    EtaMax = etaMax,
                     DeliveryFee = deliveryFee,
                     FreeDelivery = false
                 });
             }
-
             return places;
-        }
-        private static int? GetDurationInMinutes(string? duration)
-        {
-            if (string.IsNullOrWhiteSpace(duration) || !duration.EndsWith('s'))
-                return null;
-
-            var secondsText = duration[..^1];
-
-            if (!double.TryParse(secondsText, NumberStyles.Float, CultureInfo.InvariantCulture, out var seconds))
-                return null;
-
-            return (int)Math.Ceiling(seconds / 60);
         }
     }
 }

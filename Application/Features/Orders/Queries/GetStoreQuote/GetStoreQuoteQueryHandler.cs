@@ -12,23 +12,23 @@ namespace Application.Features.Orders.Queries.GetStoreQuote
 {
     internal sealed class GetStoreQuoteQueryHandler : IRequestHandler<GetStoreQuoteQuery, OneOf<StoreQuoteDto, Error>>
     {
-        private readonly ICurrentUser _currentUser;
+        private readonly IDeliveryFeeCalculator _deliveryFeeCalculator;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IGooglePlacesService _googlePlacesService;
         private readonly IGoogleRoutesService _googleRoutesService;
-        private readonly IDeliveryFeeCalculator _deliveryFeeCalculator;
         private readonly IETACalculator _etaCalculator;
+        private readonly ICurrentUser _currentUser;
 
         public GetStoreQuoteQueryHandler(ICurrentUser currentUser, UserManager<ApplicationUser> userManager,
             IGooglePlacesService googlePlacesService, IGoogleRoutesService googleRoutesService,
             IDeliveryFeeCalculator deliveryFeeCalculator, IETACalculator eTACalculator)
         {
-            _currentUser = currentUser;
-            _userManager = userManager;
+            _deliveryFeeCalculator = deliveryFeeCalculator;
             _googlePlacesService = googlePlacesService;
             _googleRoutesService = googleRoutesService;
-            _deliveryFeeCalculator = deliveryFeeCalculator;
             _etaCalculator = eTACalculator;
+            _currentUser = currentUser;
+            _userManager = userManager;
         }
         public async Task<OneOf<StoreQuoteDto, Error>> Handle(GetStoreQuoteQuery request, CancellationToken cancellationToken)
         {
@@ -88,7 +88,7 @@ namespace Application.Features.Orders.Queries.GetStoreQuote
             if (!_deliveryFeeCalculator.IsWithinDeliveryRange(route.DistanceMeters))
                 return OrderErrors.DistanceExceeded;
 
-            if (!TryParseGoogleDuration(route.Duration, out var durationSeconds))
+            if (!GoogleDurationHelper.TryParse(route.Duration, out var durationSeconds))
                 return OrderErrors.InvalidRouteDuration;
 
             var (etaMin, etaMax) = _etaCalculator.Calculate(durationSeconds);
@@ -102,24 +102,6 @@ namespace Application.Features.Orders.Queries.GetStoreQuote
                 EtaMax = etaMax,
                 DistanceMeters = route.DistanceMeters
             };
-        }
-        private static bool TryParseGoogleDuration(string duration, out int seconds)
-        {
-            seconds = 0;
-            if (string.IsNullOrWhiteSpace(duration) || !duration.EndsWith('s'))
-                return false;
-
-            var numericPart = duration[..^1];
-
-            if (!double.TryParse(numericPart, NumberStyles.Float, CultureInfo.InvariantCulture, out var value))
-                return false;
-
-            if (!double.IsFinite(value) || value < 0 || value > int.MaxValue)
-                return false;
-
-            seconds = (int)Math.Ceiling(value);
-
-            return true;
         }
     }
 }

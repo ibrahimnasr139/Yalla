@@ -19,24 +19,25 @@ namespace Application.Features.Stores.Queries.GetStores
         private const int SearchRadius = 10_000;
         private const int GooglePageSize = 20;
         private const int MaxTextSearchPages = 3;
+        private readonly IGooglePlacePhotosService _googlePlacePhotosService;
+        private readonly IDeliveryFeeCalculator _deliveryFeeCalculator;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IGooglePlacesService _googlePlacesService;
         private readonly IGoogleRoutesService _googleRoutesService;
-        private readonly IDeliveryFeeCalculator _deliveryFeeCalculator;
-        private readonly IGooglePlacePhotosService _googlePlacePhotosService;
         private readonly ICurrentUser _currentUser;
+        private readonly IETACalculator _eTACalculator;
         public GetStoresQueryHandler(UserManager<ApplicationUser> userManager, IGooglePlacesService googlePlacesService,
             IGoogleRoutesService googleRoutesService, IDeliveryFeeCalculator deliveryFeeCalculator,
-            IGooglePlacePhotosService googlePlacePhotosService, ICurrentUser currentUser)
+            IGooglePlacePhotosService googlePlacePhotosService, ICurrentUser currentUser, IETACalculator eTACalculator)
         {
-            _userManager = userManager;
+            _googlePlacePhotosService = googlePlacePhotosService;
+            _deliveryFeeCalculator = deliveryFeeCalculator;
             _googlePlacesService = googlePlacesService;
             _googleRoutesService = googleRoutesService;
-            _deliveryFeeCalculator = deliveryFeeCalculator;
-            _googlePlacePhotosService = googlePlacePhotosService;
+            _eTACalculator = eTACalculator;
+            _userManager = userManager;
             _currentUser = currentUser;
         }
-
         public async Task<OneOf<PlacesDto, Error>> Handle(GetStoresQuery request, CancellationToken cancellationToken)
         {
             var userId = _currentUser.UserId;
@@ -67,7 +68,6 @@ namespace Application.Features.Stores.Queries.GetStores
         private async Task<PlacesDto> GetStoresAsync(GetStoresQuery request, GooglePlaceType category, int offset, CancellationToken cancellationToken)
         {
             var places = await SearchPlacesAsync(request, category, cancellationToken);
-
             if (places.Count == 0)
                 return new PlacesDto([], null);
 
@@ -84,11 +84,7 @@ namespace Application.Features.Stores.Queries.GetStores
             var routeRequest = new RouteMatrixRequest
             {
                 Origin = new RouteLocation(request.Lat, request.Lng),
-                Destinations = validPlaces.Select(place => new RouteLocation
-                (
-                    place.Location!.Latitude,
-                    place.Location.Longitude
-                )).ToList(),
+                Destinations = validPlaces.Select(place => new RouteLocation(place.Location!.Latitude, place.Location.Longitude)).ToList(),
                 TravelMode = "DRIVE",
                 RoutingPreference = "TRAFFIC_AWARE"
             };
@@ -101,7 +97,6 @@ namespace Application.Features.Stores.Queries.GetStores
 
 
             var items = new List<PlaceDto>();
-
             for (var i = 0; i < validPlaces.Count; i++)
             {
                 if (!routeByDestination.TryGetValue(i, out var route))
@@ -115,11 +110,11 @@ namespace Application.Features.Stores.Queries.GetStores
                 if (!_deliveryFeeCalculator.IsWithinDeliveryRange(distance.Value))
                     continue;
 
-                var durationSeconds = ParseDuration(route.Duration);
-                if (durationSeconds is null)
+                if (!GoogleDurationHelper.TryParse(route.Duration, out var durationSeconds))
                     continue;
 
-                var durationMinutes = (int)Math.Ceiling(durationSeconds.Value / 60d);
+                (int etaMin, int etaMax) = _eTACalculator.Calculate(durationSeconds);
+
                 var isOpen = place.CurrentOpeningHours?.OpenNow;
                 if (request.Open.HasValue && isOpen != request.Open.Value)
                     continue;
@@ -129,13 +124,9 @@ namespace Application.Features.Stores.Queries.GetStores
                     continue;
 
                 var deliveryFee = _deliveryFeeCalculator.Calculate(distance.Value) * 100m;
-
                 string? imageUrl = null;
 
-                var photoName = place.Photos?
-                    .FirstOrDefault(photo => !string.IsNullOrWhiteSpace(photo.Name))
-                    ?.Name;
-
+                var photoName = place.Photos?.FirstOrDefault(photo => !string.IsNullOrWhiteSpace(photo.Name))?.Name;
                 if (!string.IsNullOrWhiteSpace(photoName))
                 {
                     try
@@ -160,8 +151,8 @@ namespace Application.Features.Stores.Queries.GetStores
                     IsOpen = isOpen,
                     Badge = null,
                     DistanceMeters = distance,
-                    EtaMin = durationMinutes,
-                    EtaMax = durationMinutes + 5,
+                    EtaMin = etaMin,
+                    EtaMax = etaMax,
                     DeliveryFee = deliveryFee,
                     FreeDelivery = freeDelivery
                 });
@@ -179,10 +170,7 @@ namespace Application.Features.Stores.Queries.GetStores
                 .ToList();
 
             var nextOffset = offset + pageItems.Count;
-
-            var nextCursor = nextOffset < totalCount
-                ? EncodeCursor(nextOffset)
-                : null;
+            var nextCursor = nextOffset < totalCount ? EncodeCursor(nextOffset) : null;
 
             return new PlacesDto(pageItems, nextCursor);
         }
@@ -221,21 +209,9 @@ namespace Application.Features.Stores.Queries.GetStores
         }
         private static bool MatchesCategory(GooglePlaceDto place, GooglePlaceType category)
         {
-            var expectedType = GetGooglePlaceType(category);
+            var expectedType = GetCategoryName(category);
             return place.Types?.Contains(expectedType, StringComparer.OrdinalIgnoreCase) == true ||
                 string.Equals(place.PrimaryType, expectedType, StringComparison.OrdinalIgnoreCase);
-        }
-        private static string GetGooglePlaceType(GooglePlaceType category)
-        {
-            return category switch
-            {
-                GooglePlaceType.RESTAURANT => "restaurant",
-                GooglePlaceType.SUPERMARKET => "supermarket",
-                GooglePlaceType.PHARMACY => "pharmacy",
-                GooglePlaceType.BAKERY => "bakery",
-                GooglePlaceType.PRODUCE => "produce",
-                _ => throw new ArgumentOutOfRangeException(nameof(category))
-            };
         }
         private static string GetCategoryName(GooglePlaceType category)
         {
@@ -246,6 +222,12 @@ namespace Application.Features.Stores.Queries.GetStores
                 GooglePlaceType.PHARMACY => "pharmacies",
                 GooglePlaceType.BAKERY => "bakeries",
                 GooglePlaceType.PRODUCE => "produce",
+                GooglePlaceType.BUTCHERS => "butchers",
+                GooglePlaceType.COFFEE => "coffee",
+                GooglePlaceType.DESSERT => "desserts",
+                GooglePlaceType.FLOWERS => "flowers",
+                GooglePlaceType.CLOTHING => "clothing",
+                GooglePlaceType.ELECTRONICS => "electronics",
                 _ => category.ToString().ToLowerInvariant()
             };
         }
@@ -266,16 +248,6 @@ namespace Application.Features.Stores.Queries.GetStores
                     .OrderBy(item => item.DistanceMeters)
                     .ToList()
             };
-        }
-        private static double? ParseDuration(string? duration)
-        {
-            if (string.IsNullOrWhiteSpace(duration))
-                return null;
-
-            duration = duration.TrimEnd('s');
-            return double.TryParse(duration, NumberStyles.Float, CultureInfo.InvariantCulture, out var seconds)
-                ? seconds
-                : null;
         }
         private static bool IsValidSort(string? sort)
         {

@@ -2,7 +2,7 @@
 using Application.Constants;
 using Application.Features.Orders.Commands.CreateParcelOrder;
 using Application.Features.Orders.Commands.CreateStoreOrder;
-using Application.Features.Orders.Queries.GetParcelOrder;
+using Application.Features.Orders.Queries.GetParcelOrderQuote;
 using Application.Features.Orders.Queries.GetStoreQuote;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -22,7 +22,7 @@ namespace API.Controllers
         }
 
         [HttpGet("parcel/quote")]
-        public async Task<IActionResult> GetParcelQuote([FromQuery] GetParcelQuery query, CancellationToken cancellationToken)
+        public async Task<IActionResult> GetParcelOrderQuote([FromQuery] GetParcelQuoteQuery query, CancellationToken cancellationToken)
         {
             var result = await _mediator.Send(query, cancellationToken);
             return result.Match<IActionResult>(
