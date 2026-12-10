@@ -2,6 +2,7 @@
 using Application.Features.Geo.Dtos;
 using Application.Helpers;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Logging;
 using static Application.Contracts.ExternalServices.Google.Geocoding.Dtos.ReverseGeocode;
 
 namespace Application.Features.Geo.Queries.ReverseGeocode
@@ -11,22 +12,35 @@ namespace Application.Features.Geo.Queries.ReverseGeocode
         private readonly IGoogleGeocodingService _googleGeocodingService;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly ICurrentUser _currentUser;
+        private readonly ILogger<ReverseGeocodeQueryHandler> _logger;
         public ReverseGeocodeQueryHandler(UserManager<ApplicationUser> userManager, ICurrentUser currentUser,
-            IGoogleGeocodingService googleGeocodingService)
+            IGoogleGeocodingService googleGeocodingService, ILogger<ReverseGeocodeQueryHandler> logger)
         {
             _googleGeocodingService = googleGeocodingService;
             _userManager = userManager;
             _currentUser = currentUser;
+            _logger = logger;
         }
         public async Task<OneOf<ReverseGeocodeDto, Error>> Handle(ReverseGeocodeQuery request, CancellationToken cancellationToken)
         {
+            _logger.LogInformation("Reverse geocode request started.");
+
             var userId = _currentUser.UserId;
             if (userId is null)
+            {
+                _logger.LogWarning(
+                   "Reverse geocode failed: Current user ID is missing.");
                 return UserErrors.Unauthorized;
+            }
 
             var user = await _userManager.FindByIdAsync(userId);
             if (user is null)
+            {
+                _logger.LogWarning(
+                    "Reverse geocode failed: Authenticated user was not found.");
+               
                 return UserErrors.UserNotFound;
+            }
 
             if (!user.IsActive)
                 return UserErrors.AccountDisabled;
