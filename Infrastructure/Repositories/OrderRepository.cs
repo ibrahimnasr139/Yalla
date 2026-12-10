@@ -25,7 +25,6 @@ namespace Infrastructure.Repositories
         public async Task<OrdersDto> GetOrdersAsync(Guid passengerId, Scope scope, int limit, CancellationToken cancellationToken)
         {
             var query = _context.Orders.Where(o => o.PassengerId == passengerId).AsQueryable();
-
             if (scope == Scope.ACTIVE)
                 query = query.Where(o => o.Status == OrderStatus.SEARCHING || o.Status == OrderStatus.ACCEPTED ||
                 o.Status == OrderStatus.IN_PROGRESS);

@@ -35,7 +35,7 @@ namespace Application.Features.Orders.Queries.GetOrders
             if (passenger is null)
                 return PassengerErrors.PassengerNotFound;
 
-            return await _orderRepository.GetOrdersAsync(passenger.Id, request.Scope, request.Limit, cancellationToken);
+            return await _orderRepository.GetOrdersAsync(passenger.Id, request.Scope, request.Limit ?? 60, cancellationToken);
         }
     }
 }
