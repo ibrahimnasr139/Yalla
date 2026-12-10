@@ -2,5 +2,5 @@
 
 namespace Application.Features.Orders.Queries.GetOrders
 {
-    public sealed record GetOrdersQuery(Scope Scope, int Limit) : IRequest<OneOf<OrdersDto, Error>>;
+    public sealed record GetOrdersQuery(Scope Scope, int Limit = 60) : IRequest<OneOf<OrdersDto, Error>>;
 }

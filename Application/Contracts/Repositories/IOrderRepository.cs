@@ -1,9 +1,12 @@
-﻿namespace Application.Contracts.Repositories
+﻿using Application.Features.Orders.Dtos;
+
+namespace Application.Contracts.Repositories
 {
     public interface IOrderRepository
     {
         Task CreateOrderAsync(Order order, CancellationToken cancellationToken);
         Task<Order?> GetOrderByIdAsync(Guid orderId, CancellationToken cancellationToken);
         Task<Order?> GetOrderByIdempotencyKeyAsync(Guid passengerId, string idempotencyKey, CancellationToken cancellationToken);
+        Task<OrdersDto> GetOrdersAsync(Guid passengerId, Scope scope, int limit, CancellationToken cancellationToken);
     }
 }

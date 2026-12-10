@@ -1,4 +1,8 @@
-﻿using Application.Contracts.Repositories;
+﻿using Application.Contracts.Abstractions;
+using Application.Contracts.ExternalServices.Google.Routes;
+using Application.Contracts.ExternalServices.Google.Routes.Dtos.ComputeRoute;
+using Application.Contracts.ExternalServices.Google.Routes.Dtos.ComputeRouteMatrix;
+using Application.Contracts.Repositories;
 using Application.Helpers;
 using Microsoft.AspNetCore.Identity;
 
@@ -6,9 +10,11 @@ namespace Application.Features.Orders.Commands.CreateParcelOrder
 {
     internal sealed class CreatParcelOrderCommandHandler : IRequestHandler<CreatParcelOrderCommand, OneOf<string, Error>>
     {
-        private readonly IParcelOrderRepository _parcelOrderRepository;
         private readonly IOrderPaymentRepository _orderPaymentRepository;
+        private readonly IParcelOrderRepository _parcelOrderRepository;
+        private readonly IDeliveryFeeCalculator _deliveryFeeCalculator;
         private readonly IPassengerRepository _passengerRepository;
+        private readonly IGoogleRoutesService _googleRoutesService;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IOrderRepository _orderRepository;
         private readonly ICurrentUser _currentUser;
@@ -16,11 +22,14 @@ namespace Application.Features.Orders.Commands.CreateParcelOrder
         private readonly IMapper _mapper;
         public CreatParcelOrderCommandHandler(ICurrentUser currentUser, UserManager<ApplicationUser> userManager,
             IOrderRepository orderRepository, IParcelOrderRepository parcelOrderRepository, IUnitOfWork unitOfWork,
-            IPassengerRepository passengerRepository, IOrderPaymentRepository orderPaymentRepository, IMapper mapper)
+            IPassengerRepository passengerRepository, IOrderPaymentRepository orderPaymentRepository, IMapper mapper,
+            IDeliveryFeeCalculator deliveryFeeCalculator, IGoogleRoutesService googleRoutesService)
         {
             _orderPaymentRepository = orderPaymentRepository;
             _parcelOrderRepository = parcelOrderRepository;
+            _deliveryFeeCalculator = deliveryFeeCalculator;
             _passengerRepository = passengerRepository;
+            _googleRoutesService = googleRoutesService;
             _orderRepository = orderRepository;
             _currentUser = currentUser;
             _userManager = userManager;
@@ -57,6 +66,26 @@ namespace Application.Features.Orders.Commands.CreateParcelOrder
             if (existingOrder is not null)
                 return OrderErrors.DuplicateOrder;
 
+            var route = await _googleRoutesService.ComputeRouteAsync(
+               new ComputeRouteRequest
+               {
+                   Origin = new RouteLocation(request.Pickup.Location.Latitude, request.Pickup.Location.Longitude),
+                   Destination = new RouteLocation(request.Destination.Location.Latitude, request.Destination.Location.Longitude)
+               },
+               cancellationToken
+            );
+            var routeData = route.Routes.FirstOrDefault();
+            if (routeData is null)
+                return OrderErrors.RouteNotFound;
+
+            if (!GoogleDurationHelper.TryParse(routeData.Duration, out var durationSeconds))
+                return OrderErrors.InvalidRouteDuration;
+
+            if (!_deliveryFeeCalculator.IsWithinDeliveryRange(routeData.DistanceMeters))
+                return OrderErrors.DeliveryOutOfRange;
+
+            var deliveryFeePiastres = _deliveryFeeCalculator.Calculate(routeData.DistanceMeters);
+
             var order = _mapper.Map<Order>(request);
             order.PassengerId = passenger.Id;
 
@@ -67,6 +96,7 @@ namespace Application.Features.Orders.Commands.CreateParcelOrder
             {
                 Purpose = payment.Purpose,
                 Method = payment.Method,
+                AmountPiastres = deliveryFeePiastres,
                 OrderId = order.Id
             }).ToList();
 

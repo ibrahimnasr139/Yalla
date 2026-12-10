@@ -9,7 +9,7 @@ namespace Domain.Entities
         public string OrderNumber { get; set; } = null!;
         public string IdempotencyKey { get; set; } = null!;
         public ServiceType ServiceType { get; set; }
-        public OrderStatus Status { get; set; } = OrderStatus.PENDING;
+        public OrderStatus Status { get; set; } = OrderStatus.SEARCHING;
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime? UpdatedAt { get; set; }
         public DateTime? CompletedAt { get; set; }

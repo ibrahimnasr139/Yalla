@@ -6,8 +6,7 @@
         public ServiceType ServiceType { get; set; }
         public string? Title { get; set; }
         public string? Subtitle { get; set; }
-        public int Status { get; set; }
-        public int Progress { get; set; }
+        public OrderStatus Status { get; set; }
         public int TotalPiastres { get; set; }
         public DateTime CreatedAt { get; set; }
     }

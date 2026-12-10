@@ -2,12 +2,12 @@
 {
     public enum OrderStatus
     {
-        PENDING,
-        CONFIRMED,
-        PREPARING,
-        READY,
-        OUTFORDELIVERY,
-        DELIVERED,
+        SEARCHING,
+        ACCEPTED,
+        ARRIVED,
+        IN_PROGRESS,
+        COMPLETED,
+        EXPIRED,
         CANCELLED
     }
 }

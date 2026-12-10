@@ -20,7 +20,6 @@ namespace Application.Features.Places.Queries.AutocompletePlace
             _googlePlacesService = googlePlacesService;
             _currentUser = currentUser;
         }
-
         public async Task<OneOf<PlaceAutocompleteDto, Error>> Handle(AutocompletePlaceQuery request, CancellationToken cancellationToken)
         {
             var userId = _currentUser.UserId;
