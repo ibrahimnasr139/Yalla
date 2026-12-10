@@ -2,6 +2,7 @@
 using Application.Constants;
 using Application.Features.Orders.Commands.CreateParcelOrder;
 using Application.Features.Orders.Commands.CreateStoreOrder;
+using Application.Features.Orders.Queries.GetOrders;
 using Application.Features.Orders.Queries.GetParcelOrderQuote;
 using Application.Features.Orders.Queries.GetStoreQuote;
 using MediatR;
@@ -60,6 +61,17 @@ namespace API.Controllers
             var result = await _mediator.Send(command, cancellationToken);
             return result.Match<IActionResult>(
                 success => Ok(new { Message = success }),
+                error => StatusCode((int)error.StatusCode, new ErrorDto { Error = error.Message })
+            );
+        }
+
+
+        [HttpGet]
+        public async Task<IActionResult> GetOrders([FromQuery] GetOrdersQuery query, CancellationToken cancellationToken)
+        {
+            var result = await _mediator.Send(query, cancellationToken);
+            return result.Match<IActionResult>(
+                success => Ok(success),
                 error => StatusCode((int)error.StatusCode, new ErrorDto { Error = error.Message })
             );
         }

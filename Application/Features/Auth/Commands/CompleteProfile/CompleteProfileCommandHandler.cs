@@ -6,19 +6,19 @@ namespace Application.Features.Auth.Commands.CompleteProfile
 {
     internal sealed class CompleteProfileCommandHandler : IRequestHandler<CompleteProfileCommand, OneOf<UserDto, Error>>
     {
-        private readonly UserManager<ApplicationUser> _userManager;
-        private readonly IMapper _mapper;
-        private readonly ICurrentUser _currentUser;
         private readonly IPassengerRepository _passengerRepository;
+        private readonly UserManager<ApplicationUser> _userManager;
+        private readonly ICurrentUser _currentUser;
         private readonly IUnitOfWork _unitOfWork;
+        private readonly IMapper _mapper;
         public CompleteProfileCommandHandler(UserManager<ApplicationUser> userManager, IMapper mapper, IUnitOfWork unitOfWork,
             ICurrentUser currentUser, IPassengerRepository passengerRepository)
         {
-            _userManager = userManager;
-            _mapper = mapper;
-            _currentUser = currentUser;
             _passengerRepository = passengerRepository;
+            _userManager = userManager;
+            _currentUser = currentUser;
             _unitOfWork = unitOfWork;
+            _mapper = mapper;
         }
         public async Task<OneOf<UserDto, Error>> Handle(CompleteProfileCommand request, CancellationToken cancellationToken)
         {
