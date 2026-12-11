@@ -4,8 +4,7 @@
     {
         public void Configure(EntityTypeBuilder<ApplicationUser> builder)
         {
-            builder.HasIndex(u => new { u.PhoneNumber, u.Role })
-                .IsUnique();
+            builder.HasIndex(u => u.PhoneNumber).IsUnique();
         }
     }
 }

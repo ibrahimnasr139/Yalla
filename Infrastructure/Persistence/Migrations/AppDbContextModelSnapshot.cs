@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261211154814_AddCaptainLocationAndVehicleDocuments";
+    public override string LastMigrationId => "20261211190348_UpdateCaptainDocumentTable";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -95,9 +95,6 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("ProfilePicture")
                     .HasColumnType("text");
 
-                b.Property<int>("Role")
-                    .HasColumnType("integer");
-
                 b.Property<string>("SecurityStamp")
                     .HasColumnType("text");
 
@@ -120,7 +117,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsUnique()
                     .HasDatabaseName("UserNameIndex");
 
-                b.HasIndex("PhoneNumber", "Role")
+                b.HasIndex("PhoneNumber")
                     .IsUnique();
 
                 b.ToTable("AspNetUsers");
@@ -180,11 +177,17 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTime>("CreatedAt")
                     .HasColumnType("timestamp with time zone");
 
+                b.Property<string>("DocumentNumber")
+                    .HasColumnType("text");
+
                 b.Property<int>("DocumentType")
                     .HasColumnType("integer");
 
-                b.Property<Guid>("FileUploadId")
-                    .HasColumnType("uuid");
+                b.Property<DateOnly>("ExpiresAt")
+                    .HasColumnType("date");
+
+                b.Property<DateOnly>("IssuedAt")
+                    .HasColumnType("date");
 
                 b.Property<string>("RejectionReason")
                     .HasColumnType("text");
@@ -192,7 +195,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTime?>("ReviewedAt")
                     .HasColumnType("timestamp with time zone");
 
-                b.Property<DateTime?>("SubmittedAt")
+                b.Property<DateTime>("SubmittedAt")
                     .HasColumnType("timestamp with time zone");
 
                 b.Property<DateTime?>("UpdatedAt")
@@ -205,12 +208,43 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("CaptainId");
 
-                b.HasIndex("FileUploadId");
-
                 b.HasIndex("CaptainId", "DocumentType")
                     .IsUnique();
 
                 b.ToTable("CaptainDocuments");
+            });
+
+        modelBuilder.Entity("Domain.Entities.CaptainDocumentFile", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("CaptainDocumentId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid>("FileUploadId")
+                    .HasColumnType("uuid");
+
+                b.Property<int>("Side")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CaptainDocumentId");
+
+                b.HasIndex("FileUploadId");
+
+                b.HasIndex("CaptainDocumentId", "Side")
+                    .IsUnique();
+
+                b.ToTable("CaptainDocumentFiles");
             });
 
         modelBuilder.Entity("Domain.Entities.CaptainLocation", b =>
@@ -1626,13 +1660,24 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
+                b.Navigation("Captain");
+            });
+
+        modelBuilder.Entity("Domain.Entities.CaptainDocumentFile", b =>
+            {
+                b.HasOne("Domain.Entities.CaptainDocument", "CaptainDocument")
+                    .WithMany("Files")
+                    .HasForeignKey("CaptainDocumentId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
                 b.HasOne("Domain.Entities.FileUpload", "FileUpload")
-                    .WithMany("CaptainDocuments")
+                    .WithMany("CaptainDocumentFiles")
                     .HasForeignKey("FileUploadId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
-                b.Navigation("Captain");
+                b.Navigation("CaptainDocument");
 
                 b.Navigation("FileUpload");
             });
@@ -2090,6 +2135,11 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Vehicles");
             });
 
+        modelBuilder.Entity("Domain.Entities.CaptainDocument", b =>
+            {
+                b.Navigation("Files");
+            });
+
         modelBuilder.Entity("Domain.Entities.CaptainVehicle", b =>
             {
                 b.Navigation("Photos");
@@ -2109,7 +2159,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Domain.Entities.FileUpload", b =>
             {
-                b.Navigation("CaptainDocuments");
+                b.Navigation("CaptainDocumentFiles");
 
                 b.Navigation("CaptainVehiclePhotos");
 

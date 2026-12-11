@@ -9,7 +9,7 @@
         public string? AvatarUrl { get; set; }
         public DateOnly? DateOfBirth { get; set; }
         public Gender? Gender { get; set; }
-        public Role Role { get; set; }
+        public Role? Role { get; set; }
 
     }
 }

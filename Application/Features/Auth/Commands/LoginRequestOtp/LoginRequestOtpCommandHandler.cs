@@ -8,20 +8,23 @@ namespace Application.Features.Auth.Commands.LoginRequestOtp
 {
     internal class LoginRequestOtpCommandHandler : IRequestHandler<LoginRequestOtpCommand, OneOf<RequestOtpDto, Error>>
     {
+        private readonly IOtpRateLimitService _otpRateLimitService;
+        private readonly UserManager<ApplicationUser> _userManager;
         private readonly HybridCache _hybridCache;
         private readonly ISmsService _smsService;
-        private readonly UserManager<ApplicationUser> _userManager;
-        private readonly IOtpRateLimitService _otpRateLimitService;
-        public LoginRequestOtpCommandHandler(HybridCache hybridCache, ISmsService smsService, UserManager<ApplicationUser> userManager,
-            IOtpRateLimitService otpRateLimitService)
+        public LoginRequestOtpCommandHandler(HybridCache hybridCache, ISmsService smsService,
+            UserManager<ApplicationUser> userManager, IOtpRateLimitService otpRateLimitService)
         {
+            _otpRateLimitService = otpRateLimitService;
+            _userManager = userManager;
             _hybridCache = hybridCache;
             _smsService = smsService;
-            _userManager = userManager;
-            _otpRateLimitService = otpRateLimitService;
         }
         public async Task<OneOf<RequestOtpDto, Error>> Handle(LoginRequestOtpCommand request, CancellationToken cancellationToken)
         {
+            if (request.AccountType is not (Role.CAPTAIN or Role.PASSENGER))
+                return OtpErrors.InvalidAccountType;
+
             var phone = PhoneNumberHelper.NormalizeEgyptMobile(request.PhoneNumber);
             if (phone is null)
                 return OtpErrors.InvalidPhoneNumber;
@@ -52,10 +55,12 @@ namespace Application.Features.Auth.Commands.LoginRequestOtp
 
             var otpCode = await GenerateOtpHelper.GenerateOtp(phone, request.AccountType, _hybridCache, cancellationToken);
             var smsResult = await _smsService.SendAsync(phone, SmsMessagesConstants.SignUpOtp(otpCode), cancellationToken: cancellationToken);
-
             if (!smsResult.IsSuccess)
+            {
+                var cacheKey = $"otp:code:{request.AccountType}:{phone}";
+                await _hybridCache.RemoveAsync(cacheKey, cancellationToken);
                 return OtpErrors.SmsProviderFailed;
-
+            }
             return new RequestOtpDto { ExpiresAt = DateTime.UtcNow.AddMinutes(10) };
         }
     }

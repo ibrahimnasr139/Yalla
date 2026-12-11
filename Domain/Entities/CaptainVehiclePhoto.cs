@@ -6,7 +6,7 @@ namespace Domain.Entities
     public sealed class CaptainVehiclePhoto : IAuditable
     {
         public Guid Id { get; set; } = Guid.CreateVersion7();
-        public FileType PhotoType { get; set; }
+        public VehiclePhotoType PhotoType { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime? UpdatedAt { get; set; }
         public Guid VehicleId { get; set; } = default!;

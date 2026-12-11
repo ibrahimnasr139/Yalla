@@ -21,5 +21,8 @@ namespace Domain.Errors
 
         public static Error InvalidOtpCode =>
             new("Otp.InvalidOtpCode", "كود التحقق غير صحيح", HttpStatusCode.BadRequest);
+
+        public static Error InvalidAccountType =>
+            new("Otp.InvalidAccountType", "نوع الحساب غير صالح.", HttpStatusCode.BadRequest);
     }
 }

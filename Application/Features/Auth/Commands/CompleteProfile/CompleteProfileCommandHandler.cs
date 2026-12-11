@@ -6,15 +6,27 @@ namespace Application.Features.Auth.Commands.CompleteProfile
 {
     internal sealed class CompleteProfileCommandHandler : IRequestHandler<CompleteProfileCommand, OneOf<UserDto, Error>>
     {
+        private readonly ICaptainVehiclePhotoRepository _captainVehiclePhotoRepository;
+        private readonly ICaptainDocumentRepository _captainDocumentRepository;
+        private readonly ICaptainVehicleRepository _captainVehicleRepository;
+        private readonly IFileUploadRepository _fileUploadRepository;
         private readonly IPassengerRepository _passengerRepository;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly ICaptainRepository _captainRepository;
         private readonly ICurrentUser _currentUser;
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
         public CompleteProfileCommandHandler(UserManager<ApplicationUser> userManager, IMapper mapper, IUnitOfWork unitOfWork,
-            ICurrentUser currentUser, IPassengerRepository passengerRepository)
+            ICurrentUser currentUser, IPassengerRepository passengerRepository, IFileUploadRepository fileUploadRepository,
+            ICaptainRepository captainRepository, ICaptainVehicleRepository captainVehicleRepository,
+            ICaptainVehiclePhotoRepository captainVehiclePhotoRepository, ICaptainDocumentRepository captainDocumentRepository)
         {
+            _captainVehiclePhotoRepository = captainVehiclePhotoRepository;
+            _captainDocumentRepository = captainDocumentRepository;
+            _captainVehicleRepository = captainVehicleRepository;
+            _fileUploadRepository = fileUploadRepository;
             _passengerRepository = passengerRepository;
+            _captainRepository = captainRepository;
             _userManager = userManager;
             _currentUser = currentUser;
             _unitOfWork = unitOfWork;
@@ -26,33 +38,77 @@ namespace Application.Features.Auth.Commands.CompleteProfile
             if (userId is null)
                 return UserErrors.Unauthorized;
 
+            var userRole = _currentUser.Role;
+            if (userRole is not (Role.PASSENGER or Role.CAPTAIN))
+                return UserErrors.Unauthorized;
+
             var user = await _userManager.FindByIdAsync(userId);
             if (user is null)
                 return UserErrors.UserNotFound;
 
+            if (!user.IsActive)
+                return UserErrors.AccountDisabled;
+
             Passenger? passenger = null;
-            //Captain? captin = null;
-            if (user.Role is Role.PASSENGER)
+            Captain? captain = null;
+            if (userRole is Role.PASSENGER)
             {
                 passenger = await _passengerRepository.GetPassengerByUserIdAsync(userId, cancellationToken);
                 if (passenger is null)
-                    return UserErrors.UserNotFound;
+                    return PassengerErrors.PassengerNotFound;
             }
-            //else if (role is Role.CAPTAIN)
-            //{
-            //    var captain = await _CaptainRepository.GetCaptinByUserIdAsync(userId, cancellationToken);
-            //    if (captain is null)
-            //        return UserErrors.Unauthorized;
-            //}
+            else if (userRole == Role.CAPTAIN)
+            {
+                captain = await _captainRepository.GetCaptainByUserIdAsync(userId, cancellationToken);
+                if (captain is null)
+                    return CaptainErrors.CaptainNotFound;
 
+                var fileIds = request.VehiclePhotos!
+                    .Select(photo => photo.FileUploadId)
+                    .Concat(request.VehicleDocuments!.SelectMany(document => document.Files.Select(file => file.FileUploadId)))
+                    .ToList();
+                if (fileIds.Distinct().Count() != fileIds.Count)
+                    return FileErrors.InvalidAttachments;
+
+                var uploadedFiles = await _fileUploadRepository.GetFilesByIdsAsync(fileIds, userId, cancellationToken);
+                if (uploadedFiles.Count != fileIds.Count)
+                    return FileErrors.InvalidAttachments;
+
+                var newVehicle = _mapper.Map<CaptainVehicle>(request.Vehicle);
+                newVehicle.CaptainId = captain.Id;
+                newVehicle.IsActive = false;
+
+                var vehiclePhotos = _mapper.Map<List<CaptainVehiclePhoto>>(request.VehiclePhotos!);
+                foreach (var photo in vehiclePhotos)
+                {
+                    photo.VehicleId = newVehicle.Id;
+                }
+
+                var vehicleDocuments = _mapper.Map<List<CaptainDocument>>(request.VehicleDocuments!);
+                foreach (var document in vehicleDocuments)
+                {
+                    document.CaptainId = captain.Id;
+                    foreach (var file in document.Files)
+                    {
+                        file.CaptainDocumentId = document.Id;
+                    }
+                }
+
+                await _captainVehicleRepository.CreateCaptainVehicleAsync(newVehicle, cancellationToken);
+                await _captainVehiclePhotoRepository.CreateCaptainVehiclePhotosAsync(vehiclePhotos, cancellationToken);
+                await _captainDocumentRepository.CreateCaptainDocumentsAsync(vehicleDocuments, cancellationToken);
+            }
             _mapper.Map(request, user);
+
             await _unitOfWork.SaveAsync(cancellationToken);
 
             var result = _mapper.Map<UserDto>(user);
+            result.Role = userRole;
+
             if (passenger is not null)
                 _mapper.Map(passenger, result);
-            //else if (capation is not null)
-            //_mapper.Map(captain, result);
+            else if (captain is not null)
+                _mapper.Map(captain, result);
 
             return result;
         }

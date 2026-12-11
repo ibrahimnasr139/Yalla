@@ -18,6 +18,6 @@ namespace Domain.Entities
         public ApplicationUser User { get; set; } = default!;
         public ICollection<OrderAttachment> OrderAttachments { get; set; } = [];
         public ICollection<CaptainVehiclePhoto> CaptainVehiclePhotos { get; set; } = [];
-        public ICollection<CaptainDocument> CaptainDocuments { get; set; } = [];
+        public ICollection<CaptainDocumentFile> CaptainDocumentFiles { get; set; } = [];
     }
 }

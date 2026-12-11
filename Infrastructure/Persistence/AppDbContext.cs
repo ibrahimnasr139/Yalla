@@ -12,6 +12,7 @@ namespace Infrastructure.Persistence
         internal DbSet<CaptainLocation> CaptainLocations { get; set; }
         internal DbSet<CaptainVehiclePhoto> CaptainVehiclePhotos { get; set; }
         internal DbSet<CaptainDocument> CaptainDocuments { get; set; }
+        internal DbSet<CaptainDocumentFile> CaptainDocumentFiles { get; set; }
         internal DbSet<DevicePushToken> DevicePushTokens { get; set; }
         internal DbSet<Store> Stores { get; set; }
         internal DbSet<Menu> Menus { get; set; }

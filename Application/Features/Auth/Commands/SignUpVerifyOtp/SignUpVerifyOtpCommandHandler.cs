@@ -9,81 +9,109 @@ namespace Application.Features.Auth.Commands.SignUpVerifyOtp
 {
     internal sealed class SignUpVerifyOtpCommandHandler : IRequestHandler<SignUpVerifyOtpCommand, OneOf<VerifyOtpDto, Error>>
     {
-        private readonly ITokenProvider _tokenProvider;
-        private readonly HybridCache _hybridCache;
-        private readonly IUnitOfWork _unitOfWork;
         private readonly IRefreshTokenRepository _refreshTokenRepository;
         private readonly IPassengerRepository _passengerRepository;
         private readonly UserManager<ApplicationUser> _userManager;
-
+        private readonly ICaptainRepository _captainRepository;
+        private readonly ITokenProvider _tokenProvider;
+        private readonly HybridCache _hybridCache;
+        private readonly IUnitOfWork _unitOfWork;
         public SignUpVerifyOtpCommandHandler(ITokenProvider tokenProvider, HybridCache hybridCache, IUnitOfWork unitOfWork,
-            IRefreshTokenRepository refreshTokenRepository, IPassengerRepository passengerRepository, UserManager<ApplicationUser> userManager)
+            IRefreshTokenRepository refreshTokenRepository, IPassengerRepository passengerRepository, ICaptainRepository captainRepository,
+            UserManager<ApplicationUser> userManager)
         {
+            _refreshTokenRepository = refreshTokenRepository;
+            _passengerRepository = passengerRepository;
+            _captainRepository = captainRepository;
             _tokenProvider = tokenProvider;
+            _userManager = userManager;
             _hybridCache = hybridCache;
             _unitOfWork = unitOfWork;
-            _refreshTokenRepository = refreshTokenRepository;
-            _userManager = userManager;
-            _passengerRepository = passengerRepository;
         }
         public async Task<OneOf<VerifyOtpDto, Error>> Handle(SignUpVerifyOtpCommand request, CancellationToken cancellationToken)
         {
+            if (request.AccountType is not (Role.CAPTAIN or Role.PASSENGER))
+                return OtpErrors.InvalidAccountType;
+
             var phone = PhoneNumberHelper.NormalizeEgyptMobile(request.PhoneNumber);
             if (phone is null)
                 return OtpErrors.InvalidPhoneNumber;
 
             var cacheKey = $"otp:code:{request.AccountType}:{phone}";
-            var cachedOtp = await _hybridCache.GetOrCreateAsync(
+            var cachedOtp = await _hybridCache.GetOrCreateAsync
+            (
                 cacheKey,
-                async _ => await Task.FromResult<string?>(null),
+                _ => ValueTask.FromResult<string?>(null),
                 cancellationToken: cancellationToken
             );
-
-            if (request.Code != cachedOtp)
+            if (string.IsNullOrEmpty(cachedOtp) || !string.Equals(request.Code, cachedOtp, StringComparison.Ordinal))
                 return OtpErrors.InvalidOtpCode;
 
             var user = await _userManager.FindByNameAsync(phone);
-            if (user is not null && await _userManager.IsInRoleAsync(user, request.AccountType.ToString()))
-                return UserErrors.PhoneAlreadyRegistered;
-
-            var newUser = new ApplicationUser
+            var isNewUser = user is null;
+            if (user is not null)
+            {
+                var profileExists = request.AccountType switch
+                {
+                    Role.CAPTAIN => await _captainRepository.ExistsByUserIdAsync(user.Id, cancellationToken),
+                    Role.PASSENGER => await _passengerRepository.ExistsByUserIdAsync(user.Id, cancellationToken),
+                    _ => false
+                };
+                if (profileExists)
+                    return UserErrors.PhoneAlreadyRegistered;
+            }
+            user ??= new ApplicationUser
             {
                 UserName = phone,
                 PhoneNumber = phone,
                 PhoneNumberConfirmed = true,
-                Role = request.AccountType,
                 IsActive = true
             };
 
-            var newPassenger = new Passenger
-            {
-                UserId = newUser.Id
-            };
+            Captain? newCaptain = null;
+            Passenger? newPassenger = null;
+
+            if (request.AccountType is Role.CAPTAIN)
+                newCaptain = new Captain { UserId = user.Id };
+            else
+                newPassenger = new Passenger { UserId = user.Id };
 
             string refreshTokenValue;
             DateTime refreshTokenExpiresAt;
             await _unitOfWork.BeginTransactionAsync(cancellationToken);
             try
             {
-                var createUserResult = await _userManager.CreateAsync(newUser);
-                if (!createUserResult.Succeeded)
+                if (isNewUser)
                 {
-                    await _unitOfWork.RollbackTransactionAsync(cancellationToken);
-                    return new Error("UserCreationFailed", createUserResult.Errors.First().Description, HttpStatusCode.BadRequest);
+                    var createUserResult = await _userManager.CreateAsync(user);
+                    if (!createUserResult.Succeeded)
+                    {
+                        await _unitOfWork.RollbackTransactionAsync(cancellationToken);
+                        return new Error("UserCreationFailed", createUserResult.Errors.First().Description, HttpStatusCode.BadRequest);
+                    }
                 }
-                var role = await _userManager.AddToRoleAsync(newUser, request.AccountType.ToString());
-                if (!role.Succeeded)
+                if (!await _userManager.IsInRoleAsync(user, request.AccountType.ToString()))
                 {
-                    await _unitOfWork.RollbackTransactionAsync(cancellationToken);
-                    return new Error("RoleAssignmentFailed", role.Errors.First().Description, HttpStatusCode.InternalServerError);
+                    var roleResult = await _userManager.AddToRoleAsync(user, request.AccountType.ToString());
+                    if (!roleResult.Succeeded)
+                    {
+                        await _unitOfWork.RollbackTransactionAsync(cancellationToken);
+                        return new Error("RoleAssignmentFailed", roleResult.Errors.First().Description, HttpStatusCode.InternalServerError);
+                    }
                 }
-                await _passengerRepository.CreatePassengerAsync(newPassenger, cancellationToken);
+
+                if (newCaptain is not null)
+                    await _captainRepository.CreateCaptainAsync(newCaptain, cancellationToken);
+
+                if (newPassenger is not null)
+                    await _passengerRepository.CreatePassengerAsync(newPassenger, cancellationToken);
+
                 (refreshTokenValue, refreshTokenExpiresAt) = _tokenProvider.GenerateRefreshToken();
                 var refreshToken = new Domain.Entities.RefreshToken
                 {
                     Token = refreshTokenValue,
                     ExpiresAt = refreshTokenExpiresAt,
-                    UserId = newUser.Id
+                    UserId = user.Id
                 };
                 await _refreshTokenRepository.CreateRefreshTokenAsync(refreshToken, cancellationToken);
                 await _unitOfWork.CommitTransactionAsync(cancellationToken);
@@ -94,7 +122,7 @@ namespace Application.Features.Auth.Commands.SignUpVerifyOtp
                 throw;
             }
 
-            var accessToken = _tokenProvider.GenerateJwtToken(newUser, request.AccountType);
+            var accessToken = _tokenProvider.GenerateJwtToken(user, request.AccountType);
             await _hybridCache.RemoveAsync(cacheKey, cancellationToken);
 
             return new VerifyOtpDto
@@ -103,14 +131,14 @@ namespace Application.Features.Auth.Commands.SignUpVerifyOtp
                 RefreshToken = refreshTokenValue,
                 User = new UserDto
                 {
-                    Id = newPassenger.Id,
+                    Id = newPassenger?.Id ?? newCaptain?.Id ?? Guid.Empty,
                     PhoneNumber = phone,
-                    FullName = $"{newUser.FirstName} {newUser.LastName}",
-                    Email = newUser.Email,
-                    AvatarUrl = newUser.ProfilePicture,
-                    DateOfBirth = newUser.BirthDate,
-                    Gender = newUser.Gender,
-                    Role = newUser.Role
+                    FullName = $"{user.FirstName} {user.LastName}",
+                    Email = user.Email,
+                    AvatarUrl = user.ProfilePicture,
+                    DateOfBirth = user.BirthDate,
+                    Gender = user.Gender,
+                    Role = request.AccountType
                 }
             };
         }

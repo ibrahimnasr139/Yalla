@@ -16,8 +16,8 @@ namespace Application.Features.Auth.Dtos
             CreateMap<Passenger, UserDto>()
                 .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Id));
 
-            //CreateMap<Captaion, UserDto>()
-            //.ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Id));
+            CreateMap<Captain, UserDto>()
+            .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Id));
 
             CreateMap<UpdateCurrentUserCommand, ApplicationUser>()
                 .ForMember(dest => dest.ProfilePicture, opt => opt.MapFrom(src => src.AvatarUrl))
@@ -26,6 +26,15 @@ namespace Application.Features.Auth.Dtos
             CreateMap<CompleteProfileCommand, ApplicationUser>()
                 .ForMember(dest => dest.ProfilePicture, opt => opt.MapFrom(src => src.AvatarUrl))
                 .ForMember(dest => dest.BirthDate, opt => opt.MapFrom(src => src.DateOfBirth));
+
+            CreateMap<VehicleDto, CaptainVehicle>()
+                .ForMember(dest => dest.Brand, opt => opt.MapFrom(src => src.Make));
+
+            CreateMap<VehiclePhotoDto, CaptainVehiclePhoto>();
+
+            CreateMap<VehicleDocumentDto, CaptainDocument>();
+
+            CreateMap<DocumentFileDto, CaptainDocumentFile>();
         }
     }
 }

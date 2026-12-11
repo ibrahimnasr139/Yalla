@@ -10,7 +10,6 @@ namespace Domain.Entities
         public string? LastName { get; set; }
         public string? ProfilePicture { get; set; }
         public Gender? Gender { get; set; }
-        public Role Role { get; set; }
         public bool IsActive { get; set; }
         public bool HasOnboarded { get; set; }
         public DateOnly? BirthDate { get; set; }

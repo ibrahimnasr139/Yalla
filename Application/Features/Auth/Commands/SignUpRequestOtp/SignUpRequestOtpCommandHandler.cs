@@ -7,14 +7,14 @@ namespace Application.Features.Auth.Commands.SignUpRequestOtp
 {
     internal sealed class SignUpRequestOtpCommandHandler : IRequestHandler<SignUpRequestOtpCommand, OneOf<RequestOtpDto, Error>>
     {
+        private readonly IOtpRateLimitService _otpRateLimitService;
         private readonly HybridCache _hybridCache;
         private readonly ISmsService _smsService;
-        private readonly IOtpRateLimitService _otpRateLimitService;
         public SignUpRequestOtpCommandHandler(HybridCache hybridCache, ISmsService smsService, IOtpRateLimitService otpRateLimitService)
         {
+            _otpRateLimitService = otpRateLimitService;
             _hybridCache = hybridCache;
             _smsService = smsService;
-            _otpRateLimitService = otpRateLimitService;
         }
         public async Task<OneOf<RequestOtpDto, Error>> Handle(SignUpRequestOtpCommand request, CancellationToken cancellationToken)
         {
@@ -35,7 +35,6 @@ namespace Application.Features.Auth.Commands.SignUpRequestOtp
 
             var otpCode = await GenerateOtpHelper.GenerateOtp(phone, request.AccountType, _hybridCache, cancellationToken);
             var smsResult = await _smsService.SendAsync(phone, SmsMessagesConstants.SignUpOtp(otpCode), cancellationToken: cancellationToken);
-
             if (!smsResult.IsSuccess)
                 return OtpErrors.SmsProviderFailed;
 

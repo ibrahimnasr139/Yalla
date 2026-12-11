@@ -130,6 +130,10 @@ namespace Infrastructure.Extensions
             builder.Services.AddScoped<ITokenProvider, TokenProvider>();
             builder.Services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
             builder.Services.AddScoped<IPassengerRepository, PassengerRepository>();
+            builder.Services.AddScoped<ICaptainRepository, CaptainRepository>();
+            builder.Services.AddScoped<ICaptainVehicleRepository, CaptainVehicleRepository>();
+            builder.Services.AddScoped<ICaptainVehiclePhotoRepository, CaptainVehiclePhotoRepository>();
+            builder.Services.AddScoped<ICaptainDocumentRepository, CaptainDocumentRepository>();
             builder.Services.AddScoped<IDevicePushTokenRepository, DevicePushTokenRepository>();
             builder.Services.AddScoped<IDeliveryFeeCalculator, DeliveryFeeCalculator>();
             builder.Services.AddScoped<IStoreRepository, StoreRepository>();

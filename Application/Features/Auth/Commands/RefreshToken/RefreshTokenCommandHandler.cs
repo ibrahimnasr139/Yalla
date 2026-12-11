@@ -7,19 +7,17 @@ namespace Application.Features.Auth.Commands.RefreshToken
 {
     internal sealed class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenCommand, OneOf<AuthDto, Error>>
     {
-        private readonly ITokenProvider _tokenProvider;
         private readonly IRefreshTokenRepository _refreshTokenRepository;
-        private readonly ICurrentUser _currentUser;
-        private readonly IUnitOfWork _unitOfWork;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly ITokenProvider _tokenProvider;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public RefreshTokenCommandHandler(ITokenProvider tokenProvider, ICurrentUser currentUser, IUnitOfWork unitOfWork,
+        public RefreshTokenCommandHandler(ITokenProvider tokenProvider, IUnitOfWork unitOfWork,
             IRefreshTokenRepository refreshTokenRepository, UserManager<ApplicationUser> userManager)
         {
             _refreshTokenRepository = refreshTokenRepository;
             _tokenProvider = tokenProvider;
             _userManager = userManager;
-            _currentUser = currentUser;
             _unitOfWork = unitOfWork;
         }
         public async Task<OneOf<AuthDto, Error>> Handle(RefreshTokenCommand request, CancellationToken cancellationToken)

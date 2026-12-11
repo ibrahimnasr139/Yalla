@@ -2,8 +2,10 @@
 {
     public enum AccountStatus
     {
-        ACTIVE,
-        INACTIVE,
+        PENDING,
+        UNDER_REVIEW,
+        VERIFIED,
+        REJECTED,
         SUSPENDED
     }
 }
