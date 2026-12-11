@@ -7,6 +7,11 @@ namespace Infrastructure.Persistence
     {
         internal DbSet<RefreshToken> RefreshTokens { get; set; }
         internal DbSet<Passenger> Passengers { get; set; }
+        internal DbSet<Captain> Captains { get; set; }
+        internal DbSet<CaptainVehicle> CaptainVehicles { get; set; }
+        internal DbSet<CaptainLocation> CaptainLocations { get; set; }
+        internal DbSet<CaptainVehiclePhoto> CaptainVehiclePhotos { get; set; }
+        internal DbSet<CaptainDocument> CaptainDocuments { get; set; }
         internal DbSet<DevicePushToken> DevicePushTokens { get; set; }
         internal DbSet<Store> Stores { get; set; }
         internal DbSet<Menu> Menus { get; set; }

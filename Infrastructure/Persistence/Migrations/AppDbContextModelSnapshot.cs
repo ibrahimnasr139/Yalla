@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261210133729_UpdateOrderPaymentTable";
+    public override string LastMigrationId => "20261211154814_AddCaptainLocationAndVehicleDocuments";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -124,6 +124,218 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("AspNetUsers");
+            });
+
+        modelBuilder.Entity("Domain.Entities.Captain", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<int>("AccountStatus")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<bool>("IsVerified")
+                    .HasColumnType("boolean");
+
+                b.Property<decimal>("Rating")
+                    .ValueGeneratedOnAdd()
+                    .HasPrecision(3, 2)
+                    .HasColumnType("numeric(3,2)")
+                    .HasDefaultValue(0m);
+
+                b.Property<int>("RatingCount")
+                    .HasColumnType("integer");
+
+                b.Property<int>("TripsCount")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UserId")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.HasKey("Id");
+
+                b.HasIndex("UserId")
+                    .IsUnique();
+
+                b.ToTable("Captains");
+            });
+
+        modelBuilder.Entity("Domain.Entities.CaptainDocument", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("CaptainId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int>("DocumentType")
+                    .HasColumnType("integer");
+
+                b.Property<Guid>("FileUploadId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("RejectionReason")
+                    .HasColumnType("text");
+
+                b.Property<DateTime?>("ReviewedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTime?>("SubmittedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int>("VerificationStatus")
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CaptainId");
+
+                b.HasIndex("FileUploadId");
+
+                b.HasIndex("CaptainId", "DocumentType")
+                    .IsUnique();
+
+                b.ToTable("CaptainDocuments");
+            });
+
+        modelBuilder.Entity("Domain.Entities.CaptainLocation", b =>
+            {
+                b.Property<Guid>("CaptainId")
+                    .HasColumnType("uuid");
+
+                b.Property<double?>("Accuracy")
+                    .HasColumnType("double precision");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("H3Index")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<double?>("Heading")
+                    .HasColumnType("double precision");
+
+                b.Property<double>("Latitude")
+                    .HasColumnType("double precision");
+
+                b.Property<double>("Longitude")
+                    .HasColumnType("double precision");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("CaptainId");
+
+                b.HasIndex("H3Index");
+
+                b.ToTable("CaptainLocations", t =>
+                    {
+                        t.HasCheckConstraint("CK_CaptainLocations_Accuracy", "\"Accuracy\" IS NULL OR \"Accuracy\" >= 0");
+
+                        t.HasCheckConstraint("CK_CaptainLocations_Heading", "\"Heading\" IS NULL OR (\"Heading\" >= 0 AND \"Heading\" < 360)");
+
+                        t.HasCheckConstraint("CK_CaptainLocations_Latitude", "\"Latitude\" >= -90 AND \"Latitude\" <= 90");
+
+                        t.HasCheckConstraint("CK_CaptainLocations_Longitude", "\"Longitude\" >= -180 AND \"Longitude\" <= 180");
+                    });
+            });
+
+        modelBuilder.Entity("Domain.Entities.CaptainVehicle", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Brand")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<Guid>("CaptainId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Color")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<bool>("IsActive")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("Model")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<string>("PlateNumber")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<int>("Type")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int>("Year")
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CaptainId");
+
+                b.HasIndex("PlateNumber")
+                    .IsUnique();
+
+                b.ToTable("CaptainVehicles");
+            });
+
+        modelBuilder.Entity("Domain.Entities.CaptainVehiclePhoto", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid>("FileUploadId")
+                    .HasColumnType("uuid");
+
+                b.Property<int>("PhotoType")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid>("VehicleId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("FileUploadId");
+
+                b.HasIndex("VehicleId");
+
+                b.ToTable("CaptainVehiclePhotos");
             });
 
         modelBuilder.Entity("Domain.Entities.Cart", b =>
@@ -1395,6 +1607,77 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("AspNetUserTokens");
             });
 
+        modelBuilder.Entity("Domain.Entities.Captain", b =>
+            {
+                b.HasOne("Domain.Entities.ApplicationUser", "User")
+                    .WithOne("Captain")
+                    .HasForeignKey("Domain.Entities.Captain", "UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("User");
+            });
+
+        modelBuilder.Entity("Domain.Entities.CaptainDocument", b =>
+            {
+                b.HasOne("Domain.Entities.Captain", "Captain")
+                    .WithMany("Documents")
+                    .HasForeignKey("CaptainId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Domain.Entities.FileUpload", "FileUpload")
+                    .WithMany("CaptainDocuments")
+                    .HasForeignKey("FileUploadId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Captain");
+
+                b.Navigation("FileUpload");
+            });
+
+        modelBuilder.Entity("Domain.Entities.CaptainLocation", b =>
+            {
+                b.HasOne("Domain.Entities.Captain", "Captain")
+                    .WithOne("Location")
+                    .HasForeignKey("Domain.Entities.CaptainLocation", "CaptainId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Captain");
+            });
+
+        modelBuilder.Entity("Domain.Entities.CaptainVehicle", b =>
+            {
+                b.HasOne("Domain.Entities.Captain", "Captain")
+                    .WithMany("Vehicles")
+                    .HasForeignKey("CaptainId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Captain");
+            });
+
+        modelBuilder.Entity("Domain.Entities.CaptainVehiclePhoto", b =>
+            {
+                b.HasOne("Domain.Entities.FileUpload", "FileUpload")
+                    .WithMany("CaptainVehiclePhotos")
+                    .HasForeignKey("FileUploadId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("Domain.Entities.CaptainVehicle", "CaptainVehicle")
+                    .WithMany("Photos")
+                    .HasForeignKey("VehicleId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("CaptainVehicle");
+
+                b.Navigation("FileUpload");
+            });
+
         modelBuilder.Entity("Domain.Entities.Cart", b =>
             {
                 b.HasOne("Domain.Entities.Passenger", "Passenger")
@@ -1787,6 +2070,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Domain.Entities.ApplicationUser", b =>
             {
+                b.Navigation("Captain");
+
                 b.Navigation("DevicePushTokens");
 
                 b.Navigation("Files");
@@ -1794,6 +2079,20 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Passenger");
 
                 b.Navigation("RefreshTokens");
+            });
+
+        modelBuilder.Entity("Domain.Entities.Captain", b =>
+            {
+                b.Navigation("Documents");
+
+                b.Navigation("Location");
+
+                b.Navigation("Vehicles");
+            });
+
+        modelBuilder.Entity("Domain.Entities.CaptainVehicle", b =>
+            {
+                b.Navigation("Photos");
             });
 
         modelBuilder.Entity("Domain.Entities.Cart", b =>
@@ -1810,6 +2109,10 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Domain.Entities.FileUpload", b =>
             {
+                b.Navigation("CaptainDocuments");
+
+                b.Navigation("CaptainVehiclePhotos");
+
                 b.Navigation("OrderAttachments");
             });
 
