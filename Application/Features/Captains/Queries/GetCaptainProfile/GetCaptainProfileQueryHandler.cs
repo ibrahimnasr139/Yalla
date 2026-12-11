@@ -20,8 +20,7 @@ namespace Application.Features.Captains.Queries.GetCaptainProfile
         public async Task<OneOf<CaptainProfileDto, Error>> Handle(GetCaptainProfileQuery request, CancellationToken cancellationToken)
         {
             var userId = _currentUser.UserId;
-            var userRole = _currentUser.Role;
-            if (userId is null || userRole is not (Role.PASSENGER or Role.CAPTAIN))
+            if (userId is null)
                 return UserErrors.Unauthorized;
 
             var user = await _userManager.FindByIdAsync(userId);

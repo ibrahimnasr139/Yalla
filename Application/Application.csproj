@@ -31,7 +31,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Features\Captains\Commands\" />
     <Folder Include="Features\Supermarkets\Dtos\" />
   </ItemGroup>
 
