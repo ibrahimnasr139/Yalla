@@ -12,6 +12,11 @@
                 .WithMany(c => c.Documents)
                 .HasForeignKey(d => d.CaptainId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            builder.HasOne(d => d.CaptainVehicle)
+                .WithMany(cv => cv.Documents)
+                .HasForeignKey(d => d.VehicleId)
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

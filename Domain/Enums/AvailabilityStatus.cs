@@ -2,7 +2,7 @@
 {
     public enum AvailabilityStatus
     {
-        ONLINE,
-        OFFLINE
+        OFFLINE,
+        ONLINE
     }
 }

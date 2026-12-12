@@ -12,8 +12,7 @@ namespace Application.Features.Captains.Dtos
                 .ForMember(dest => dest.AvatarUrl, opt => opt.MapFrom(src => src.ProfilePicture))
                 .ForMember(dest => dest.DateOfBirth, opt => opt.MapFrom(src => src.BirthDate));
 
-            CreateMap<Captain, CaptainProfileDto>()
-                .ForMember(dest => dest.VerificationStatus, opt => opt.MapFrom(src => src.AccountStatus));
+            CreateMap<Captain, CaptainProfileDto>();
             
             CreateMap<UpdateCaptainProfileCommand, ApplicationUser>()
                 .ForMember(dest => dest.ProfilePicture, opt => opt.MapFrom(src => src.AvatarUrl))

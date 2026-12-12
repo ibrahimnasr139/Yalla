@@ -6,7 +6,7 @@ namespace Domain.Entities
     public sealed class CaptainDocumentFile : IAuditable
     {
         public Guid Id { get; set; } = Guid.CreateVersion7();
-        public VehiclePhotoType Side { get; set; }
+        public SideType Side { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime? UpdatedAt { get; set; }
         public Guid CaptainDocumentId { get; set; }

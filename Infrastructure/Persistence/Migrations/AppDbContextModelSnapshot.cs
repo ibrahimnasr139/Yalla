@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261211190348_UpdateCaptainDocumentTable";
+    public override string LastMigrationId => "20261212132530_AddDetailsForCaptainDocumentTable";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -129,11 +129,20 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .ValueGeneratedOnAdd()
                     .HasColumnType("uuid");
 
-                b.Property<int>("AccountStatus")
+                b.Property<DateTime?>("AvailabilityChangedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int>("AvailabilityStatus")
                     .HasColumnType("integer");
 
                 b.Property<DateTime>("CreatedAt")
                     .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTime?>("FinancialRestrictedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int>("FinancialRestrictionReason")
+                    .HasColumnType("integer");
 
                 b.Property<bool>("IsVerified")
                     .HasColumnType("boolean");
@@ -147,6 +156,15 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("RatingCount")
                     .HasColumnType("integer");
 
+                b.Property<string>("RejectionReason")
+                    .HasColumnType("text");
+
+                b.Property<DateTime?>("SuspendedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("SuspensionReason")
+                    .HasColumnType("text");
+
                 b.Property<int>("TripsCount")
                     .HasColumnType("integer");
 
@@ -156,6 +174,12 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("UserId")
                     .IsRequired()
                     .HasColumnType("text");
+
+                b.Property<int>("VerificationStatus")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime?>("VerifiedAt")
+                    .HasColumnType("timestamp with time zone");
 
                 b.HasKey("Id");
 
@@ -177,7 +201,12 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTime>("CreatedAt")
                     .HasColumnType("timestamp with time zone");
 
-                b.Property<string>("DocumentNumber")
+                b.Property<string>("DocumentNumberEncrypted")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<string>("DocumentNumberLast4")
+                    .IsRequired()
                     .HasColumnType("text");
 
                 b.Property<int>("DocumentType")
@@ -189,8 +218,14 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateOnly>("IssuedAt")
                     .HasColumnType("date");
 
+                b.Property<int>("LastExpiryReminderStage")
+                    .HasColumnType("integer");
+
                 b.Property<string>("RejectionReason")
                     .HasColumnType("text");
+
+                b.Property<Guid?>("ReplacesDocumentId")
+                    .HasColumnType("uuid");
 
                 b.Property<DateTime?>("ReviewedAt")
                     .HasColumnType("timestamp with time zone");
@@ -198,8 +233,17 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTime>("SubmittedAt")
                     .HasColumnType("timestamp with time zone");
 
+                b.Property<DateTime?>("SupersededAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTime?>("SuspendedAt")
+                    .HasColumnType("timestamp with time zone");
+
                 b.Property<DateTime?>("UpdatedAt")
                     .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid>("VehicleId")
+                    .HasColumnType("uuid");
 
                 b.Property<int>("VerificationStatus")
                     .HasColumnType("integer");
@@ -207,6 +251,10 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.HasIndex("CaptainId");
+
+                b.HasIndex("ReplacesDocumentId");
+
+                b.HasIndex("VehicleId");
 
                 b.HasIndex("CaptainId", "DocumentType")
                     .IsUnique();
@@ -297,10 +345,6 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .ValueGeneratedOnAdd()
                     .HasColumnType("uuid");
 
-                b.Property<string>("Brand")
-                    .IsRequired()
-                    .HasColumnType("text");
-
                 b.Property<Guid>("CaptainId")
                     .HasColumnType("uuid");
 
@@ -314,6 +358,10 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("IsActive")
                     .HasColumnType("boolean");
 
+                b.Property<string>("Make")
+                    .IsRequired()
+                    .HasColumnType("text");
+
                 b.Property<string>("Model")
                     .IsRequired()
                     .HasColumnType("text");
@@ -323,11 +371,20 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(20)
                     .HasColumnType("character varying(20)");
 
+                b.Property<string>("RejectionReason")
+                    .HasColumnType("text");
+
+                b.Property<DateTime?>("ReviewedAt")
+                    .HasColumnType("timestamp with time zone");
+
                 b.Property<int>("Type")
                     .HasColumnType("integer");
 
                 b.Property<DateTime?>("UpdatedAt")
                     .HasColumnType("timestamp with time zone");
+
+                b.Property<int>("VerificationStatus")
+                    .HasColumnType("integer");
 
                 b.Property<int>("Year")
                     .HasColumnType("integer");
@@ -357,11 +414,20 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("PhotoType")
                     .HasColumnType("integer");
 
+                b.Property<string>("RejectionReason")
+                    .HasColumnType("text");
+
+                b.Property<DateTime?>("ReviewedAt")
+                    .HasColumnType("timestamp with time zone");
+
                 b.Property<DateTime?>("UpdatedAt")
                     .HasColumnType("timestamp with time zone");
 
                 b.Property<Guid>("VehicleId")
                     .HasColumnType("uuid");
+
+                b.Property<int>("VerificationStatus")
+                    .HasColumnType("integer");
 
                 b.HasKey("Id");
 
@@ -1660,7 +1726,21 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
+                b.HasOne("Domain.Entities.CaptainDocument", "ReplacesDocument")
+                    .WithMany()
+                    .HasForeignKey("ReplacesDocumentId");
+
+                b.HasOne("Domain.Entities.CaptainVehicle", "CaptainVehicle")
+                    .WithMany("Documents")
+                    .HasForeignKey("VehicleId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
                 b.Navigation("Captain");
+
+                b.Navigation("CaptainVehicle");
+
+                b.Navigation("ReplacesDocument");
             });
 
         modelBuilder.Entity("Domain.Entities.CaptainDocumentFile", b =>
@@ -2142,6 +2222,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Domain.Entities.CaptainVehicle", b =>
             {
+                b.Navigation("Documents");
+
                 b.Navigation("Photos");
             });
 

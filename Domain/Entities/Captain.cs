@@ -9,8 +9,16 @@ namespace Domain.Entities
         public decimal Rating { get; set; }
         public int RatingCount { get; set; }
         public int TripsCount { get; set; }
-        public AccountStatus AccountStatus { get; set; }
         public bool IsVerified { get; set; }
+        public string? RejectionReason { get; set; }
+        public string? SuspensionReason { get; set; }
+        public VerificationStatus VerificationStatus { get; set; }
+        public AvailabilityStatus AvailabilityStatus { get; set; }
+        public FinancialRestrictionReason FinancialRestrictionReason { get; set; } = FinancialRestrictionReason.PAYMENT_OVERDUE;
+        public DateTime? FinancialRestrictedAt { get; set; }
+        public DateTime? AvailabilityChangedAt { get; set; }
+        public DateTime? VerifiedAt { get; set; }
+        public DateTime? SuspendedAt { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime? UpdatedAt { get; set; }
         public string UserId { get; set; } = default!;

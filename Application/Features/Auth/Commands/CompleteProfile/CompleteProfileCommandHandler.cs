@@ -1,6 +1,9 @@
-﻿using Application.Contracts.Repositories;
+﻿using Application.Common.Options;
+using Application.Contracts.Repositories;
 using Application.Features.Auth.Dtos;
+using Application.Helpers;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Options;
 
 namespace Application.Features.Auth.Commands.CompleteProfile
 {
@@ -12,18 +15,20 @@ namespace Application.Features.Auth.Commands.CompleteProfile
         private readonly IFileUploadRepository _fileUploadRepository;
         private readonly IPassengerRepository _passengerRepository;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly DocumentHashOption _documentHashOption;
         private readonly ICaptainRepository _captainRepository;
         private readonly ICurrentUser _currentUser;
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
         public CompleteProfileCommandHandler(UserManager<ApplicationUser> userManager, IMapper mapper, IUnitOfWork unitOfWork,
             ICurrentUser currentUser, IPassengerRepository passengerRepository, IFileUploadRepository fileUploadRepository,
-            ICaptainRepository captainRepository, ICaptainVehicleRepository captainVehicleRepository,
+            ICaptainRepository captainRepository, ICaptainVehicleRepository captainVehicleRepository, IOptions<DocumentHashOption> documentHashOption,
             ICaptainVehiclePhotoRepository captainVehiclePhotoRepository, ICaptainDocumentRepository captainDocumentRepository)
         {
             _captainVehiclePhotoRepository = captainVehiclePhotoRepository;
             _captainDocumentRepository = captainDocumentRepository;
             _captainVehicleRepository = captainVehicleRepository;
+            _documentHashOption = documentHashOption.Value;
             _fileUploadRepository = fileUploadRepository;
             _passengerRepository = passengerRepository;
             _captainRepository = captainRepository;
@@ -76,7 +81,6 @@ namespace Application.Features.Auth.Commands.CompleteProfile
 
                 var newVehicle = _mapper.Map<CaptainVehicle>(request.Vehicle);
                 newVehicle.CaptainId = captain.Id;
-                newVehicle.IsActive = false;
 
                 var vehiclePhotos = _mapper.Map<List<CaptainVehiclePhoto>>(request.VehiclePhotos!);
                 foreach (var photo in vehiclePhotos)
@@ -85,15 +89,20 @@ namespace Application.Features.Auth.Commands.CompleteProfile
                 }
 
                 var vehicleDocuments = _mapper.Map<List<CaptainDocument>>(request.VehicleDocuments!);
-                foreach (var document in vehicleDocuments)
+                for (var i = 0; i < vehicleDocuments.Count; i++)
                 {
+                    var document = vehicleDocuments[i];
+                    var documentNumber = request.VehicleDocuments![i].DocumentNumber;
                     document.CaptainId = captain.Id;
+                    document.VehicleId = newVehicle.Id;
+                    document.DocumentNumberEncrypted = DocumentNumberHelper.Hash(documentNumber, _documentHashOption.SecretKey);
+                    document.DocumentNumberLast4 = DocumentNumberHelper.GetLast4(documentNumber);
+
                     foreach (var file in document.Files)
                     {
                         file.CaptainDocumentId = document.Id;
                     }
                 }
-
                 await _captainVehicleRepository.CreateCaptainVehicleAsync(newVehicle, cancellationToken);
                 await _captainVehiclePhotoRepository.CreateCaptainVehiclePhotosAsync(vehiclePhotos, cancellationToken);
                 await _captainDocumentRepository.CreateCaptainDocumentsAsync(vehicleDocuments, cancellationToken);

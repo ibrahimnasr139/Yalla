@@ -10,7 +10,7 @@ namespace Application.Features.Captains.Dtos
         public decimal Rating { get; set; }
         public int RatingCount { get; set; }
         public int TripsCount { get; set; }
-        public AccountStatus VerificationStatus { get; set; }
+        public VerificationStatus VerificationStatus { get; set; }
         public AvailabilityStatus AvailabilityStatus { get; set; }
         public DateTime CreatedAt { get; set; }
     }

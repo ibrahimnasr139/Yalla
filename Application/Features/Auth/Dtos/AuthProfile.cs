@@ -27,12 +27,13 @@ namespace Application.Features.Auth.Dtos
                 .ForMember(dest => dest.ProfilePicture, opt => opt.MapFrom(src => src.AvatarUrl))
                 .ForMember(dest => dest.BirthDate, opt => opt.MapFrom(src => src.DateOfBirth));
 
-            CreateMap<VehicleDto, CaptainVehicle>()
-                .ForMember(dest => dest.Brand, opt => opt.MapFrom(src => src.Make));
+            CreateMap<VehicleDto, CaptainVehicle>();
 
             CreateMap<VehiclePhotoDto, CaptainVehiclePhoto>();
 
-            CreateMap<VehicleDocumentDto, CaptainDocument>();
+            CreateMap<VehicleDocumentDto, CaptainDocument>()
+                .ForMember(dest => dest.DocumentNumberEncrypted, opt => opt.Ignore())
+                .ForMember(dest => dest.DocumentNumberLast4, opt => opt.Ignore());
 
             CreateMap<DocumentFileDto, CaptainDocumentFile>();
         }

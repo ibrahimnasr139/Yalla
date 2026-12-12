@@ -102,6 +102,11 @@ namespace Infrastructure.Extensions
                .ValidateDataAnnotations()
                .ValidateOnStart();
 
+            builder.Services.AddOptions<DocumentHashOption>()
+             .BindConfiguration(nameof(DocumentHashOption))
+             .ValidateDataAnnotations()
+             .ValidateOnStart();
+
             builder.Services.AddSingleton<ISmsService, FakeSmsService>();
 
             //builder.Services.AddOptions<WhySmsOptions>()
