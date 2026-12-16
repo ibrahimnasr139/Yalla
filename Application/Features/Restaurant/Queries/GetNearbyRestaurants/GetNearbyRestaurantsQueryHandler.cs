@@ -138,7 +138,7 @@ namespace Application.Features.Restaurant.Queries.GetNearbyRestaurants
                 {
                     Id = place.Id,
                     Name = place.DisplayName.Text,
-                    Category = GooglePlaceType.RESTAURANT,
+                    Category = GooglePlaceType.RESTAURANT.ToString().ToLowerInvariant(),
                     Cuisine = null,
                     Rating = place.Rating,
                     RatingCount = place.UserRatingCount,
