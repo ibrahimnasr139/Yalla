@@ -93,6 +93,7 @@ namespace Application.Features.Auth.Commands.LoginVerifyOtp
             {
                 AccessToken = accessToken,
                 RefreshToken = refreshToken,
+                RequiresProfileCompletion = user.FirstName is not null,
                 User = new UserDto
                 {
                     Id = passenger?.Id ?? captain?.Id ?? Guid.Empty,

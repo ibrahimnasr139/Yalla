@@ -80,7 +80,7 @@ namespace Application.Features.Stores.Queries.GetStores
                 .Where(place => !string.IsNullOrWhiteSpace(place.Id))
                 .Where(place => place.Location is not null)
                 .Where(place => ValidLocationHelper.IsValidLocation(place.Location!.Latitude, place.Location.Longitude))
-                .Where(place => MatchesCategory(place, category))
+                //.Where(place => MatchesCategory(place, category))
                 .DistinctBy(place => place.Id)
                 .ToList();
 
@@ -150,7 +150,8 @@ namespace Application.Features.Stores.Queries.GetStores
                 {
                     Id = candidate.Place.Id,
                     Name = candidate.Place.DisplayName?.Text ?? string.Empty,
-                    Category = GetCategoryName(category),
+                    //Category = GetCategoryName(category),
+                    Category = category,
                     Cuisine = null,
                     Rating = candidate.Place.Rating,
                     RatingCount = candidate.Place.UserRatingCount,
@@ -267,30 +268,30 @@ namespace Application.Features.Stores.Queries.GetStores
             return (await Task.WhenAll(tasks)).ToList();
         }
         private sealed record PlaceCandidate(GooglePlaceDto Place, int DistanceMeters, int EtaMin, int EtaMax, bool? IsOpen, int DeliveryFeePiastres);
-        private static bool MatchesCategory(GooglePlaceDto place, GooglePlaceType category)
-        {
-            var expectedTypes = GetGoogleTypes(category);
-            return place.Types?.Any(type => expectedTypes.Contains(type, StringComparer.OrdinalIgnoreCase)) == true
-                   || expectedTypes.Contains(place.PrimaryType ?? string.Empty, StringComparer.OrdinalIgnoreCase);
-        }
-        private static string[] GetGoogleTypes(GooglePlaceType category)
-        {
-            return category switch
-            {
-                GooglePlaceType.RESTAURANT => ["restaurant"],
-                GooglePlaceType.SUPERMARKET => ["supermarket"],
-                GooglePlaceType.PHARMACY => ["pharmacy"],
-                GooglePlaceType.BAKERY => ["bakery"],
-                GooglePlaceType.PRODUCE => ["grocery_store", "food_store", "farmers_market"],
-                GooglePlaceType.BUTCHERS => ["butcher_shop"],
-                GooglePlaceType.COFFEE => ["coffee_shop"],
-                GooglePlaceType.DESSERT => ["dessert_shop"],
-                GooglePlaceType.FLOWERS => ["florist"],
-                GooglePlaceType.CLOTHING => ["clothing_store"],
-                GooglePlaceType.ELECTRONICS => ["electronics_store"],
-                _ => [category.ToString().ToLowerInvariant()]
-            };
-        }
+        //private static bool MatchesCategory(GooglePlaceDto place, GooglePlaceType category)
+        //{
+        //    //var expectedTypes = GetGoogleTypes(category);
+        //    return place.Types?.Any(type => category.Contains(type, StringComparer.OrdinalIgnoreCase)) == true
+        //           || expectedTypes.Contains(place.PrimaryType ?? string.Empty, StringComparer.OrdinalIgnoreCase);
+        //}
+        //private static string[] GetGoogleTypes(GooglePlaceType category)
+        //{
+        //    return category switch
+        //    {
+        //        GooglePlaceType.RESTAURANT => ["restaurant"],
+        //        GooglePlaceType.SUPERMARKET => ["supermarket"],
+        //        GooglePlaceType.PHARMACY => ["pharmacy"],
+        //        GooglePlaceType.BAKERY => ["bakery"],
+        //        GooglePlaceType.PRODUCE => ["grocery_store", "food_store", "farmers_market"],
+        //        GooglePlaceType.BUTCHERS => ["butcher_shop"],
+        //        GooglePlaceType.COFFEE => ["coffee_shop"],
+        //        GooglePlaceType.DESSERT => ["dessert_shop"],
+        //        GooglePlaceType.FLOWERS => ["florist"],
+        //        GooglePlaceType.CLOTHING => ["clothing_store"],
+        //        GooglePlaceType.ELECTRONICS => ["electronics_store"],
+        //        _ => [category.ToString().ToLowerInvariant()]
+        //    };
+        //}
         private static string GetCategoryName(GooglePlaceType category)
         {
             return category switch

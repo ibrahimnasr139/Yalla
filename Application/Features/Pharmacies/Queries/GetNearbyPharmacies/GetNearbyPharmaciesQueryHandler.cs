@@ -138,7 +138,7 @@ namespace Application.Features.Pharmacies.Queries.GetNearbyPharmacies
                 {
                     Id = place.Id,
                     Name = place.DisplayName.Text,
-                    Category = GooglePlaceType.PHARMACY.ToString(),
+                    Category = GooglePlaceType.PHARMACY,
                     Cuisine = null,
                     Rating = place.Rating,
                     RatingCount = place.UserRatingCount,
