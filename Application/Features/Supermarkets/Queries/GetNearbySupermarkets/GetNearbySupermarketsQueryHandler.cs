@@ -135,7 +135,7 @@ namespace Application.Features.Supermarkets.Queries.GetNearbySupermarkets
                 {
                     Id = place.Id,
                     Name = place.DisplayName.Text,
-                    Category = GooglePlaceType.SUPERMARKET.ToString(),
+                    Category = GooglePlaceType.SUPERMARKET,
                     Cuisine = null,
                     Rating = place.Rating,
                     RatingCount = place.UserRatingCount,
