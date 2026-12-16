@@ -1,10 +1,9 @@
 ﻿using Application.Contracts.Repositories;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 
 namespace Application.Features.Files.Commands.VideoStatus
 {
-    internal sealed class VideoStatusCommandHandler : IRequestHandler<VideoStatusCommand, OneOf<Unit,Error>>
+    internal sealed class VideoStatusCommandHandler : IRequestHandler<VideoStatusCommand, OneOf<Unit, Error>>
     {
         private readonly IFileUploadRepository _fileUploadRepository;
         private readonly IUnitOfWork _unitOfWork;

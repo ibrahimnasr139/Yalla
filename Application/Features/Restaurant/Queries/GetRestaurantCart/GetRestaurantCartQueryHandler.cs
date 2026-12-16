@@ -11,7 +11,7 @@ namespace Application.Features.Restaurant.Queries.GetRestaurantCart
         private readonly IStoreRepository _storeRepository;
         private readonly ICartRepository _cartRepository;
         private readonly ICurrentUser _currentUser;
-        public GetRestaurantCartQueryHandler(IStoreRepository storeRepository, ICurrentUser currentUser, 
+        public GetRestaurantCartQueryHandler(IStoreRepository storeRepository, ICurrentUser currentUser,
             UserManager<ApplicationUser> userManager, ICartRepository cartRepository, IPassengerRepository passengerRepository)
         {
             _passengerRepository = passengerRepository;
@@ -38,7 +38,7 @@ namespace Application.Features.Restaurant.Queries.GetRestaurantCart
                 return StoreErrors.StoreNotFound;
 
             var passenger = await _passengerRepository.GetPassengerByUserIdAsync(userId, cancellationToken);
-            if(passenger is null)
+            if (passenger is null)
                 return PassengerErrors.PassengerNotFound;
 
             return await _cartRepository.GetRestaurantCartAsync(passenger.Id, request.RestaurantId, cancellationToken);

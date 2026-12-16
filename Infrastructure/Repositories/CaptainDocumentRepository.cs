@@ -11,5 +11,5 @@
         {
             await _context.CaptainDocuments.AddRangeAsync(captainDocuments, cancellationToken);
         }
-    }   
+    }
 }

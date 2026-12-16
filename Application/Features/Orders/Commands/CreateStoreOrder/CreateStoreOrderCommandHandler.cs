@@ -5,7 +5,6 @@ using Application.Contracts.ExternalServices.Google.Routes.Dtos.ComputeRouteMatr
 using Application.Contracts.Repositories;
 using Application.Helpers;
 using Microsoft.AspNetCore.Identity;
-using System.Globalization;
 
 namespace Application.Features.Orders.Commands.CreateStoreOrder
 {
@@ -93,7 +92,7 @@ namespace Application.Features.Orders.Commands.CreateStoreOrder
                     if (cart is null || cart.CartItems.Count == 0)
                         return CartErrors.CartNotFoundOrEmpty;
 
-                    if (cart.CartItems.Any(ci =>!ci.MenuItem.IsActive || !ci.MenuItem.IsAvailable))
+                    if (cart.CartItems.Any(ci => !ci.MenuItem.IsActive || !ci.MenuItem.IsAvailable))
                         return CartErrors.CartContainsUnavailableItems;
 
                     deliveryItems = cart.CartItems.Select(ci => new DeliveryItem

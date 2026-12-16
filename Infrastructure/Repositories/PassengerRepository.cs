@@ -18,7 +18,7 @@
         }
         public async Task<bool> ExistsByUserIdAsync(string userId, CancellationToken cancellationToken)
         {
-            return await _context.Passengers.AnyAsync(p => p.UserId == userId, cancellationToken);  
+            return await _context.Passengers.AnyAsync(p => p.UserId == userId, cancellationToken);
         }
     }
 }
