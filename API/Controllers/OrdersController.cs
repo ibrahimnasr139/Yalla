@@ -49,7 +49,7 @@ namespace API.Controllers
         {
             var result = await _mediator.Send(command, cancellationToken);
             return result.Match<IActionResult>(
-                success => Ok(new { Message = success }),
+                success => Ok(new { Message = ResponseConstants.ParcelOrderCreated, OrderId = success }),
                 error => StatusCode((int)error.StatusCode, new ErrorDto { Error = error.Message })
             );
         }
@@ -60,7 +60,7 @@ namespace API.Controllers
         {
             var result = await _mediator.Send(command, cancellationToken);
             return result.Match<IActionResult>(
-                success => Ok(new { Message = success }),
+                success => Ok(new { Message = ResponseConstants.StoreDeliveryOrderCreated, OrderId = success }),
                 error => StatusCode((int)error.StatusCode, new ErrorDto { Error = error.Message })
             );
         }

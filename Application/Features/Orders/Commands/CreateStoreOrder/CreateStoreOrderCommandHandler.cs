@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Identity;
 
 namespace Application.Features.Orders.Commands.CreateStoreOrder
 {
-    internal sealed class CreateStoreOrderCommandHandler : IRequestHandler<CreateStoreOrderCommand, OneOf<string, Error>>
+    internal sealed class CreateStoreOrderCommandHandler : IRequestHandler<CreateStoreOrderCommand, OneOf<Guid, Error>>
     {
         private readonly IStoreDeliveryOrderRepository _storeDeliveryOrderRepository;
         private readonly IOrderAttachmentRepository _orderAttachmentRepository;
@@ -46,7 +46,7 @@ namespace Application.Features.Orders.Commands.CreateStoreOrder
             _unitOfWork = unitOfWork;
             _mapper = mapper;
         }
-        public async Task<OneOf<string, Error>> Handle(CreateStoreOrderCommand request, CancellationToken cancellationToken)
+        public async Task<OneOf<Guid, Error>> Handle(CreateStoreOrderCommand request, CancellationToken cancellationToken)
         {
             var userId = _currentUser.UserId;
             if (userId is null)
@@ -195,7 +195,7 @@ namespace Application.Features.Orders.Commands.CreateStoreOrder
                 await _unitOfWork.RollbackTransactionAsync(cancellationToken);
                 throw;
             }
-            return ResponseConstants.StoreDeliveryOrderCreated;
+            return order.Id;
         }
     }
 }

@@ -8,7 +8,7 @@ namespace Application.Features.Places.Queries.AutocompletePlace
 {
     internal sealed class AutocompletePlaceQueryHandler : IRequestHandler<AutocompletePlaceQuery, OneOf<PlaceAutocompleteDto, Error>>
     {
-        private const int SearchRadius = 50_000;
+        private const int SearchRadius = 10_000;
         private const int PageSize = 20;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IGooglePlacesService _googlePlacesService;

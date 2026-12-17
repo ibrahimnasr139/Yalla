@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Identity;
 
 namespace Application.Features.Orders.Commands.CreateParcelOrder
 {
-    internal sealed class CreatParcelOrderCommandHandler : IRequestHandler<CreatParcelOrderCommand, OneOf<string, Error>>
+    internal sealed class CreatParcelOrderCommandHandler : IRequestHandler<CreatParcelOrderCommand, OneOf<Guid, Error>>
     {
         private readonly IOrderPaymentRepository _orderPaymentRepository;
         private readonly IParcelOrderRepository _parcelOrderRepository;
@@ -36,7 +36,7 @@ namespace Application.Features.Orders.Commands.CreateParcelOrder
             _unitOfWork = unitOfWork;
             _mapper = mapper;
         }
-        public async Task<OneOf<string, Error>> Handle(CreatParcelOrderCommand request, CancellationToken cancellationToken)
+        public async Task<OneOf<Guid, Error>> Handle(CreatParcelOrderCommand request, CancellationToken cancellationToken)
         {
             var userId = _currentUser.UserId;
             if (userId is null)
@@ -113,7 +113,8 @@ namespace Application.Features.Orders.Commands.CreateParcelOrder
                 await _unitOfWork.RollbackTransactionAsync(cancellationToken);
                 throw;
             }
-            return ResponseConstants.ParcelOrderCreated;
+
+            return order.Id;
         }
     }
 }
