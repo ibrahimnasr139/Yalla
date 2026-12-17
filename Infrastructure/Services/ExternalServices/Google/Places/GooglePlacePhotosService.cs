@@ -11,7 +11,6 @@ namespace Infrastructure.Services.ExternalServices.Google.Places
         private readonly HttpClient _httpClient;
         private readonly GoogleOptions _options;
         private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
-
         public GooglePlacePhotosService(HttpClient httpClient, IOptions<GoogleOptions> options)
         {
             _httpClient = httpClient;
@@ -34,9 +33,7 @@ namespace Infrastructure.Services.ExternalServices.Google.Places
 
             var result = await response.Content.ReadFromJsonAsync<GooglePlacePhotoResponse>(JsonOptions, cancellationToken);
 
-            return string.IsNullOrWhiteSpace(result?.PhotoUri)
-                ? null
-                : result.PhotoUri;
+            return string.IsNullOrWhiteSpace(result?.PhotoUri) ? null : result.PhotoUri;
         }
     }
 }
