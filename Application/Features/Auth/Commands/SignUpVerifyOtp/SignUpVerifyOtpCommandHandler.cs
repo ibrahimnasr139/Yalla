@@ -129,7 +129,7 @@ namespace Application.Features.Auth.Commands.SignUpVerifyOtp
             {
                 AccessToken = accessToken,
                 RefreshToken = refreshTokenValue,
-                RequiresProfileCompletion = user.FirstName is not null,
+                RequiresProfileCompletion = user.FirstName is null,
                 User = new UserDto
                 {
                     Id = newPassenger?.Id ?? newCaptain?.Id ?? Guid.Empty,
