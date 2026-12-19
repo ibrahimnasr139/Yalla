@@ -5,5 +5,6 @@
         public static string ParcelOrderCreated = "تم إنشاء طلب الشحن بنجاح.";
         public static string StoreDeliveryOrderCreated = "تم إنشاء طلب التوصيل من المتجر بنجاح.";
         public static string CartItemAddedToCart = "تم إضافة العنصر إلى سلة التسوق بنجاح.";
+        public static string DevicePushTokenCreated = "تم تسجيل جهازك لاستقبال الإشعارات بنجاح.";
     }
 }
