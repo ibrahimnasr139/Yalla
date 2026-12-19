@@ -59,7 +59,7 @@ namespace Application.Features.Orders.Commands.CreateStoreOrder
             if (!user.IsActive)
                 return UserErrors.AccountDisabled;
 
-            if (request.ServiceType is not ServiceType.STORE)
+            if (request.ServiceType is not ServiceType.STORE_DELIVERY)
                 return OrderErrors.InvalidServiceType;
 
             var passenger = await _passengerRepository.GetPassengerByUserIdAsync(userId, cancellationToken);

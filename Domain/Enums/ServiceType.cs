@@ -3,7 +3,7 @@
     public enum ServiceType
     {
         RIDE,
-        STORE,
+        STORE_DELIVERY,
         PARCEL,
     }
 }
