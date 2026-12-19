@@ -3,6 +3,7 @@ using Application.Contracts.ExternalServices.Files;
 using Application.Contracts.ExternalServices.Google.Geocoding;
 using Application.Contracts.ExternalServices.Google.Places;
 using Application.Contracts.ExternalServices.Google.Routes;
+using Application.Contracts.ExternalServices.Notification;
 using Application.Contracts.ExternalServices.Sms;
 using Infrastructure.Seeders;
 using Infrastructure.Services;
@@ -10,6 +11,7 @@ using Infrastructure.Services.ExternalServices.Files;
 using Infrastructure.Services.ExternalServices.Google.Geocoding;
 using Infrastructure.Services.ExternalServices.Google.Places;
 using Infrastructure.Services.ExternalServices.Google.Routes;
+using Infrastructure.Services.ExternalServices.Notification;
 using Infrastructure.Services.ExternalServices.Sms;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
@@ -107,6 +109,11 @@ namespace Infrastructure.Extensions
              .ValidateDataAnnotations()
              .ValidateOnStart();
 
+            builder.Services.AddOptions<NotificationOptions>()
+            .BindConfiguration(nameof(NotificationOptions))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
             builder.Services.AddSingleton<ISmsService, FakeSmsService>();
 
             //builder.Services.AddOptions<WhySmsOptions>()
@@ -127,6 +134,7 @@ namespace Infrastructure.Extensions
             builder.Services.AddHttpClient<IGooglePlacePhotosService, GooglePlacePhotosService>();
             builder.Services.AddHttpClient<IGoogleRoutesService, GoogleRoutesService>();
             builder.Services.AddHttpClient<IGoogleGeocodingService, GoogleGeocodingService>();
+            builder.Services.AddHttpClient<ISendNotificationService, SendNotificationService>();
 
             builder.Services.AddSingleton<IOtpRateLimitService, OtpRateLimitService>();
 
