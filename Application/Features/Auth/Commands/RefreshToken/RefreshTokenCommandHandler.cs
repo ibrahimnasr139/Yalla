@@ -19,7 +19,7 @@ namespace Application.Features.Auth.Commands.RefreshToken
         public async Task<OneOf<AuthDto, Error>> Handle(RefreshTokenCommand request, CancellationToken cancellationToken)
         {
             var refreshToken = await _refreshTokenRepository.GetRefreshTokenAsync(request.RefreshToken, cancellationToken);
-            if (refreshToken is null)
+            if (refreshToken is null || !refreshToken.IsActive)
                 return UserErrors.Unauthorized;
 
             refreshToken.RevokedAt = DateTime.UtcNow;
