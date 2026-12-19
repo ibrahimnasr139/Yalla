@@ -14,7 +14,7 @@
         }
         public async Task<RefreshToken?> GetRefreshTokenAsync(string token, CancellationToken cancellationToken)
         {
-            return await _context.RefreshTokens.FirstOrDefaultAsync(rt => rt.Token == token, cancellationToken);
+            return await _context.RefreshTokens.Include(r => r.User).FirstOrDefaultAsync(rt => rt.Token == token, cancellationToken);
         }
     }
 }
