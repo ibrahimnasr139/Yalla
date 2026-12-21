@@ -2,6 +2,7 @@
 using Application.Constants;
 using Application.Features.Notifications.Commands.CreateDeviceToken;
 using Application.Features.Notifications.Commands.DeleteDeviceToken;
+using Application.Features.Notifications.Queries.GetNotifications;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -34,6 +35,17 @@ namespace API.Controllers
         public async Task<IActionResult> DeleteDeviceToken([FromBody] DeleteDeviceTokenCommand command, CancellationToken cancellationToken)
         {
             var result = await _mediator.Send(command, cancellationToken);
+            return result.Match<IActionResult>(
+                 success => Ok(success),
+                 error => StatusCode((int)error.StatusCode, new ErrorDto { Error = error.Message })
+            );
+        }
+
+
+        [HttpGet]
+        public async Task<IActionResult> GetNotifications([FromQuery] GetNotificationsQuery query, CancellationToken cancellationToken)
+        {
+            var result = await _mediator.Send(query, cancellationToken);
             return result.Match<IActionResult>(
                  success => Ok(success),
                  error => StatusCode((int)error.StatusCode, new ErrorDto { Error = error.Message })

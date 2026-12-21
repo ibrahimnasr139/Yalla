@@ -11,6 +11,8 @@ namespace Application.Features.Notifications.Dtos
                 .ForMember(dest => dest.DeviceName, opt => opt.MapFrom(src => src.Device.DeviceName))
                 .ForMember(dest => dest.DeviceModel, opt => opt.MapFrom(src => src.Device.DeviceModel))
                 .ForMember(dest => dest.Platform, opt => opt.MapFrom(src => src.Device.Platform));
+
+            CreateMap<Notification, NotificationItemDto>();
         }
     }
 }
