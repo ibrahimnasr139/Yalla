@@ -4,6 +4,7 @@ using Application.Features.Notifications.Commands.CreateDeviceToken;
 using Application.Features.Notifications.Commands.DeleteDeviceToken;
 using Application.Features.Notifications.Commands.ReadAllNotification;
 using Application.Features.Notifications.Commands.ReadNotification;
+using Application.Features.Notifications.Commands.UpdateNotificationSettings;
 using Application.Features.Notifications.Queries.GetNotifications;
 using Application.Features.Notifications.Queries.GetNotificationSettings;
 using Application.Features.Notifications.Queries.GetUnReadCountNotification;
@@ -95,6 +96,17 @@ namespace API.Controllers
         public async Task<IActionResult> GetNotificationSettings(CancellationToken cancellationToken)
         {
             var result = await _mediator.Send(new GetNotificationSettingsQuery(), cancellationToken);
+            return result.Match<IActionResult>(
+                 success => Ok(success),
+                 error => StatusCode((int)error.StatusCode, new ErrorDto { Error = error.Message })
+            );
+        }
+
+
+        [HttpPut("notification-settings")]
+        public async Task<IActionResult> UpdateNotificationSettings([FromBody] UpdateNotificationSettingsCommand command, CancellationToken cancellationToken)
+        {
+            var result = await _mediator.Send(command, cancellationToken);
             return result.Match<IActionResult>(
                  success => Ok(success),
                  error => StatusCode((int)error.StatusCode, new ErrorDto { Error = error.Message })

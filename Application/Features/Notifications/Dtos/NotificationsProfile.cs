@@ -1,4 +1,5 @@
 ﻿using Application.Features.Notifications.Commands.CreateDeviceToken;
+using Application.Features.Notifications.Commands.UpdateNotificationSettings;
 
 namespace Application.Features.Notifications.Dtos
 {
@@ -13,6 +14,10 @@ namespace Application.Features.Notifications.Dtos
                 .ForMember(dest => dest.Platform, opt => opt.MapFrom(src => src.Device.Platform));
 
             CreateMap<Notification, NotificationItemDto>();
+
+            CreateMap<NotificationSetting, NotificationSettingsDto>();
+
+            CreateMap<UpdateNotificationSettingsCommand, NotificationSetting>();
         }
     }
 }
