@@ -5,10 +5,12 @@ using Application.Features.Notifications.Commands.DeleteDeviceToken;
 using Application.Features.Notifications.Commands.ReadAllNotification;
 using Application.Features.Notifications.Commands.ReadNotification;
 using Application.Features.Notifications.Queries.GetNotifications;
+using Application.Features.Notifications.Queries.GetNotificationSettings;
 using Application.Features.Notifications.Queries.GetUnReadCountNotification;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using static Dapper.SqlMapper;
 
 namespace API.Controllers
 {
@@ -84,6 +86,17 @@ namespace API.Controllers
             var result = await _mediator.Send(new ReadAllNotificationCommand(), cancellationToken);
             return result.Match<IActionResult>(
                  success => Ok(new { Message = success }),
+                 error => StatusCode((int)error.StatusCode, new ErrorDto { Error = error.Message })
+            );
+        }
+
+
+        [HttpGet("notification-settings")]
+        public async Task<IActionResult> GetNotificationSettings(CancellationToken cancellationToken)
+        {
+            var result = await _mediator.Send(new GetNotificationSettingsQuery(), cancellationToken);
+            return result.Match<IActionResult>(
+                 success => Ok(success),
                  error => StatusCode((int)error.StatusCode, new ErrorDto { Error = error.Message })
             );
         }
