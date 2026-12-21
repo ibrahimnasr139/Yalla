@@ -34,5 +34,11 @@ namespace Infrastructure.Repositories
                 UnreadCount = notifications.Count(n => !n.IsRead)
             };
         }
+        public async Task<int> GetUnReadCountNotificationAsync(string userId, CancellationToken cancellationToken)
+        {
+            return await _context.Notifications.AsNoTracking()
+                .Where(n => n.UserId == userId && !n.IsRead)
+                .CountAsync(cancellationToken);
+        }
     }
 }

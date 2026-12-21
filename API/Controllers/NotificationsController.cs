@@ -3,9 +3,11 @@ using Application.Constants;
 using Application.Features.Notifications.Commands.CreateDeviceToken;
 using Application.Features.Notifications.Commands.DeleteDeviceToken;
 using Application.Features.Notifications.Queries.GetNotifications;
+using Application.Features.Notifications.Queries.GetUnReadCountNotification;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace API.Controllers
 {
@@ -46,6 +48,17 @@ namespace API.Controllers
         public async Task<IActionResult> GetNotifications([FromQuery] GetNotificationsQuery query, CancellationToken cancellationToken)
         {
             var result = await _mediator.Send(query, cancellationToken);
+            return result.Match<IActionResult>(
+                 success => Ok(success),
+                 error => StatusCode((int)error.StatusCode, new ErrorDto { Error = error.Message })
+            );
+        }
+
+
+        [HttpGet("unread-count")]
+        public async Task<IActionResult> GetUnReadCountNotification(CancellationToken cancellationToken)
+        {
+            var result = await _mediator.Send(new GetUnReadCountNotificationQuery(), cancellationToken);
             return result.Match<IActionResult>(
                  success => Ok(success),
                  error => StatusCode((int)error.StatusCode, new ErrorDto { Error = error.Message })
