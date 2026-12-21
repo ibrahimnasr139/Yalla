@@ -164,6 +164,7 @@ namespace Infrastructure.Extensions
             builder.Services.AddScoped<ICartRepository, CartRepository>();
             builder.Services.AddScoped<ICartItemRepository, CartItemRepository>();
             builder.Services.AddScoped<ICartItemOptionRepository, CartItemOptionRepository>();
+            builder.Services.AddScoped<INotificationSettingRepository, NotificationSettingRepository>();
         }
         private static string BuildPostgresConnectionString(IConfiguration configuration)
         {
