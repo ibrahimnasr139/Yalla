@@ -2,6 +2,7 @@
 using Application.Constants;
 using Application.Features.Notifications.Commands.CreateDeviceToken;
 using Application.Features.Notifications.Commands.DeleteDeviceToken;
+using Application.Features.Notifications.Commands.ReadAllNotification;
 using Application.Features.Notifications.Commands.ReadNotification;
 using Application.Features.Notifications.Queries.GetNotifications;
 using Application.Features.Notifications.Queries.GetUnReadCountNotification;
@@ -67,9 +68,20 @@ namespace API.Controllers
 
 
         [HttpPost("{notificationId}/read")]
-        public async Task<IActionResult> ReadNotification(CancellationToken cancellationToken)
+        public async Task<IActionResult> ReadNotification([FromRoute] ReadNotificationCommand command, CancellationToken cancellationToken)
         {
-            var result = await _mediator.Send(new ReadNotificationCommand(), cancellationToken);
+            var result = await _mediator.Send(command, cancellationToken);
+            return result.Match<IActionResult>(
+                 success => Ok(new { Message = success }),
+                 error => StatusCode((int)error.StatusCode, new ErrorDto { Error = error.Message })
+            );
+        }
+
+
+        [HttpPost("read-all")]
+        public async Task<IActionResult> ReadAllNotification(CancellationToken cancellationToken)
+        {
+            var result = await _mediator.Send(new ReadAllNotificationCommand(), cancellationToken);
             return result.Match<IActionResult>(
                  success => Ok(new { Message = success }),
                  error => StatusCode((int)error.StatusCode, new ErrorDto { Error = error.Message })

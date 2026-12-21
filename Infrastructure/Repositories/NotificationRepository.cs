@@ -40,14 +40,23 @@ namespace Infrastructure.Repositories
                 .Where(n => n.UserId == userId && !n.IsRead)
                 .CountAsync(cancellationToken);
         }
-        public async Task<int> ReadNotificationAsync(string userId, CancellationToken cancellationToken)
+        public async Task<int> ReadNotificationAsync(string userId, Guid notificationId, CancellationToken cancellationToken)
         {
-            return await _context.Notifications.Where(n => n.UserId == userId)
+            return await _context.Notifications.Where(n => n.Id == notificationId && n.UserId == userId)
                 .ExecuteUpdateAsync(setters => setters
                     .SetProperty(n => n.IsRead, true)
                     .SetProperty(n => n.ReadAt, DateTime.UtcNow),
                     cancellationToken
                 );
+        }
+        public async Task<int> ReadAllNotificationAsync(string userId, CancellationToken cancellationToken)
+        {
+            return await _context.Notifications.Where(n => n.UserId == userId)
+                          .ExecuteUpdateAsync(setters => setters
+                              .SetProperty(n => n.IsRead, true)
+                              .SetProperty(n => n.ReadAt, DateTime.UtcNow),
+                              cancellationToken
+                          );
         }
     }
 }

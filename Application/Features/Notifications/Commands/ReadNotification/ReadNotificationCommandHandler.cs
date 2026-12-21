@@ -28,11 +28,11 @@ namespace Application.Features.Notifications.Commands.ReadNotification
             if (!user.IsActive)
                 return UserErrors.AccountDisabled;
 
-            var updated = await _notificationRepository.ReadNotificationAsync(userId, cancellationToken);
+            var updated = await _notificationRepository.ReadNotificationAsync(userId, request.NotificationId, cancellationToken);
             if (updated == 0)
                 return NotificationErrors.NotificationNotFound;
 
-            return ResponseConstants.MarkNotificationAsRead;
+            return ResponseConstants.ReadNotification;
         }
     }
 }

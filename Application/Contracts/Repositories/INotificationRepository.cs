@@ -6,6 +6,7 @@ namespace Application.Contracts.Repositories
     {
         Task<NotificationDto?> GetNotificationsAsync(string userId, Guid? cursor, int? limit, CancellationToken cancellationToken);
         Task<int> GetUnReadCountNotificationAsync(string userId, CancellationToken cancellationToken);
-        Task<int> ReadNotificationAsync(string userId, CancellationToken cancellationToken);
+        Task<int> ReadNotificationAsync(string userId, Guid notificationId, CancellationToken cancellationToken);
+        Task<int> ReadAllNotificationAsync(string userId, CancellationToken cancellationToken);
     }
 }
