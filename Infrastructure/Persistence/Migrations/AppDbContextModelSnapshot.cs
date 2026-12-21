@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261212132530_AddDetailsForCaptainDocumentTable";
+    public override string LastMigrationId => "20261221132823_AddNotificationAndNotificationSettingTable";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -925,6 +925,88 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                         t.HasCheckConstraint("CK_MenuOptionGroups_SingleSelection", "\"SelectionType\" <> 0 OR \"MaxSelect\" <= 1");
                     });
+            });
+
+        modelBuilder.Entity("Domain.Entities.Notification", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Body")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<Guid?>("CaptainDocumentId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<bool>("IsRead")
+                    .HasColumnType("boolean");
+
+                b.Property<Guid>("OrderId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTime?>("ReadAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Title")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<int>("Type")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UserId")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CaptainDocumentId");
+
+                b.HasIndex("OrderId");
+
+                b.HasIndex("UserId");
+
+                b.ToTable("Notifications");
+            });
+
+        modelBuilder.Entity("Domain.Entities.NotificationSetting", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<bool>("Chat")
+                    .HasColumnType("boolean");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<bool>("Orders")
+                    .HasColumnType("boolean");
+
+                b.Property<bool>("Promos")
+                    .HasColumnType("boolean");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UserId")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.HasKey("Id");
+
+                b.HasIndex("UserId");
+
+                b.ToTable("NotificationSettings");
             });
 
         modelBuilder.Entity("Domain.Entities.Offer", b =>
@@ -1966,6 +2048,43 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("MenuItem");
             });
 
+        modelBuilder.Entity("Domain.Entities.Notification", b =>
+            {
+                b.HasOne("Domain.Entities.CaptainDocument", "CaptainDocument")
+                    .WithMany("Notifications")
+                    .HasForeignKey("CaptainDocumentId")
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                b.HasOne("Domain.Entities.Order", "Order")
+                    .WithMany("Notifications")
+                    .HasForeignKey("OrderId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Domain.Entities.ApplicationUser", "User")
+                    .WithMany("Notifications")
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("CaptainDocument");
+
+                b.Navigation("Order");
+
+                b.Navigation("User");
+            });
+
+        modelBuilder.Entity("Domain.Entities.NotificationSetting", b =>
+            {
+                b.HasOne("Domain.Entities.ApplicationUser", "User")
+                    .WithMany("NotificationSettings")
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("User");
+            });
+
         modelBuilder.Entity("Domain.Entities.Offer", b =>
             {
                 b.HasOne("Domain.Entities.Store", "Store")
@@ -2201,6 +2320,10 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.Navigation("Files");
 
+                b.Navigation("NotificationSettings");
+
+                b.Navigation("Notifications");
+
                 b.Navigation("Passenger");
 
                 b.Navigation("RefreshTokens");
@@ -2218,6 +2341,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("Domain.Entities.CaptainDocument", b =>
             {
                 b.Navigation("Files");
+
+                b.Navigation("Notifications");
             });
 
         modelBuilder.Entity("Domain.Entities.CaptainVehicle", b =>
@@ -2290,6 +2415,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Domain.Entities.Order", b =>
             {
+                b.Navigation("Notifications");
+
                 b.Navigation("OrderAttachments");
 
                 b.Navigation("ParcelOrder");

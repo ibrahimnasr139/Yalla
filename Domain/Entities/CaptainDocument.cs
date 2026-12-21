@@ -27,5 +27,6 @@ namespace Domain.Entities
         public Guid? ReplacesDocumentId { get; set; }
         public CaptainDocument? ReplacesDocument { get; set; }
         public ICollection<CaptainDocumentFile> Files { get; set; } = [];
+        public ICollection<Notification> Notifications { get; set; } = [];
     }
 }

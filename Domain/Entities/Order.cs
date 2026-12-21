@@ -27,5 +27,6 @@ namespace Domain.Entities
         public RideOrder? RideOrder { get; set; }
         public ICollection<OrderPayment> Payments { get; set; } = [];
         public ICollection<OrderAttachment> OrderAttachments { get; set; } = [];
+        public ICollection<Notification> Notifications { get; set; } = [];
     }
 }

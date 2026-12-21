@@ -36,6 +36,8 @@ namespace Infrastructure.Persistence
         internal DbSet<OrderPayment> OrderPayments { get; set; }
         internal DbSet<FileUpload> Files { get; set; }
         internal DbSet<OrderAttachment> OrderAttachments { get; set; }
+        internal DbSet<Notification> Notifications { get; set; }
+        internal DbSet<NotificationSetting> NotificationSettings { get; set; }
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
         protected override void OnModelCreating(ModelBuilder builder)
         {

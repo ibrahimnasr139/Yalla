@@ -20,5 +20,7 @@ namespace Domain.Entities
         public Captain? Captain { get; set; }
         public ICollection<DevicePushToken> DevicePushTokens { get; set; } = [];
         public ICollection<FileUpload> Files { get; set; } = [];
+        public ICollection<Notification> Notifications { get; set; } = [];
+        public ICollection<NotificationSetting> NotificationSettings { get; set; } = [];
     }
 }
