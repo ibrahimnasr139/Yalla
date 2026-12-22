@@ -5,6 +5,7 @@ namespace Domain.Entities
     public sealed class Passenger : IAuditable
     {
         public Guid Id { get; set; } = Guid.CreateVersion7();
+        public bool HasOnboarded { get; set; }
         public int TotalRides { get; set; }
         public int Rating { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;

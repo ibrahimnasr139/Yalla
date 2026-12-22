@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261221132823_AddNotificationAndNotificationSettingTable";
+    public override string LastMigrationId => "20261222165357_UpdateApplicationUserTable";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -59,9 +59,6 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<int?>("Gender")
                     .HasColumnType("integer");
-
-                b.Property<bool>("HasOnboarded")
-                    .HasColumnType("boolean");
 
                 b.Property<bool>("IsActive")
                     .HasColumnType("boolean");
@@ -143,6 +140,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<int>("FinancialRestrictionReason")
                     .HasColumnType("integer");
+
+                b.Property<bool>("HasOnboarded")
+                    .HasColumnType("boolean");
 
                 b.Property<bool>("IsVerified")
                     .HasColumnType("boolean");
@@ -1398,6 +1398,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<DateTime>("CreatedAt")
                     .HasColumnType("timestamp with time zone");
+
+                b.Property<bool>("HasOnboarded")
+                    .HasColumnType("boolean");
 
                 b.Property<int>("Rating")
                     .HasColumnType("integer");

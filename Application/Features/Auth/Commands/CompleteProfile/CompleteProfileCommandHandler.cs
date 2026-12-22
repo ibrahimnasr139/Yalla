@@ -121,10 +121,15 @@ namespace Application.Features.Auth.Commands.CompleteProfile
             result.Role = userRole;
 
             if (passenger is not null)
+            {
                 _mapper.Map(passenger, result);
+                passenger.HasOnboarded = true;
+            }
             else if (captain is not null)
+            {
                 _mapper.Map(captain, result);
-
+                captain.HasOnboarded = true;
+            }
             return result;
         }
     }
