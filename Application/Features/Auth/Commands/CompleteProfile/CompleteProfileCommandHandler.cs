@@ -122,13 +122,13 @@ namespace Application.Features.Auth.Commands.CompleteProfile
 
             if (passenger is not null)
             {
-                _mapper.Map(passenger, result);
                 passenger.HasOnboarded = true;
+                _mapper.Map(passenger, result);
             }
             else if (captain is not null)
             {
-                _mapper.Map(captain, result);
                 captain.HasOnboarded = true;
+                _mapper.Map(captain, result);
             }
             return result;
         }

@@ -14,7 +14,7 @@
         }
         public async Task<Passenger?> GetPassengerByUserIdAsync(string userId, CancellationToken cancellationToken)
         {
-            return await _context.Passengers.AsNoTracking().FirstOrDefaultAsync(p => p.UserId == userId, cancellationToken);
+            return await _context.Passengers.FirstOrDefaultAsync(p => p.UserId == userId, cancellationToken);
         }
         public async Task<bool> ExistsByUserIdAsync(string userId, CancellationToken cancellationToken)
         {

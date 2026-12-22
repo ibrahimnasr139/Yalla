@@ -11,7 +11,6 @@ using Application.Features.Notifications.Queries.GetUnReadCountNotification;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using static Dapper.SqlMapper;
 
 namespace API.Controllers
 {

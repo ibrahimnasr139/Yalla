@@ -29,7 +29,7 @@ namespace Application.Features.Notifications.Queries.GetUnReadCountNotification
             if (!user.IsActive)
                 return UserErrors.AccountDisabled;
 
-            return new UnReadCountNotificationDto { Count = await _notificationRepository.GetUnReadCountNotificationAsync(userId, cancellationToken) }; 
+            return new UnReadCountNotificationDto { Count = await _notificationRepository.GetUnReadCountNotificationAsync(userId, cancellationToken) };
         }
     }
 }
