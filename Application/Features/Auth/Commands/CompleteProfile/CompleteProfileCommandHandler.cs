@@ -118,21 +118,20 @@ namespace Application.Features.Auth.Commands.CompleteProfile
             var newNotificationSetting = new NotificationSetting { UserId = userId };
             await _notificationSettingRepository.CreateNotificationSettingAsync(newNotificationSetting, cancellationToken);
 
+            if (passenger is not null)
+                passenger.HasOnboarded = true;
+            else if (captain is not null)
+                captain.HasOnboarded = true;
+
             await _unitOfWork.SaveAsync(cancellationToken);
 
             var result = _mapper.Map<UserDto>(user);
             result.Role = userRole;
 
             if (passenger is not null)
-            {
-                passenger.HasOnboarded = true;
                 _mapper.Map(passenger, result);
-            }
             else if (captain is not null)
-            {
-                captain.HasOnboarded = true;
                 _mapper.Map(captain, result);
-            }
             return result;
         }
     }
