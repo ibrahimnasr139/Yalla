@@ -19,15 +19,6 @@ namespace Infrastructure.Repositories
                     c.Status == CartStatus.ACTIVE && (c.ExpiresAt == null || c.ExpiresAt > DateTime.UtcNow))
                 .FirstOrDefaultAsync(cancellationToken);
         }
-        public async Task<Cart?> GetCartByGooglePlaceIdAsync(Guid passengerId, string placeId, CancellationToken cancellationToken)
-        {
-            return await _context.Carts
-                .Include(c => c.CartItems)
-                    .ThenInclude(ci => ci.MenuItem)
-                .Where(c => c.PassengerId == passengerId && c.Store.GooglePlaceId == placeId &&
-                    c.Status == CartStatus.ACTIVE && (c.ExpiresAt == null || c.ExpiresAt > DateTime.UtcNow))
-                .FirstOrDefaultAsync(cancellationToken);
-        }
         public async Task<RestaurantCartDto> GetRestaurantCartAsync(Guid passengerId, Guid restaurantId, CancellationToken cancellationToken)
         {
             var cart = await _context.Carts
