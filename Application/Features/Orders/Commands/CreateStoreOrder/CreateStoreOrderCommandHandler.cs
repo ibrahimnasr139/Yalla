@@ -5,11 +5,10 @@ using Application.Contracts.ExternalServices.Google.Routes.Dtos.ComputeRouteMatr
 using Application.Contracts.Repositories;
 using Application.Helpers;
 using Microsoft.AspNetCore.Identity;
-using System.Globalization;
 
 namespace Application.Features.Orders.Commands.CreateStoreOrder
 {
-    internal sealed class CreateStoreOrderCommandHandler : IRequestHandler<CreateStoreOrderCommand, OneOf<string, Error>>
+    internal sealed class CreateStoreOrderCommandHandler : IRequestHandler<CreateStoreOrderCommand, OneOf<Guid, Error>>
     {
         private readonly IStoreDeliveryOrderRepository _storeDeliveryOrderRepository;
         private readonly IOrderAttachmentRepository _orderAttachmentRepository;
@@ -47,7 +46,7 @@ namespace Application.Features.Orders.Commands.CreateStoreOrder
             _unitOfWork = unitOfWork;
             _mapper = mapper;
         }
-        public async Task<OneOf<string, Error>> Handle(CreateStoreOrderCommand request, CancellationToken cancellationToken)
+        public async Task<OneOf<Guid, Error>> Handle(CreateStoreOrderCommand request, CancellationToken cancellationToken)
         {
             var userId = _currentUser.UserId;
             if (userId is null)
@@ -60,7 +59,7 @@ namespace Application.Features.Orders.Commands.CreateStoreOrder
             if (!user.IsActive)
                 return UserErrors.AccountDisabled;
 
-            if (request.ServiceType is not ServiceType.STORE)
+            if (request.ServiceType is not ServiceType.STORE_DELIVERY)
                 return OrderErrors.InvalidServiceType;
 
             var passenger = await _passengerRepository.GetPassengerByUserIdAsync(userId, cancellationToken);
@@ -71,15 +70,18 @@ namespace Application.Features.Orders.Commands.CreateStoreOrder
             if (existingOrder is not null)
                 return OrderErrors.DuplicateOrder;
 
-            var isMenuOrder = !string.IsNullOrWhiteSpace(request.StoreId) &&
-                (request.Items is null || request.Items.Count == 0);
-
+            var isMenuOrder = request.Items is null || request.Items.Count == 0;
             Store? store = null;
             Cart? cart = null;
             var deliveryItems = new List<DeliveryItem>();
 
-            if (!string.IsNullOrWhiteSpace(request.StoreId))
+            if (!isMenuOrder)
+                deliveryItems = _mapper.Map<List<DeliveryItem>>(request.Items);
+            else
             {
+                if (string.IsNullOrWhiteSpace(request.StoreId))
+                    return StoreErrors.StoreNotFound;
+
                 store = await _storeRepository.GetStoreByGoogleIdAsync(request.StoreId, cancellationToken);
                 if (store is null)
                     return StoreErrors.StoreNotFound;
@@ -87,32 +89,22 @@ namespace Application.Features.Orders.Commands.CreateStoreOrder
                 if (store.Category != request.StoreCategory)
                     return StoreErrors.InvalidStoreCategory;
 
-                if (isMenuOrder)
-                {
-                    cart = await _cartRepository.GetCartAsync(passenger.Id, store.Id, cancellationToken);
-                    if (cart is null || cart.CartItems.Count == 0)
-                        return CartErrors.CartNotFoundOrEmpty;
-
-                    if (cart.CartItems.Any(ci =>!ci.MenuItem.IsActive || !ci.MenuItem.IsAvailable))
-                        return CartErrors.CartContainsUnavailableItems;
-
-                    deliveryItems = cart.CartItems.Select(ci => new DeliveryItem
-                    {
-                        Name = ci.MenuItem.Name,
-                        Details = ci.MenuItem.Description,
-                        Quantity = ci.Quantity,
-                        Notes = ci.Notes,
-                        MenuItemId = ci.MenuItemId,
-                        EstimatedUnitPricePiastres = ci.MenuItem.BasePricePiastres,
-                    }).ToList();
-                }
-            }
-
-            if (!isMenuOrder)
-            {
-                if (request.Items is null || request.Items.Count == 0)
+                cart = await _cartRepository.GetCartAsync(passenger.Id, store.Id, cancellationToken);
+                if (cart is null || cart.CartItems.Count == 0)
                     return CartErrors.CartNotFoundOrEmpty;
-                deliveryItems = _mapper.Map<List<DeliveryItem>>(request.Items);
+
+                if (cart.CartItems.Any(ci => !ci.MenuItem.IsActive || !ci.MenuItem.IsAvailable))
+                    return CartErrors.CartContainsUnavailableItems;
+
+                deliveryItems = cart.CartItems.Select(ci => new DeliveryItem
+                {
+                    Name = ci.MenuItem.Name,
+                    Details = ci.MenuItem.Description,
+                    Quantity = ci.Quantity,
+                    Notes = ci.Notes,
+                    MenuItemId = ci.MenuItemId,
+                    EstimatedUnitPricePiastres = ci.MenuItem.BasePricePiastres,
+                }).ToList();
             }
 
             if (!(ValidLocationHelper.IsValidLocation(request.Pickup.Location.Latitude, request.Pickup.Location.Longitude)))
@@ -196,7 +188,7 @@ namespace Application.Features.Orders.Commands.CreateStoreOrder
                 await _unitOfWork.RollbackTransactionAsync(cancellationToken);
                 throw;
             }
-            return ResponseConstants.StoreDeliveryOrderCreated;
+            return order.Id;
         }
     }
 }

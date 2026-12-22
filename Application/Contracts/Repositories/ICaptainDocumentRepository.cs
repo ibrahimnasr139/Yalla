@@ -2,5 +2,6 @@
 {
     public interface ICaptainDocumentRepository
     {
-        Task CreateCaptainDocumentsAsync(IEnumerable<CaptainDocument> captainDocuments, CancellationToken cancellationToken);    }
+        Task CreateCaptainDocumentsAsync(IEnumerable<CaptainDocument> captainDocuments, CancellationToken cancellationToken);
+    }
 }

@@ -7,7 +7,7 @@ using Application.Features.Stores.Dtos;
 using Application.Helpers;
 using Microsoft.AspNetCore.Identity;
 
-namespace Application.Features.Stores.Queries.GetStoreById
+namespace Application.Features.Stores.Queries.GetStore
 {
     internal sealed class GetStoreByIdQueryHandler : IRequestHandler<GetStoreByIdQuery, OneOf<StoreDto, Error>>
     {
@@ -91,7 +91,7 @@ namespace Application.Features.Stores.Queries.GetStoreById
             {
                 Id = request.StoreId,
                 Name = place.DisplayName?.Text!,
-                Category = place.PrimaryTypeDisplayName?.Text!,
+                Category = place.PrimaryTypeDisplayName?.Text?.ToLowerInvariant()!,
                 Cuisine = string.Empty,
                 Rating = place.Rating ?? 0,
                 RatingCount = place.UserRatingCount ?? 0,

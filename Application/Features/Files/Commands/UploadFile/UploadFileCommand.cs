@@ -3,6 +3,6 @@ using Microsoft.AspNetCore.Http;
 
 namespace Application.Features.Files.Commands.UploadFile
 {
-    public sealed record UploadFileCommand(IFormFile File, string? Folder, string? Name) 
+    public sealed record UploadFileCommand(IFormFile File, string? Folder, string? Name)
         : IRequest<OneOf<UploadFileDto, Error>>;
 }

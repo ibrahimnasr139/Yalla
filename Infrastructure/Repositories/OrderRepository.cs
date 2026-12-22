@@ -47,14 +47,14 @@ namespace Infrastructure.Repositories
                     Title = o.ServiceType switch
                     {
                         ServiceType.PARCEL => o.ParcelOrder!.ReceiverName,
-                        ServiceType.STORE => o.StoreDeliveryOrder?.StoreNameSnapshot ?? "Unknown",
+                        ServiceType.STORE_DELIVERY => o.StoreDeliveryOrder?.StoreNameSnapshot ?? "Unknown",
                         ServiceType.RIDE => o.RideOrder?.DestinationAddress ?? "Unknown",
                         _ => "Unknown"
                     },
                     Subtitle = o.ServiceType switch
                     {
                         ServiceType.PARCEL => o.ParcelOrder!.PickupLabel,
-                        ServiceType.STORE => $"{o.StoreDeliveryOrder?.DeliveryItems.Count ?? 0} items",
+                        ServiceType.STORE_DELIVERY => $"{o.StoreDeliveryOrder?.DeliveryItems.Count ?? 0} items",
                         ServiceType.RIDE => o.RideOrder?.PickupAddress ?? "Unknown",
                         _ => "Unknown"
                     },

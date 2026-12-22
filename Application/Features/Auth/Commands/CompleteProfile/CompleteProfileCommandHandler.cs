@@ -10,6 +10,7 @@ namespace Application.Features.Auth.Commands.CompleteProfile
     internal sealed class CompleteProfileCommandHandler : IRequestHandler<CompleteProfileCommand, OneOf<UserDto, Error>>
     {
         private readonly ICaptainVehiclePhotoRepository _captainVehiclePhotoRepository;
+        private readonly INotificationSettingRepository _notificationSettingRepository;
         private readonly ICaptainDocumentRepository _captainDocumentRepository;
         private readonly ICaptainVehicleRepository _captainVehicleRepository;
         private readonly IFileUploadRepository _fileUploadRepository;
@@ -23,9 +24,11 @@ namespace Application.Features.Auth.Commands.CompleteProfile
         public CompleteProfileCommandHandler(UserManager<ApplicationUser> userManager, IMapper mapper, IUnitOfWork unitOfWork,
             ICurrentUser currentUser, IPassengerRepository passengerRepository, IFileUploadRepository fileUploadRepository,
             ICaptainRepository captainRepository, ICaptainVehicleRepository captainVehicleRepository, IOptions<DocumentHashOption> documentHashOption,
-            ICaptainVehiclePhotoRepository captainVehiclePhotoRepository, ICaptainDocumentRepository captainDocumentRepository)
+            ICaptainVehiclePhotoRepository captainVehiclePhotoRepository, ICaptainDocumentRepository captainDocumentRepository,
+            INotificationSettingRepository notificationSettingRepository)
         {
             _captainVehiclePhotoRepository = captainVehiclePhotoRepository;
+            _notificationSettingRepository = notificationSettingRepository;
             _captainDocumentRepository = captainDocumentRepository;
             _captainVehicleRepository = captainVehicleRepository;
             _documentHashOption = documentHashOption.Value;
@@ -108,6 +111,9 @@ namespace Application.Features.Auth.Commands.CompleteProfile
                 await _captainDocumentRepository.CreateCaptainDocumentsAsync(vehicleDocuments, cancellationToken);
             }
             _mapper.Map(request, user);
+
+            var newNotificationSetting = new NotificationSetting { UserId = userId };
+            await _notificationSettingRepository.CreateNotificationSettingAsync(newNotificationSetting, cancellationToken);
 
             await _unitOfWork.SaveAsync(cancellationToken);
 

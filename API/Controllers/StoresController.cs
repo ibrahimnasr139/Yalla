@@ -1,6 +1,6 @@
 ﻿using Application.Common;
 using Application.Constants;
-using Application.Features.Stores.Queries.GetStoreById;
+using Application.Features.Stores.Queries.GetStore;
 using Application.Features.Stores.Queries.GetStores;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -32,7 +32,7 @@ namespace API.Controllers
 
 
         [HttpGet("{storeId}")]
-        public async Task<IActionResult> GetStoreById([FromRoute] string storeId, [FromQuery] double lat, [FromQuery] double lng, CancellationToken cancellationToken)
+        public async Task<IActionResult> GetStore([FromRoute] string storeId, [FromQuery] double lat, [FromQuery] double lng, CancellationToken cancellationToken)
         {
             var result = await _mediator.Send(new GetStoreByIdQuery(storeId, lat, lng), cancellationToken);
             return result.Match<IActionResult>(

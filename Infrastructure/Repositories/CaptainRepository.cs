@@ -28,10 +28,10 @@ namespace Infrastructure.Repositories
         }
         public async Task<CaptainProfileDto> GetCaptainProfileAsync(string userId, CancellationToken cancellationToken)
         {
-           var result = await _context.Captains
-                .Where(c => c.UserId == userId)
-                .ProjectTo<CaptainProfileDto>(_mapper.ConfigurationProvider)
-                .FirstOrDefaultAsync(cancellationToken);
+            var result = await _context.Captains
+                 .Where(c => c.UserId == userId)
+                 .ProjectTo<CaptainProfileDto>(_mapper.ConfigurationProvider)
+                 .FirstOrDefaultAsync(cancellationToken);
             return result!;
         }
     }

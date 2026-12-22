@@ -2,5 +2,6 @@
 {
     public interface ICaptainVehiclePhotoRepository
     {
-        Task CreateCaptainVehiclePhotosAsync(IEnumerable<CaptainVehiclePhoto> captainVehiclePhotos, CancellationToken cancellationToken);    }
+        Task CreateCaptainVehiclePhotosAsync(IEnumerable<CaptainVehiclePhoto> captainVehiclePhotos, CancellationToken cancellationToken);
+    }
 }

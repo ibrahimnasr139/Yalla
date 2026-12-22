@@ -150,8 +150,12 @@ namespace Application.Features.Stores.Queries.GetStores
                 {
                     Id = candidate.Place.Id,
                     Name = candidate.Place.DisplayName?.Text ?? string.Empty,
+<<<<<<< HEAD
                     //Category = GetCategoryName(category),
                     Category = category,
+=======
+                    Category = category.ToString().ToLowerInvariant(),
+>>>>>>> master
                     Cuisine = null,
                     Rating = candidate.Place.Rating,
                     RatingCount = candidate.Place.UserRatingCount,
@@ -268,6 +272,7 @@ namespace Application.Features.Stores.Queries.GetStores
             return (await Task.WhenAll(tasks)).ToList();
         }
         private sealed record PlaceCandidate(GooglePlaceDto Place, int DistanceMeters, int EtaMin, int EtaMax, bool? IsOpen, int DeliveryFeePiastres);
+<<<<<<< HEAD
         //private static bool MatchesCategory(GooglePlaceDto place, GooglePlaceType category)
         //{
         //    //var expectedTypes = GetGoogleTypes(category);
@@ -310,6 +315,8 @@ namespace Application.Features.Stores.Queries.GetStores
                 _ => category.ToString().ToLowerInvariant()
             };
         }
+=======
+>>>>>>> master
         private static List<PlaceDto> SortItems(List<PlaceDto> items, string sort)
         {
             return sort.ToLowerInvariant() switch

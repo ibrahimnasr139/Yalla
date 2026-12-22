@@ -5,7 +5,6 @@ using Application.Contracts.ExternalServices.Google.Routes.Dtos.ComputeRouteMatr
 using Application.Features.Orders.Dtos;
 using Application.Helpers;
 using Microsoft.AspNetCore.Identity;
-using System.Globalization;
 
 namespace Application.Features.Orders.Queries.GetParcelOrderQuote
 {
