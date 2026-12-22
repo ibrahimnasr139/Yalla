@@ -70,25 +70,17 @@ namespace Application.Features.Orders.Commands.CreateStoreOrder
             if (existingOrder is not null)
                 return OrderErrors.DuplicateOrder;
 
-            var isMenuOrder = !string.IsNullOrWhiteSpace(request.StoreId) &&
-                (request.Items is null || request.Items.Count == 0);
+            var isMenuOrder = request.Items is null || request.Items.Count == 0;
 
             Store? store = null;
             Cart? cart = null;
             var deliveryItems = new List<DeliveryItem>();
 
-            if (!string.IsNullOrWhiteSpace(request.StoreId))
+            if (!isMenuOrder)
             {
-                store = await _storeRepository.GetStoreByGoogleIdAsync(request.StoreId, cancellationToken);
-                if (store is null)
-                    return StoreErrors.StoreNotFound;
-
-                if (store.Category != request.StoreCategory)
-                    return StoreErrors.InvalidStoreCategory;
-
-                if (isMenuOrder)
+                if (!string.IsNullOrWhiteSpace(request.StoreId))
                 {
-                    cart = await _cartRepository.GetCartAsync(passenger.Id, store.Id, cancellationToken);
+                    cart = await _cartRepository.GetCartByGooglePlaceIdAsync(passenger.Id, request.StoreId, cancellationToken);
                     if (cart is null || cart.CartItems.Count == 0)
                         return CartErrors.CartNotFoundOrEmpty;
 
@@ -105,14 +97,97 @@ namespace Application.Features.Orders.Commands.CreateStoreOrder
                         EstimatedUnitPricePiastres = ci.MenuItem.BasePricePiastres,
                     }).ToList();
                 }
+                else
+                {
+                    //if (request.Items is null || request.Items.Count == 0)
+                    //return CartErrors.CartNotFoundOrEmpty;
+                    deliveryItems = _mapper.Map<List<DeliveryItem>>(request.Items);
+                }
+            }
+            else
+            {
+                store = await _storeRepository.GetStoreByGoogleIdAsync(request.StoreId!, cancellationToken);
+                if (store is null)
+                    return StoreErrors.StoreNotFound;
+
+                if (store.Category != request.StoreCategory)
+                    return StoreErrors.InvalidStoreCategory;
+
+                cart = await _cartRepository.GetCartAsync(passenger.Id, store.Id, cancellationToken);
+                if (cart is null || cart.CartItems.Count == 0)
+                    return CartErrors.CartNotFoundOrEmpty;
+
+                if (cart.CartItems.Any(ci => !ci.MenuItem.IsActive || !ci.MenuItem.IsAvailable))
+                    return CartErrors.CartContainsUnavailableItems;
+
+                deliveryItems = cart.CartItems.Select(ci => new DeliveryItem
+                {
+                    Name = ci.MenuItem.Name,
+                    Details = ci.MenuItem.Description,
+                    Quantity = ci.Quantity,
+                    Notes = ci.Notes,
+                    MenuItemId = ci.MenuItemId,
+                    EstimatedUnitPricePiastres = ci.MenuItem.BasePricePiastres,
+                }).ToList();
             }
 
-            if (!isMenuOrder)
-            {
-                if (request.Items is null || request.Items.Count == 0)
-                    return CartErrors.CartNotFoundOrEmpty;
-                deliveryItems = _mapper.Map<List<DeliveryItem>>(request.Items);
-            }
+            //if (!string.IsNullOrWhiteSpace(request.StoreId))
+            //{
+            //    // Phase 1: Send StoreId And Items --> Store is not in DB
+            //    if (!isMenuOrder)
+            //    {
+            //        cart = await _cartRepository.GetCartByGooglePlaceIdAsync(passenger.Id, request.StoreId, cancellationToken);
+            //        if (cart is null || cart.CartItems.Count == 0)
+            //            return CartErrors.CartNotFoundOrEmpty;
+
+            //        if (cart.CartItems.Any(ci => !ci.MenuItem.IsActive || !ci.MenuItem.IsAvailable))
+            //            return CartErrors.CartContainsUnavailableItems;
+
+            //        deliveryItems = cart.CartItems.Select(ci => new DeliveryItem
+            //        {
+            //            Name = ci.MenuItem.Name,
+            //            Details = ci.MenuItem.Description,
+            //            Quantity = ci.Quantity,
+            //            Notes = ci.Notes,
+            //            MenuItemId = ci.MenuItemId,
+            //            EstimatedUnitPricePiastres = ci.MenuItem.BasePricePiastres,
+            //        }).ToList();
+            //    }
+            //    else
+            //    {
+            //        // Phase 2 : Send StoreId And Not Items --> Store in DB
+            //        store = await _storeRepository.GetStoreByGoogleIdAsync(request.StoreId, cancellationToken);
+            //        if (store is null)
+            //            return StoreErrors.StoreNotFound;
+
+            //        if (store.Category != request.StoreCategory)
+            //            return StoreErrors.InvalidStoreCategory;
+
+            //        cart = await _cartRepository.GetCartAsync(passenger.Id, store.Id, cancellationToken);
+            //        if (cart is null || cart.CartItems.Count == 0)
+            //            return CartErrors.CartNotFoundOrEmpty;
+
+            //        if (cart.CartItems.Any(ci => !ci.MenuItem.IsActive || !ci.MenuItem.IsAvailable))
+            //            return CartErrors.CartContainsUnavailableItems;
+
+            //        deliveryItems = cart.CartItems.Select(ci => new DeliveryItem
+            //        {
+            //            Name = ci.MenuItem.Name,
+            //            Details = ci.MenuItem.Description,
+            //            Quantity = ci.Quantity,
+            //            Notes = ci.Notes,
+            //            MenuItemId = ci.MenuItemId,
+            //            EstimatedUnitPricePiastres = ci.MenuItem.BasePricePiastres,
+            //        }).ToList();
+            //    }
+            //}
+            //// Phase 3 : dont Send StoreId And send Items -->  Store is not in DB
+            //if (!isMenuOrder)
+            //{
+            //    if (request.Items is null || request.Items.Count == 0)
+            //        return CartErrors.CartNotFoundOrEmpty;
+            //    deliveryItems = _mapper.Map<List<DeliveryItem>>(request.Items);
+            //}
 
             if (!(ValidLocationHelper.IsValidLocation(request.Pickup.Location.Latitude, request.Pickup.Location.Longitude)))
                 return OrderErrors.InvalidPickupLocation;
