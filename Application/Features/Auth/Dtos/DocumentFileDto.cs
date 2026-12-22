@@ -2,7 +2,7 @@
 {
     public sealed class DocumentFileDto
     {
-        public VehiclePhotoType Side { get; set; }
+        public SideType Side { get; set; }
         public Guid FileUploadId { get; set; }
     }
 }

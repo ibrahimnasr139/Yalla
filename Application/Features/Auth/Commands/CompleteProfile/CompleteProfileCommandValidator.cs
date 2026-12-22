@@ -2,6 +2,31 @@
 {
     public sealed class CompleteProfileCommandValidator : AbstractValidator<CompleteProfileCommand>
     {
+        private sealed record DocumentRequirement(bool IsRequired, bool RequiresDocumentNumber, bool RequiresIssuedAt, bool RequiresExpiryDate, bool RequiresBackSide);
+
+        private static readonly IReadOnlyDictionary<VehicleType, IReadOnlyDictionary<CaptainDocumentType, DocumentRequirement>> DocumentRequirements =
+            new Dictionary<VehicleType, IReadOnlyDictionary<CaptainDocumentType, DocumentRequirement>>
+            {
+                [VehicleType.CAR] = CreateRoadVehicleRequirements(insuranceRequired: true),
+                [VehicleType.MOTORCYCLE] = CreateRoadVehicleRequirements(insuranceRequired: false),
+                [VehicleType.SCOOTER] = CreateRoadVehicleRequirements(insuranceRequired: false),
+                [VehicleType.BICYCLE] = new Dictionary<CaptainDocumentType, DocumentRequirement>
+                {
+                    [CaptainDocumentType.NATIONAL_ID] = new(true, true, false, true, true),
+                    [CaptainDocumentType.PROFILE_PHOTO] = new(true, false, false, false, false)
+                }
+            };
+
+        private static IReadOnlyDictionary<CaptainDocumentType, DocumentRequirement> CreateRoadVehicleRequirements(bool insuranceRequired) =>
+            new Dictionary<CaptainDocumentType, DocumentRequirement>
+            {
+                [CaptainDocumentType.NATIONAL_ID] = new(true, true, false, true, true),
+                [CaptainDocumentType.DRIVING_LICENSE] = new(true, true, true, true, true),
+                [CaptainDocumentType.VEHICLE_REGISTRATION] = new(true, true, true, true, true),
+                [CaptainDocumentType.VEHICLE_INSURANCE] = new(insuranceRequired, true, false, true, false),
+                [CaptainDocumentType.PROFILE_PHOTO] = new(true, false, false, false, false)
+            };
+
         public CompleteProfileCommandValidator(ICurrentUser currentUser)
         {
             RuleFor(x => x.FirstName)
@@ -108,16 +133,6 @@
                             .IsInEnum()
                             .WithMessage("Invalid document type.");
 
-                        document.RuleFor(x => x.DocumentNumber)
-                            .NotEmpty()
-                            .WithMessage("Document number is required.")
-                            .MaximumLength(100)
-                            .WithMessage("Document number cannot exceed 100 characters.");
-
-                        document.RuleFor(x => x.IssuedAt)
-                                .LessThan(x => x.ExpiresAt)
-                                .WithMessage("Document issue date must be before its expiration date.");
-
                         document.RuleFor(x => x.Files)
                             .NotNull()
                             .WithMessage("Document files are required.")
@@ -148,6 +163,52 @@
                         documents is null ||
                         documents.Select(x => x.DocumentType).Distinct().Count() == documents.Count)
                     .WithMessage("Document types must be unique.");
+
+                RuleFor(x => x)
+                    .Custom((command, context) =>
+                    {
+                        if (command.Vehicle is null || !DocumentRequirements.TryGetValue(command.Vehicle.Type, out var requirements))
+                            return;
+
+                        var documents = command.VehicleDocuments ?? [];
+                        foreach (var (documentType, requirement) in requirements)
+                        {
+                            if (requirement.IsRequired && documents.All(document => document.DocumentType != documentType))
+                                context.AddFailure(nameof(command.VehicleDocuments), $"{documentType} is required for {command.Vehicle.Type}.");
+                        }
+
+                        foreach (var document in documents)
+                        {
+                            if (!requirements.TryGetValue(document.DocumentType, out var requirement))
+                            {
+                                context.AddFailure(nameof(command.VehicleDocuments), $"{document.DocumentType} is not supported for {command.Vehicle.Type}.");
+                                continue;
+                            }
+
+                            if (requirement.RequiresDocumentNumber && string.IsNullOrWhiteSpace(document.DocumentNumber))
+                                context.AddFailure(nameof(command.VehicleDocuments), $"Document number is required for {document.DocumentType}.");
+                            else if (!string.IsNullOrWhiteSpace(document.DocumentNumber) && document.DocumentNumber.Length > 100)
+                                context.AddFailure(nameof(command.VehicleDocuments), "Document number cannot exceed 100 characters.");
+
+                            if (requirement.RequiresIssuedAt && document.IssuedAt is null)
+                                context.AddFailure(nameof(command.VehicleDocuments), $"Issue date is required for {document.DocumentType}.");
+
+                            if (requirement.RequiresExpiryDate && document.ExpiresAt is null)
+                                context.AddFailure(nameof(command.VehicleDocuments), $"Expiration date is required for {document.DocumentType}.");
+
+                            if (document.IssuedAt is not null && document.ExpiresAt is not null && document.IssuedAt >= document.ExpiresAt)
+                                context.AddFailure(nameof(command.VehicleDocuments), "Document issue date must be before its expiration date.");
+
+                            if (requirement.RequiresBackSide)
+                            {
+                                if (document.Files is null || document.Files.All(file => file.Side != SideType.FRONT))
+                                    context.AddFailure(nameof(command.VehicleDocuments), $"Front side file is required for {document.DocumentType}.");
+
+                                if (document.Files is null || document.Files.All(file => file.Side != SideType.BACK))
+                                    context.AddFailure(nameof(command.VehicleDocuments), $"Back side file is required for {document.DocumentType}.");
+                            }
+                        }
+                    });
 
 
                 RuleFor(x => x)

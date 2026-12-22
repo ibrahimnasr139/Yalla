@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261222165357_UpdateApplicationUserTable";
+    public override string LastMigrationId => "20261222182211_AllowOptionalCaptainDocumentFields";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -202,20 +202,18 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("timestamp with time zone");
 
                 b.Property<string>("DocumentNumberEncrypted")
-                    .IsRequired()
                     .HasColumnType("text");
 
                 b.Property<string>("DocumentNumberLast4")
-                    .IsRequired()
                     .HasColumnType("text");
 
                 b.Property<int>("DocumentType")
                     .HasColumnType("integer");
 
-                b.Property<DateOnly>("ExpiresAt")
+                b.Property<DateOnly?>("ExpiresAt")
                     .HasColumnType("date");
 
-                b.Property<DateOnly>("IssuedAt")
+                b.Property<DateOnly?>("IssuedAt")
                     .HasColumnType("date");
 
                 b.Property<int>("LastExpiryReminderStage")

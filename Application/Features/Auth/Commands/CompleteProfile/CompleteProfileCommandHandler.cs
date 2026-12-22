@@ -95,11 +95,14 @@ namespace Application.Features.Auth.Commands.CompleteProfile
                 for (var i = 0; i < vehicleDocuments.Count; i++)
                 {
                     var document = vehicleDocuments[i];
-                    var documentNumber = request.VehicleDocuments![i].DocumentNumber;
+                    var documentNumber = request.VehicleDocuments![i].DocumentNumber?.Trim();
                     document.CaptainId = captain.Id;
                     document.VehicleId = newVehicle.Id;
-                    document.DocumentNumberEncrypted = DocumentNumberHelper.Hash(documentNumber, _documentHashOption.SecretKey);
-                    document.DocumentNumberLast4 = DocumentNumberHelper.GetLast4(documentNumber);
+                    if (!string.IsNullOrEmpty(documentNumber))
+                    {
+                        document.DocumentNumberEncrypted = DocumentNumberHelper.Hash(documentNumber, _documentHashOption.SecretKey);
+                        document.DocumentNumberLast4 = DocumentNumberHelper.GetLast4(documentNumber);
+                    }
 
                     foreach (var file in document.Files)
                     {

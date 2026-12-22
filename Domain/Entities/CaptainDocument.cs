@@ -7,13 +7,13 @@ namespace Domain.Entities
     {
         public Guid Id { get; set; } = Guid.CreateVersion7();
         public string? RejectionReason { get; set; }
-        public string DocumentNumberEncrypted { get; set; } = default!;
-        public string DocumentNumberLast4 { get; set; } = default!;
+        public string? DocumentNumberEncrypted { get; set; }
+        public string? DocumentNumberLast4 { get; set; }
         public int LastExpiryReminderStage { get; set; }
         public CaptainDocumentType DocumentType { get; set; }
         public VerificationStatus VerificationStatus { get; set; }
-        public DateOnly IssuedAt { get; set; }
-        public DateOnly ExpiresAt { get; set; }
+        public DateOnly? IssuedAt { get; set; }
+        public DateOnly? ExpiresAt { get; set; }
         public DateTime SubmittedAt { get; set; } = DateTime.UtcNow;
         public DateTime? ReviewedAt { get; set; }
         public DateTime? SuspendedAt { get; set; }
