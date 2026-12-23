@@ -9,5 +9,6 @@
         public static string DevicePushTokenDeleted = "تم حذف جهازك من استقبال الإشعارات بنجاح.";
         public static string ReadNotification = "تم قراءه الاشعار بنجاح.";
         public static string ReadAllNotification = "تم قراءه جميع الاشعارات بنجاح.";
+        public static string CaptainDocumentUploaded = "تم رفع المستند بنجاح.";
     }
 }

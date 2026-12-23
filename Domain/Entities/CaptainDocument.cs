@@ -11,7 +11,7 @@ namespace Domain.Entities
         public string? DocumentNumberLast4 { get; set; }
         public int LastExpiryReminderStage { get; set; }
         public CaptainDocumentType DocumentType { get; set; }
-        public VerificationStatus VerificationStatus { get; set; }
+        public VerificationStatus VerificationStatus { get; set; } = VerificationStatus.PENDING;
         public DateOnly? IssuedAt { get; set; }
         public DateOnly? ExpiresAt { get; set; }
         public DateTime SubmittedAt { get; set; } = DateTime.UtcNow;

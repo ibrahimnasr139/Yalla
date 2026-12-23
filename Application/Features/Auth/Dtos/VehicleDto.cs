@@ -7,6 +7,6 @@
         public string Model { get; set; } = default!;
         public int Year { get; set; }
         public string Color { get; set; } = default!;
-        public string PlateNumber { get; set; } = default!;
+        public string? PlateNumber { get; set; }
     }
 }

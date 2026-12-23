@@ -1,6 +1,7 @@
 ﻿using Application.Common;
 using Application.Constants;
 using Application.Features.Captains.Commands.UpdateCaptainProfile;
+using Application.Features.Captains.Commands.UploadCaptainDocument;
 using Application.Features.Captains.Queries.GetCaptainProfile;
 using Application.Features.Captains.Queries.GetCaptainVehicleDetails;
 using Application.Features.Captains.Queries.GetVerificationStatus;
@@ -60,6 +61,17 @@ namespace API.Controllers
             var result = await _mediator.Send(new GetCaptainVehicleDetailsQuery(), cancellationToken);
             return result.Match<IActionResult>(
                  success => Ok(success),
+                 error => StatusCode((int)error.StatusCode, new ErrorDto { Error = error.Message })
+            );
+        }
+
+
+        [HttpPost("documents")]
+        public async Task<IActionResult> UploadDocuments([FromBody] UploadCaptainDocumentCommand command, CancellationToken cancellationToken)
+        {
+            var result = await _mediator.Send(command, cancellationToken);
+            return result.Match<IActionResult>(
+                 success => Ok(new { Message = success }),
                  error => StatusCode((int)error.StatusCode, new ErrorDto { Error = error.Message })
             );
         }

@@ -8,7 +8,7 @@
         public string Model { get; set; } = default!;
         public int Year { get; set; }
         public string Color { get; set; } = default!;
-        public string PlateNumber { get; set; } = default!;
+        public string? PlateNumber { get; set; }
         public bool IsActive { get; set; }
         public VerificationStatus VerificationStatus { get; set; }
         public string? RejectionReason { get; set; }

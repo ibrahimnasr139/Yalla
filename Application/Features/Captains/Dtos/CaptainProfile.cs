@@ -1,5 +1,6 @@
 ﻿using Application.Features.Auth.Dtos;
 using Application.Features.Captains.Commands.UpdateCaptainProfile;
+using Application.Features.Captains.Commands.UploadCaptainDocument;
 
 namespace Application.Features.Captains.Dtos
 {
@@ -41,6 +42,16 @@ namespace Application.Features.Captains.Dtos
                 .ForMember(dest => dest.Status, opt => opt.MapFrom(src => src.VerificationStatus));
 
             CreateMap<CaptainVehicle, CaptainVehicleDetailsDto>();
+
+            CreateMap<UploadCaptainDocumentCommand, CaptainDocument>()
+                .ForMember(dest => dest.CaptainId, opt => opt.Ignore())
+                .ForMember(dest => dest.VehicleId, opt => opt.Ignore())
+                .ForMember(dest => dest.DocumentNumberEncrypted, opt => opt.Ignore())
+                .ForMember(dest => dest.DocumentNumberLast4, opt => opt.Ignore())
+                .ForMember(dest => dest.Files, opt => opt.MapFrom(src => src.Files));
+
+            CreateMap<CaptainDocumentFileDto, CaptainDocumentFile>()
+                .ForMember(dest => dest.FileUploadId, opt => opt.MapFrom(src => src.FileId));
         }
     }
 }
