@@ -30,7 +30,7 @@ namespace Application.Features.Files.Commands.VideoStatus
             if (!user.IsActive)
                 return UserErrors.AccountDisabled;
 
-            var file = await _fileUploadRepository.GetFileByIdAsync(request.Id, cancellationToken);
+            var file = await _fileUploadRepository.GetFileByIdAsync(request.Id, userId, cancellationToken);
             if (file is null)
                 return FileErrors.FileNotFound;
 

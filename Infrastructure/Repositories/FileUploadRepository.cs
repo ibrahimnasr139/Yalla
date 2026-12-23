@@ -16,9 +16,9 @@
             return await _context.Files.AsNoTracking().Where(f => fileIds.Contains(f.Id) && f.UploadedBy == userId)
                 .ToListAsync(cancellationToken);
         }
-        public async Task<FileUpload?> GetFileByIdAsync(Guid fileId, CancellationToken cancellationToken)
+        public async Task<FileUpload?> GetFileByIdAsync(Guid fileId, string userId, CancellationToken cancellationToken)
         {
-            return await _context.Files.FirstOrDefaultAsync(f => f.Id == fileId, cancellationToken);
+            return await _context.Files.FirstOrDefaultAsync(f => f.Id == fileId && f.UploadedBy == userId, cancellationToken);
         }
     }
 }

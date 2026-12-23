@@ -1,6 +1,7 @@
 ﻿using Application.Features.Auth.Dtos;
 using Application.Features.Captains.Commands.UpdateCaptainProfile;
 using Application.Features.Captains.Commands.UploadCaptainDocument;
+using Application.Features.Captains.Commands.UploadCaptainVehiclePhotos;
 
 namespace Application.Features.Captains.Dtos
 {
@@ -51,6 +52,9 @@ namespace Application.Features.Captains.Dtos
                 .ForMember(dest => dest.Files, opt => opt.MapFrom(src => src.Files));
 
             CreateMap<CaptainDocumentFileDto, CaptainDocumentFile>()
+                .ForMember(dest => dest.FileUploadId, opt => opt.MapFrom(src => src.FileId));
+
+            CreateMap<UploadCaptainVehiclePhotosCommand, CaptainVehiclePhoto>()
                 .ForMember(dest => dest.FileUploadId, opt => opt.MapFrom(src => src.FileId));
         }
     }

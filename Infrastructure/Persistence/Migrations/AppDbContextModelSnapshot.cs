@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261223171054_UpdateCaptainDocumentConfiguration";
+    public override string LastMigrationId => "20261223175944_UpdateCaptainVehiclePhotoConfiguration";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -417,7 +417,13 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("RejectionReason")
                     .HasColumnType("text");
 
+                b.Property<Guid?>("ReplacesPhotoId")
+                    .HasColumnType("uuid");
+
                 b.Property<DateTime?>("ReviewedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTime?>("SupersededAt")
                     .HasColumnType("timestamp with time zone");
 
                 b.Property<DateTime?>("UpdatedAt")
@@ -433,7 +439,13 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("FileUploadId");
 
+                b.HasIndex("ReplacesPhotoId");
+
                 b.HasIndex("VehicleId");
+
+                b.HasIndex("VehicleId", "PhotoType")
+                    .IsUnique()
+                    .HasFilter("\"SupersededAt\" IS NULL AND \"VerificationStatus\" IN (0, 1)");
 
                 b.ToTable("CaptainVehiclePhotos");
             });
@@ -1878,6 +1890,11 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
+                b.HasOne("Domain.Entities.CaptainVehiclePhoto", "ReplacesPhoto")
+                    .WithMany()
+                    .HasForeignKey("ReplacesPhotoId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
                 b.HasOne("Domain.Entities.CaptainVehicle", "CaptainVehicle")
                     .WithMany("Photos")
                     .HasForeignKey("VehicleId")
@@ -1887,6 +1904,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("CaptainVehicle");
 
                 b.Navigation("FileUpload");
+
+                b.Navigation("ReplacesPhoto");
             });
 
         modelBuilder.Entity("Domain.Entities.Cart", b =>

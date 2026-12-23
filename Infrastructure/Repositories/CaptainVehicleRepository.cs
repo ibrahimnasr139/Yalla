@@ -1,6 +1,8 @@
 ﻿using Application.Features.Captains.Dtos;
 using AutoMapper;
 using AutoMapper.QueryableExtensions;
+using Domain.Enums;
+using System.Xml.Linq;
 
 namespace Infrastructure.Repositories
 {
