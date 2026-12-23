@@ -2,6 +2,7 @@
 using Application.Constants;
 using Application.Features.Captains.Commands.UpdateCaptainProfile;
 using Application.Features.Captains.Queries.GetCaptainProfile;
+using Application.Features.Captains.Queries.GetCaptainVehicleDetails;
 using Application.Features.Captains.Queries.GetVerificationStatus;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -46,6 +47,17 @@ namespace API.Controllers
         public async Task<IActionResult> GetVerificationStatus(CancellationToken cancellationToken)
         {
             var result = await _mediator.Send(new GetVerificationStatusQuery(), cancellationToken);
+            return result.Match<IActionResult>(
+                 success => Ok(success),
+                 error => StatusCode((int)error.StatusCode, new ErrorDto { Error = error.Message })
+            );
+        }
+
+
+        [HttpGet("vehicle")]
+        public async Task<IActionResult> GetVehicleDetails(CancellationToken cancellationToken)
+        {
+            var result = await _mediator.Send(new GetCaptainVehicleDetailsQuery(), cancellationToken);
             return result.Match<IActionResult>(
                  success => Ok(success),
                  error => StatusCode((int)error.StatusCode, new ErrorDto { Error = error.Message })
