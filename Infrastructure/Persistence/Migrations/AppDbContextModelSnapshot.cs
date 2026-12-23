@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261222182211_AllowOptionalCaptainDocumentFields";
+    public override string LastMigrationId => "20261223142941_UpdateRelationBetweenCaptainAndCaptainVehicleTables";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -389,7 +389,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.HasIndex("CaptainId");
+                b.HasIndex("CaptainId")
+                    .IsUnique();
 
                 b.HasIndex("PlateNumber")
                     .IsUnique();
@@ -1859,8 +1860,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("Domain.Entities.CaptainVehicle", b =>
             {
                 b.HasOne("Domain.Entities.Captain", "Captain")
-                    .WithMany("Vehicles")
-                    .HasForeignKey("CaptainId")
+                    .WithOne("Vehicle")
+                    .HasForeignKey("Domain.Entities.CaptainVehicle", "CaptainId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
@@ -2336,7 +2337,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.Navigation("Location");
 
-                b.Navigation("Vehicles");
+                b.Navigation("Vehicle")
+                    .IsRequired();
             });
 
         modelBuilder.Entity("Domain.Entities.CaptainDocument", b =>

@@ -15,7 +15,7 @@ namespace Domain.Entities
         public string? SuspensionReason { get; set; }
         public VerificationStatus VerificationStatus { get; set; }
         public AvailabilityStatus AvailabilityStatus { get; set; }
-        public FinancialRestrictionReason FinancialRestrictionReason { get; set; } = FinancialRestrictionReason.PAYMENT_OVERDUE;
+        public FinancialRestrictionReason FinancialRestrictionReason { get; set; }
         public DateTime? FinancialRestrictedAt { get; set; }
         public DateTime? AvailabilityChangedAt { get; set; }
         public DateTime? VerifiedAt { get; set; }
@@ -25,7 +25,7 @@ namespace Domain.Entities
         public string UserId { get; set; } = default!;
         public ApplicationUser User { get; set; } = default!;
         public CaptainLocation? Location { get; set; }
-        public ICollection<CaptainVehicle> Vehicles { get; set; } = [];
+        public CaptainVehicle Vehicle { get; set; } = default!;
         public ICollection<CaptainDocument> Documents { get; set; } = [];
     }
 }

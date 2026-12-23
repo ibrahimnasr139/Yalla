@@ -20,6 +20,25 @@ namespace Application.Features.Captains.Dtos
                 .ForMember(dest => dest.Email, opt => opt.Ignore())
                 .ForMember(dest => dest.NormalizedEmail, opt => opt.Ignore())
                 .ForAllMembers(opt => opt.Condition((src, dest, srcMember) => srcMember != null));
+
+            CreateMap<Captain, CaptainVerificationDto>()
+                .ForMember(dest => dest.Status, opt => opt.MapFrom(src => src.VerificationStatus))
+                .ForMember(dest => dest.CanGoOnline, opt => opt.MapFrom(src => src.IsVerified))
+                .ForMember(dest => dest.FinancialRestriction, opt => opt.MapFrom(src => src.FinancialRestrictionReason))
+                .ForMember(dest => dest.RequiredDocuments, opt => opt.MapFrom(src => src.Documents))
+                .ForMember(dest => dest.Vehicle, opt => opt.MapFrom(src => src.Vehicle));
+
+            CreateMap<CaptainDocument, RequiredDocumentDto>()
+                .ForMember(dest => dest.Type, opt => opt.MapFrom(src => src.DocumentType))
+                .ForMember(dest => dest.Status, opt => opt.MapFrom(src => src.VerificationStatus));
+
+            CreateMap<CaptainVehicle, VehicleVerificationDto>()
+                .ForMember(dest => dest.Status, opt => opt.MapFrom(src => src.VerificationStatus))
+                .ForMember(dest => dest.Photos, opt => opt.MapFrom(src => src.Photos));
+
+            CreateMap<CaptainVehiclePhoto, VehiclePhotoVerificationDto>()
+                .ForMember(dest => dest.Type, opt => opt.MapFrom(src => src.PhotoType))
+                .ForMember(dest => dest.Status, opt => opt.MapFrom(src => src.VerificationStatus));
         }
     }
 }

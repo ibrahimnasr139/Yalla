@@ -24,7 +24,7 @@ namespace Infrastructure.Repositories
         }
         public async Task<Captain?> GetCaptainByUserIdAsync(string userId, CancellationToken cancellationToken)
         {
-            return await _context.Captains.FirstOrDefaultAsync(c => c.UserId == userId, cancellationToken);
+            return await _context.Captains.Include(c => c.Vehicle).FirstOrDefaultAsync(c => c.UserId == userId, cancellationToken);
         }
         public async Task<CaptainProfileDto> GetCaptainProfileAsync(string userId, CancellationToken cancellationToken)
         {
@@ -32,6 +32,14 @@ namespace Infrastructure.Repositories
                  .Where(c => c.UserId == userId)
                  .ProjectTo<CaptainProfileDto>(_mapper.ConfigurationProvider)
                  .FirstOrDefaultAsync(cancellationToken);
+            return result!;
+        }
+        public async Task<CaptainVerificationDto> GetCaptainVerificationStatusAsync(string userId, Guid captainId, CancellationToken cancellationToken)
+        {
+            var result = await _context.Captains
+                .Where(c => c.UserId == userId && c.Id == captainId)
+                .ProjectTo<CaptainVerificationDto>(_mapper.ConfigurationProvider)
+                .FirstOrDefaultAsync(cancellationToken);
             return result!;
         }
     }

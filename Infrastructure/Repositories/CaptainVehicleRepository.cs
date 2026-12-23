@@ -1,4 +1,6 @@
-﻿namespace Infrastructure.Repositories
+﻿using Domain.Enums;
+
+namespace Infrastructure.Repositories
 {
     internal sealed class CaptainVehicleRepository : ICaptainVehicleRepository
     {

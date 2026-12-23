@@ -12,8 +12,8 @@
                 .IsUnique();
 
             builder.HasOne(cv => cv.Captain)
-                .WithMany(c => c.Vehicles)
-                .HasForeignKey(cv => cv.CaptainId)
+                .WithOne(c => c.Vehicle)
+                .HasForeignKey<CaptainVehicle>(cv => cv.CaptainId)
                 .OnDelete(DeleteBehavior.Cascade);
         }
     }

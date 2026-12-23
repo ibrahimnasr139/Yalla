@@ -6,6 +6,8 @@
         UNDER_REVIEW,
         VERIFIED,
         REJECTED,
-        SUPSENDED
+        SUSPENDED,
+        MISSING,
+        EXPIRED
     }
 }
