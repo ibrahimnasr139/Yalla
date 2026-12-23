@@ -35,30 +35,31 @@ namespace Application.Features.Captains.Queries.GetVerificationStatus
             if (captain is null)
                 return CaptainErrors.CaptainNotFound;
 
+            var result = await _captainRepository.GetCaptainVerificationStatusAsync(userId, captain.Id, cancellationToken);
+
+            BuildRequiredDocuments(result, captain, DateOnly.FromDateTime(DateTime.UtcNow));
+            NormalizeVehicle(result);
+            NormalizeVerificationStatus(result);
+            result.CanGoOnline = CanCaptainGoOnline(result);
+            return result;
+        }
+        private static void BuildRequiredDocuments(CaptainVerificationDto result, Captain captain, DateOnly today)
+        {
             var requirements = captain.Vehicle is null
                 ? []
                 : DocumentRequirementsHelper.GetRequirements(captain.Vehicle.Type);
 
-            var result = await _captainRepository.GetCaptainVerificationStatusAsync(userId, captain.Id, cancellationToken);
             result.RequiredDocuments = requirements
                 .Select(requirement =>
                 {
                     var document = result.RequiredDocuments.FirstOrDefault(d => d.Type == requirement.DocumentType);
-                    var expiresAt = document?.ExpiresAt;
-                    int? daysUntilExpiry = expiresAt is null ? null : expiresAt.Value.DayNumber - DateOnly.FromDateTime(DateTime.UtcNow).DayNumber;
-                    var expiryState = !requirement.RequiresExpiryDate || expiresAt is null
-                        ? DocumentExpiryState.NOT_APPLICABLE
-                        : daysUntilExpiry < 0
-                            ? DocumentExpiryState.EXPIRED
-                            : daysUntilExpiry <= 30
-                                ? DocumentExpiryState.EXPIRING_SOON
-                                : DocumentExpiryState.VALID;
-                    var status = document is null
-                        ? VerificationStatus.MISSING
-                        : document.Status != VerificationStatus.REJECTED && expiryState == DocumentExpiryState.EXPIRED
-                            ? VerificationStatus.EXPIRED
-                            : document.Status;
+
+                    var (daysUntilExpiry, expiryState) = GetExpiryInfo(document?.ExpiresAt, requirement.RequiresExpiryDate, today);
+
+                    var status = GetDocumentStatus(document, expiryState);
+
                     var replacement = document?.Replacement;
+
                     if (replacement?.Status == VerificationStatus.VERIFIED)
                         replacement = null;
 
@@ -70,55 +71,132 @@ namespace Application.Features.Captains.Queries.GetVerificationStatus
                         IsRequired = requirement.IsRequired,
                         RequiresExpiryDate = requirement.RequiresExpiryDate,
                         RequiresBackSide = requirement.RequiresBackSide,
-                        ExpiresAt = expiresAt,
+                        ExpiresAt = document?.ExpiresAt,
                         DaysUntilExpiry = daysUntilExpiry,
                         ExpiryState = expiryState,
-                        RejectionReason = status == VerificationStatus.REJECTED ? document?.RejectionReason : null,
-                        CanReplace = replacement is null && status is VerificationStatus.MISSING or VerificationStatus.REJECTED or VerificationStatus.EXPIRED or VerificationStatus.VERIFIED,
+                        RejectionReason = status == VerificationStatus.REJECTED
+                            ? document?.RejectionReason
+                            : null,
+                        CanReplace = replacement is null &&
+                            status is VerificationStatus.MISSING
+                                or VerificationStatus.REJECTED
+                                or VerificationStatus.EXPIRED
+                                or VerificationStatus.VERIFIED,
                         Replacement = replacement
                     };
-                }).ToList();
+                })
+                .ToList();
+        }
+        private static (int? Days, DocumentExpiryState State) GetExpiryInfo(DateOnly? expiresAt, bool requiresExpiryDate, DateOnly today)
+        {
+            if (!requiresExpiryDate || expiresAt is null)
+                return (null, DocumentExpiryState.NOT_APPLICABLE);
 
-            result.Vehicle ??= new VehicleVerificationDto { Status = VerificationStatus.MISSING };
-            result.Vehicle.RejectionReason = result.Vehicle.Status == VerificationStatus.REJECTED
-                ? result.Vehicle.RejectionReason
-                : null;
-            result.Vehicle.Photos = Enum.GetValues<VehiclePhotoType>()
-                .Where(type => type is VehiclePhotoType.FRONT or VehiclePhotoType.SIDE or VehiclePhotoType.REAR)
+            var days = expiresAt.Value.DayNumber - today.DayNumber;
+
+            var state = days switch
+            {
+                < 0 => DocumentExpiryState.EXPIRED,
+                <= 30 => DocumentExpiryState.EXPIRING_SOON,
+                _ => DocumentExpiryState.VALID
+            };
+
+            return (days, state);
+        }
+        private static VerificationStatus GetDocumentStatus(RequiredDocumentDto? document, DocumentExpiryState expiryState)
+        {
+            if (document is null)
+                return VerificationStatus.MISSING;
+
+            if (document.Status != VerificationStatus.REJECTED && expiryState == DocumentExpiryState.EXPIRED)
+                return VerificationStatus.EXPIRED;
+
+            return document.Status;
+        }
+        private static void NormalizeVehicle(CaptainVerificationDto result)
+        {
+            result.Vehicle ??= new VehicleVerificationDto
+            {
+                Status = VerificationStatus.MISSING
+            };
+
+            result.Vehicle.RejectionReason =
+                result.Vehicle.Status == VerificationStatus.REJECTED ? result.Vehicle.RejectionReason : null;
+
+            NormalizeVehiclePhotos(result.Vehicle);
+        }
+        private static void NormalizeVehiclePhotos(VehicleVerificationDto vehicle)
+        {
+            var photoTypes = new[]
+            {
+                VehiclePhotoType.FRONT,
+                VehiclePhotoType.SIDE,
+                VehiclePhotoType.REAR
+            };
+
+            vehicle.Photos = photoTypes
                 .Select(type =>
                 {
-                    var photo = result.Vehicle!.Photos.FirstOrDefault(existing => existing.Type == type);
+                    var photo = vehicle.Photos
+                        .FirstOrDefault(p => p.Type == type);
+
                     return new VehiclePhotoVerificationDto
                     {
                         Type = type,
                         Status = photo?.Status ?? VerificationStatus.MISSING,
-                        RejectionReason = photo?.Status == VerificationStatus.REJECTED ? photo.RejectionReason : null
+
+                        RejectionReason =
+                            photo?.Status == VerificationStatus.REJECTED
+                                ? photo.RejectionReason
+                                : null
                     };
                 })
                 .ToList();
-
-            var rejectedDocument = result.RequiredDocuments.FirstOrDefault(document => document.IsRequired && document.Status == VerificationStatus.REJECTED);
-            var rejectedPhoto = result.Vehicle.Photos.FirstOrDefault(photo => photo.Status == VerificationStatus.REJECTED);
-            if (result.Status != VerificationStatus.SUSPENDED &&
-                (rejectedDocument is not null || result.Vehicle.Status == VerificationStatus.REJECTED || rejectedPhoto is not null))
-            {
-                result.Status = VerificationStatus.REJECTED;
-            }
-
-            result.RejectionReason = result.Status == VerificationStatus.REJECTED
-                ? result.RejectionReason ?? rejectedDocument?.RejectionReason ?? result.Vehicle.RejectionReason ?? rejectedPhoto?.RejectionReason
-                : null;
-            result.SuspensionReason = result.Status == VerificationStatus.SUSPENDED ? result.SuspensionReason : null;
-
-            result.CanGoOnline = result.Status == VerificationStatus.VERIFIED &&
-                result.RequiredDocuments.Where(document => document.IsRequired).All(document =>
-                    document.Status == VerificationStatus.VERIFIED && document.ExpiryState != DocumentExpiryState.EXPIRED) &&
-                result.Vehicle.Status == VerificationStatus.VERIFIED &&
-                result.Vehicle.Photos.All(photo => photo.Status == VerificationStatus.VERIFIED);
-
-            return result;
         }
+        private static void NormalizeVerificationStatus(CaptainVerificationDto result)
+        {
+            result.SuspensionReason =
+                result.Status == VerificationStatus.SUSPENDED
+                    ? result.SuspensionReason
+                    : null;
 
+            if (result.Status == VerificationStatus.SUSPENDED)
+                return;
+
+            var rejectedDocument = result.RequiredDocuments
+                .FirstOrDefault(d =>
+                    d.IsRequired &&
+                    d.Status == VerificationStatus.REJECTED);
+
+            var rejectedPhoto = result.Vehicle!.Photos
+                .FirstOrDefault(p =>
+                    p.Status == VerificationStatus.REJECTED);
+
+            var isRejected =
+                rejectedDocument is not null ||
+                result.Vehicle.Status == VerificationStatus.REJECTED ||
+                rejectedPhoto is not null;
+
+            if (isRejected)
+                result.Status = VerificationStatus.REJECTED;
+
+            result.RejectionReason =
+                result.Status == VerificationStatus.REJECTED
+                    ? result.RejectionReason ??
+                      rejectedDocument?.RejectionReason ??
+                      result.Vehicle.RejectionReason ??
+                      rejectedPhoto?.RejectionReason
+                    : null;
+        }
+        private static bool CanCaptainGoOnline(CaptainVerificationDto result)
+        {
+            return result.Status == VerificationStatus.VERIFIED
+                && result.RequiredDocuments
+                    .Where(d => d.IsRequired)
+                    .All(d => d.Status == VerificationStatus.VERIFIED && d.ExpiryState != DocumentExpiryState.EXPIRED)
+                && result.Vehicle!.Status == VerificationStatus.VERIFIED
+                && result.Vehicle.Photos.All(p => p.Status == VerificationStatus.VERIFIED);
+        }
         private static bool IsVehicleDocument(CaptainDocumentType documentType) =>
             documentType is CaptainDocumentType.VEHICLE_REGISTRATION or CaptainDocumentType.VEHICLE_INSURANCE;
     }
