@@ -75,6 +75,7 @@ namespace Application.Features.Captains.Commands.UploadCaptainDocument
             newCaptainDocument.CaptainId = captain.Id;
             newCaptainDocument.VehicleId = captain.Vehicle.Id;
             newCaptainDocument.ReplacesDocumentId = currentDocument?.Id;
+            newCaptainDocument.SupersededAt = currentDocument is not null ? DateTime.UtcNow : null;
             newCaptainDocument.DocumentNumberEncrypted = request.DocumentNumber is not null ? DocumentNumberHelper.Hash(request.DocumentNumber, _options.SecretKey) : null;
             newCaptainDocument.DocumentNumberLast4 = request.DocumentNumber is not null ? DocumentNumberHelper.GetLast4(request.DocumentNumber) : null;
 

@@ -64,6 +64,7 @@ namespace Application.Features.Captains.Commands.UploadCaptainVehiclePhotos
             var newCaptainVehiclePhoto = _mapper.Map<CaptainVehiclePhoto>(request);
             newCaptainVehiclePhoto.VehicleId = captain.Vehicle.Id;
             newCaptainVehiclePhoto.ReplacesPhotoId = currentPhoto?.Id;
+            newCaptainVehiclePhoto.SupersededAt = currentPhoto is not null ? DateTime.UtcNow : null;
 
             await _captainVehiclePhotoRepository.CreateCaptainVehiclePhotoAsync(newCaptainVehiclePhoto, cancellationToken);
             await _unitOfWork.SaveAsync(cancellationToken);
