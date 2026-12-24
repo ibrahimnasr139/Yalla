@@ -62,7 +62,8 @@ namespace Application.Features.Captains.Commands.UploadCaptainDocument
 
             var hasOpenReplacement = previousDocuments
                 .Any(d => d.SupersededAt is null && (d.VerificationStatus == VerificationStatus.PENDING ||
-                    d.VerificationStatus == VerificationStatus.UNDER_REVIEW));
+                    d.VerificationStatus == VerificationStatus.UNDER_REVIEW) &&
+                    d.ExpiresAt > DateOnly.FromDateTime(DateTime.UtcNow));
             if (hasOpenReplacement)
                 return CaptainDocumentErrors.ReplacementAlreadyOpen;
 
