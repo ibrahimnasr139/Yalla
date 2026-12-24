@@ -37,7 +37,8 @@ namespace Application.Features.Captains.Dtos
 
             CreateMap<CaptainVehicle, VehicleVerificationDto>()
                 .ForMember(dest => dest.Status, opt => opt.MapFrom(src => src.VerificationStatus))
-                .ForMember(dest => dest.Photos, opt => opt.MapFrom(src => src.Photos));
+                 .ForMember(dest => dest.Photos, opt => opt.MapFrom(src => src.Photos.Where(p =>
+                    !src.Photos.Any(replacement => replacement.ReplacesPhotoId == p.Id))));
 
             CreateMap<CaptainVehiclePhoto, VehiclePhotoVerificationDto>()
                 .ForMember(dest => dest.Type, opt => opt.MapFrom(src => src.PhotoType))
