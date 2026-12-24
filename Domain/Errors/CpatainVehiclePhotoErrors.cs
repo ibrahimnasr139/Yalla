@@ -5,6 +5,6 @@ namespace Domain.Errors
     public static class CpatainVehiclePhotoErrors
     {
         public static Error ReplacementAlreadyOpen =>
-            new("CpatainVehiclePhoto.ReplacementAlreadyOpen", "يوجد طلب استبدال مفتوح بالفعل لهذا النوع من الصوره.", HttpStatusCode.BadRequest);
+            new("CpatainVehiclePhoto.ReplacementAlreadyOpen", "لقد قدمت طلبًا لاستبدال هذه الصورة بالفعل، والطلب قيد المراجعة حاليًا. يُرجى انتظار نتيجة المراجعة قبل تقديم طلب جديد.", HttpStatusCode.BadRequest);
     }
 }

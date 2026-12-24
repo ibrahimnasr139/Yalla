@@ -56,7 +56,7 @@ namespace Application.Features.Captains.Queries.GetVerificationStatus
 
                     var (daysUntilExpiry, expiryState) = GetExpiryInfo(document?.ExpiresAt, requirement.RequiresExpiryDate, today);
 
-                    var status = GetDocumentStatus(document, expiryState);
+                    var status = GetDocumentStatus(document);
 
                     var replacement = document?.Replacement;
 
@@ -103,19 +103,9 @@ namespace Application.Features.Captains.Queries.GetVerificationStatus
 
             return (days, state);
         }
-        private static VerificationStatus GetDocumentStatus(RequiredDocumentDto? document, DocumentExpiryState expiryState)
+        private static VerificationStatus GetDocumentStatus(RequiredDocumentDto? document)
         {
-            if (document is null)
-                return VerificationStatus.MISSING;
-
-            if (document.Status is VerificationStatus.PENDING or VerificationStatus.UNDER_REVIEW
-                or VerificationStatus.REJECTED or VerificationStatus.SUSPENDED)
-                return document.Status;
-
-            if (expiryState == DocumentExpiryState.EXPIRED)
-                return VerificationStatus.EXPIRED;
-
-            return document.Status;
+            return document?.Status ?? VerificationStatus.MISSING;
         }
         private static void NormalizeVehicle(CaptainVerificationDto result)
         {
