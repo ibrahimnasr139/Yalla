@@ -38,6 +38,7 @@ namespace Infrastructure.Persistence
         internal DbSet<OrderAttachment> OrderAttachments { get; set; }
         internal DbSet<Notification> Notifications { get; set; }
         internal DbSet<NotificationSetting> NotificationSettings { get; set; }
+        internal DbSet<OrderFinancial> OrderFinancials { get; set; }
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
         protected override void OnModelCreating(ModelBuilder builder)
         {

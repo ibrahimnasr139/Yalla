@@ -4,6 +4,7 @@ using Application.Features.Captains.Commands.UpdateCaptainProfile;
 using Application.Features.Captains.Commands.UploadCaptainDocument;
 using Application.Features.Captains.Commands.UploadCaptainVehiclePhotos;
 using Application.Features.Captains.Queries.GetCaptainProfile;
+using Application.Features.Captains.Queries.GetCaptainTodayStats;
 using Application.Features.Captains.Queries.GetCaptainVehicleDetails;
 using Application.Features.Captains.Queries.GetVerificationStatus;
 using MediatR;
@@ -84,6 +85,17 @@ namespace API.Controllers
             var result = await _mediator.Send(command, cancellationToken);
             return result.Match<IActionResult>(
                  success => Ok(new { Message = success }),
+                 error => StatusCode((int)error.StatusCode, new ErrorDto { Error = error.Message })
+            );
+        }
+
+
+        [HttpGet("today")]
+        public async Task<IActionResult> GetCaptainTodayStats(CancellationToken cancellationToken)
+        {
+            var result = await _mediator.Send(new GetCaptainTodayStatsQuery(), cancellationToken);
+            return result.Match<IActionResult>(
+                 success => Ok(success),
                  error => StatusCode((int)error.StatusCode, new ErrorDto { Error = error.Message })
             );
         }

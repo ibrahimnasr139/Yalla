@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261224155732_MakeFinancialRestrictionReasonNullable";
+    public override string LastMigrationId => "20261224163616_CreateOrderFinancialTable";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1222,6 +1222,49 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("OrderAttachments");
             });
 
+        modelBuilder.Entity("Domain.Entities.OrderFinancial", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<DateTime?>("CalculatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid>("CaptainId")
+                    .HasColumnType("uuid");
+
+                b.Property<int>("CaptainNetAmountPiastres")
+                    .HasColumnType("integer");
+
+                b.Property<int>("CommissionAmountPiastres")
+                    .HasColumnType("integer");
+
+                b.Property<int>("CommissionRateBasisPoints")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int>("GrossFarePiastres")
+                    .HasColumnType("integer");
+
+                b.Property<Guid>("OrderId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CaptainId");
+
+                b.HasIndex("OrderId")
+                    .IsUnique();
+
+                b.ToTable("OrderFinancials");
+            });
+
         modelBuilder.Entity("Domain.Entities.OrderOffer", b =>
             {
                 b.Property<Guid>("Id")
@@ -2175,6 +2218,25 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Order");
             });
 
+        modelBuilder.Entity("Domain.Entities.OrderFinancial", b =>
+            {
+                b.HasOne("Domain.Entities.Captain", "Captain")
+                    .WithMany("OrderFinancials")
+                    .HasForeignKey("CaptainId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("Domain.Entities.Order", "Order")
+                    .WithOne("OrderFinancial")
+                    .HasForeignKey("Domain.Entities.OrderFinancial", "OrderId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Captain");
+
+                b.Navigation("Order");
+            });
+
         modelBuilder.Entity("Domain.Entities.OrderOffer", b =>
             {
                 b.HasOne("Domain.Entities.Offer", "Offer")
@@ -2358,6 +2420,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.Navigation("Location");
 
+                b.Navigation("OrderFinancials");
+
                 b.Navigation("Vehicle")
                     .IsRequired();
             });
@@ -2442,6 +2506,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Notifications");
 
                 b.Navigation("OrderAttachments");
+
+                b.Navigation("OrderFinancial")
+                    .IsRequired();
 
                 b.Navigation("ParcelOrder");
 

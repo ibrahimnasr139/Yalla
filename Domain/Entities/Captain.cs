@@ -27,5 +27,6 @@ namespace Domain.Entities
         public CaptainLocation? Location { get; set; }
         public CaptainVehicle Vehicle { get; set; } = default!;
         public ICollection<CaptainDocument> Documents { get; set; } = [];
+        public ICollection<OrderFinancial> OrderFinancials { get; set; } = [];
     }
 }
