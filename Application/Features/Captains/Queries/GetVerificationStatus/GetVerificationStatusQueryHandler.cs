@@ -108,7 +108,11 @@ namespace Application.Features.Captains.Queries.GetVerificationStatus
             if (document is null)
                 return VerificationStatus.MISSING;
 
-            if (document.Status != VerificationStatus.REJECTED && expiryState == DocumentExpiryState.EXPIRED)
+            if (document.Status is VerificationStatus.PENDING or VerificationStatus.UNDER_REVIEW
+                or VerificationStatus.REJECTED or VerificationStatus.SUSPENDED)
+                return document.Status;
+
+            if (expiryState == DocumentExpiryState.EXPIRED)
                 return VerificationStatus.EXPIRED;
 
             return document.Status;

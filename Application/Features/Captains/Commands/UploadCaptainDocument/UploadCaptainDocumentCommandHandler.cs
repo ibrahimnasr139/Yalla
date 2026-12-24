@@ -61,9 +61,8 @@ namespace Application.Features.Captains.Commands.UploadCaptainDocument
             var previousDocuments = await _captainDocumentRepository.GetCaptainDocumentsByTypeAsync(captain.Id, request.DocumentType, cancellationToken);
 
             var hasOpenReplacement = previousDocuments
-                .Any(d => d.SupersededAt is null && (d.VerificationStatus == VerificationStatus.PENDING ||
-                    d.VerificationStatus == VerificationStatus.UNDER_REVIEW) &&
-                    d.ExpiresAt > DateOnly.FromDateTime(DateTime.UtcNow));
+                .Any(d => d.SupersededAt is null &&
+                    (d.VerificationStatus == VerificationStatus.PENDING || d.VerificationStatus == VerificationStatus.UNDER_REVIEW));
             if (hasOpenReplacement)
                 return CaptainDocumentErrors.ReplacementAlreadyOpen;
 
