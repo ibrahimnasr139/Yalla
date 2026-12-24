@@ -1,4 +1,5 @@
 using API.Extensions;
+using API.Hubs;
 using Application.Extensions;
 using Hangfire;
 using Infrastructure.Extensions;
@@ -57,5 +58,6 @@ app.UseHealthChecks("/health");
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
+app.MapHub<LocationHub>("/hubs/location");
 app.MapControllers();
 app.Run();
