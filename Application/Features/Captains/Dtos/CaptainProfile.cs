@@ -27,7 +27,8 @@ namespace Application.Features.Captains.Dtos
                 .ForMember(dest => dest.Status, opt => opt.MapFrom(src => src.VerificationStatus))
                 .ForMember(dest => dest.CanGoOnline, opt => opt.MapFrom(src => src.IsVerified))
                 .ForMember(dest => dest.FinancialRestriction, opt => opt.MapFrom(src => src.FinancialRestrictionReason))
-                .ForMember(dest => dest.RequiredDocuments, opt => opt.MapFrom(src => src.Documents))
+                .ForMember(dest => dest.RequiredDocuments, opt => opt.MapFrom(src => src.Documents.Where(d =>
+                    !src.Documents.Any(replacement => replacement.ReplacesDocumentId == d.Id))))
                 .ForMember(dest => dest.Vehicle, opt => opt.MapFrom(src => src.Vehicle));
 
             CreateMap<CaptainDocument, RequiredDocumentDto>()

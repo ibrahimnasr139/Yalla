@@ -78,10 +78,8 @@ namespace Application.Features.Captains.Queries.GetVerificationStatus
                             ? document?.RejectionReason
                             : null,
                         CanReplace = replacement is null &&
-                            status is VerificationStatus.MISSING
-                                or VerificationStatus.REJECTED
-                                or VerificationStatus.EXPIRED
-                                or VerificationStatus.VERIFIED,
+                            status is (VerificationStatus.MISSING or VerificationStatus.REJECTED or
+                                VerificationStatus.EXPIRED or VerificationStatus.VERIFIED),
                         Replacement = replacement
                     };
                 })
