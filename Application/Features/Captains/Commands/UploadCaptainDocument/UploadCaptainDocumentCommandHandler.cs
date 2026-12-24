@@ -67,7 +67,8 @@ namespace Application.Features.Captains.Commands.UploadCaptainDocument
                 return CaptainDocumentErrors.ReplacementAlreadyOpen;
 
             var currentDocument = previousDocuments
-                .Where(d => d.VerificationStatus == VerificationStatus.VERIFIED && d.SupersededAt is null)
+                .Where(d => (d.VerificationStatus == VerificationStatus.VERIFIED ||
+                    d.VerificationStatus == VerificationStatus.REJECTED) && d.SupersededAt is null)
                 .OrderByDescending(d => d.SubmittedAt)
                 .FirstOrDefault();
 

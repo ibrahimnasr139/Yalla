@@ -57,7 +57,8 @@ namespace Application.Features.Captains.Commands.UploadCaptainVehiclePhotos
                 return CpatainVehiclePhotoErrors.ReplacementAlreadyOpen;
 
             var currentPhoto = previousphotos
-                .Where(d => d.VerificationStatus == VerificationStatus.VERIFIED && d.SupersededAt is null)
+              .Where(d => (d.VerificationStatus == VerificationStatus.VERIFIED ||
+                    d.VerificationStatus == VerificationStatus.REJECTED) && d.SupersededAt is null)
                 .OrderByDescending(d => d.CreatedAt)
                 .FirstOrDefault();
 
