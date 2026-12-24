@@ -8,6 +8,6 @@
         public VehicleVerificationDto? Vehicle { get; set; }
         public string? RejectionReason { get; set; }
         public string? SuspensionReason { get; set; }
-        public FinancialRestrictionReason FinancialRestriction { get; set; }
+        public FinancialRestrictionReason? FinancialRestriction { get; set; }
     }
 }

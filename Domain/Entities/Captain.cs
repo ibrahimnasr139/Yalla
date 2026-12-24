@@ -15,7 +15,7 @@ namespace Domain.Entities
         public string? SuspensionReason { get; set; }
         public VerificationStatus VerificationStatus { get; set; }
         public AvailabilityStatus AvailabilityStatus { get; set; }
-        public FinancialRestrictionReason FinancialRestrictionReason { get; set; }
+        public FinancialRestrictionReason? FinancialRestrictionReason { get; set; } = null;
         public DateTime? FinancialRestrictedAt { get; set; }
         public DateTime? AvailabilityChangedAt { get; set; }
         public DateTime? VerifiedAt { get; set; }
