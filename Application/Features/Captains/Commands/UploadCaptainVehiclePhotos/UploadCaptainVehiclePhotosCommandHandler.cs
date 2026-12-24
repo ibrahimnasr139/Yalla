@@ -41,8 +41,11 @@ namespace Application.Features.Captains.Commands.UploadCaptainVehiclePhotos
             if (captain is null)
                 return CaptainErrors.CaptainNotFound;
 
+            if (!captain.IsVerified)
+                return CaptainErrors.CaptainNotVerified;
+
             if (captain.Vehicle is null)
-                return CaptainErrors.VehicleNotFound;
+                return CpatainVehicleErrors.VehicleNotFound;
 
             var file = await _fileUploadRepository.GetFileByIdAsync(request.FileId, userId, cancellationToken);
             if (file is null)

@@ -7,7 +7,7 @@ namespace Domain.Errors
         public static Error CaptainNotFound =>
             new("Captain.UserNotFound", "الكابتن غير موجود.", HttpStatusCode.NotFound);
 
-        public static Error VehicleNotFound =>
-            new("Captain.VehicleNotFound", "المركبة غير موجودة.", HttpStatusCode.NotFound);
+        public static Error CaptainNotVerified =>
+            new("Captain.CaptainNotVerified", "الكابتن غير موثق.", HttpStatusCode.BadRequest);
     }
 }

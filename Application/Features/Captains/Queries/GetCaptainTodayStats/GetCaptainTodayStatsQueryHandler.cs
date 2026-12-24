@@ -35,6 +35,9 @@ namespace Application.Features.Captains.Queries.GetCaptainTodayStats
             if (captain is null)
                 return CaptainErrors.CaptainNotFound;
 
+            if (!captain.IsVerified)
+                return CaptainErrors.CaptainNotVerified;
+
             return await _orderFinancialRepository.GetCaptainTodayStatsAsync(captain.Id, cancellationToken);
         }
     }

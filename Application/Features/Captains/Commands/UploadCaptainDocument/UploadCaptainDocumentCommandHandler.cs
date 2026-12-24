@@ -47,8 +47,11 @@ namespace Application.Features.Captains.Commands.UploadCaptainDocument
             if (captain is null)
                 return CaptainErrors.CaptainNotFound;
 
+            if (!captain.IsVerified)
+                return CaptainErrors.CaptainNotVerified;
+
             if (captain.Vehicle is null)
-                return CaptainErrors.VehicleNotFound;
+                return CpatainVehicleErrors.VehicleNotFound;
 
             var fileIds = request.Files.Select(file => file.FileId).ToList();
             if (fileIds.Distinct().Count() != fileIds.Count)
