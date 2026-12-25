@@ -9,13 +9,6 @@ namespace Domain.Entities
         public Order Order { get; set; } = default!;
         public string StoreNameSnapshot { get; set; } = string.Empty;
         public string? StorePhoneSnapshot { get; set; }
-        public double PickupLatitude { get; set; }
-        public double PickupLongitude { get; set; }
-        public string DestinationLabel { get; set; } = string.Empty;
-        public double DestinationLatitude { get; set; }
-        public double DestinationLongitude { get; set; }
-        public int EstimatedDistanceMeters { get; set; }
-        public int EstimatedDurationSeconds { get; set; }
         public string? CustomerInstructions { get; set; }
         public int? ItemsSubtotalPiastres { get; set; }
         public int? ActualReceiptAmountPiastres { get; set; }

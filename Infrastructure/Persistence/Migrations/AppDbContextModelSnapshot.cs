@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261224163616_CreateOrderFinancialTable";
+    public override string LastMigrationId => "20261225175609_UpdateOrderTableAgain";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1149,6 +1149,22 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTime>("CreatedAt")
                     .HasColumnType("timestamp with time zone");
 
+                b.Property<string>("DestinationLabel")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<double>("DestinationLatitude")
+                    .HasColumnType("double precision");
+
+                b.Property<double>("DestinationLongitude")
+                    .HasColumnType("double precision");
+
+                b.Property<int>("EstimatedDistanceMeters")
+                    .HasColumnType("integer");
+
+                b.Property<int>("EstimatedDurationSeconds")
+                    .HasColumnType("integer");
+
                 b.Property<DateTime?>("ExpiresAt")
                     .HasColumnType("timestamp with time zone");
 
@@ -1166,6 +1182,16 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<Guid>("PassengerId")
                     .HasColumnType("uuid");
+
+                b.Property<string>("PickupLabel")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<double>("PickupLatitude")
+                    .HasColumnType("double precision");
+
+                b.Property<double>("PickupLongitude")
+                    .HasColumnType("double precision");
 
                 b.Property<int>("ServiceType")
                     .HasColumnType("integer");
@@ -1220,6 +1246,63 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("OrderId");
 
                 b.ToTable("OrderAttachments");
+            });
+
+        modelBuilder.Entity("Domain.Entities.OrderCaptainOffer", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<int?>("CaptainCounterFarePiastres")
+                    .HasColumnType("integer");
+
+                b.Property<Guid>("CaptainId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("CaptainMessage")
+                    .HasColumnType("text");
+
+                b.Property<DateTime?>("CaptainRespondedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int?>("CounterOfferStatus")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int>("DispatchRound")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime>("ExpiresAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid>("OrderId")
+                    .HasColumnType("uuid");
+
+                b.Property<int>("PassengerOfferedFarePiastres")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime?>("PassengerRespondedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTime>("SentAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int>("Status")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CaptainId");
+
+                b.HasIndex("OrderId");
+
+                b.ToTable("OrderCaptainOffers");
             });
 
         modelBuilder.Entity("Domain.Entities.OrderFinancial", b =>
@@ -1382,16 +1465,6 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("DeliveryNotes")
                     .HasColumnType("text");
 
-                b.Property<string>("DestinationLabel")
-                    .IsRequired()
-                    .HasColumnType("text");
-
-                b.Property<double>("DestinationLatitude")
-                    .HasColumnType("double precision");
-
-                b.Property<double>("DestinationLongitude")
-                    .HasColumnType("double precision");
-
                 b.Property<bool>("IsFragile")
                     .HasColumnType("boolean");
 
@@ -1407,16 +1480,6 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<int>("PaidBy")
                     .HasColumnType("integer");
-
-                b.Property<string>("PickupLabel")
-                    .IsRequired()
-                    .HasColumnType("text");
-
-                b.Property<double>("PickupLatitude")
-                    .HasColumnType("double precision");
-
-                b.Property<double>("PickupLongitude")
-                    .HasColumnType("double precision");
 
                 b.Property<int>("Quantity")
                     .HasColumnType("integer");
@@ -1524,37 +1587,11 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTime>("CreatedAt")
                     .HasColumnType("timestamp with time zone");
 
-                b.Property<string>("DestinationAddress")
-                    .IsRequired()
-                    .HasColumnType("text");
-
-                b.Property<double>("DestinationLatitude")
-                    .HasColumnType("double precision");
-
-                b.Property<double>("DestinationLongitude")
-                    .HasColumnType("double precision");
-
-                b.Property<int>("EstimatedDistanceMeters")
-                    .HasColumnType("integer");
-
-                b.Property<int>("EstimatedDurationSeconds")
-                    .HasColumnType("integer");
-
                 b.Property<string>("PassengerNote")
                     .HasColumnType("text");
 
                 b.Property<int>("PassengerOfferedFarePiastres")
                     .HasColumnType("integer");
-
-                b.Property<string>("PickupAddress")
-                    .IsRequired()
-                    .HasColumnType("text");
-
-                b.Property<double>("PickupLatitude")
-                    .HasColumnType("double precision");
-
-                b.Property<double>("PickupLongitude")
-                    .HasColumnType("double precision");
 
                 b.Property<DateTime?>("UpdatedAt")
                     .HasColumnType("timestamp with time zone");
@@ -1662,30 +1699,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("CustomerInstructions")
                     .HasColumnType("text");
 
-                b.Property<string>("DestinationLabel")
-                    .IsRequired()
-                    .HasColumnType("text");
-
-                b.Property<double>("DestinationLatitude")
-                    .HasColumnType("double precision");
-
-                b.Property<double>("DestinationLongitude")
-                    .HasColumnType("double precision");
-
-                b.Property<int>("EstimatedDistanceMeters")
-                    .HasColumnType("integer");
-
-                b.Property<int>("EstimatedDurationSeconds")
-                    .HasColumnType("integer");
-
                 b.Property<int?>("ItemsSubtotalPiastres")
                     .HasColumnType("integer");
-
-                b.Property<double>("PickupLatitude")
-                    .HasColumnType("double precision");
-
-                b.Property<double>("PickupLongitude")
-                    .HasColumnType("double precision");
 
                 b.Property<int>("ReceiptStatus")
                     .HasColumnType("integer");
@@ -2218,6 +2233,25 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Order");
             });
 
+        modelBuilder.Entity("Domain.Entities.OrderCaptainOffer", b =>
+            {
+                b.HasOne("Domain.Entities.Captain", "Captain")
+                    .WithMany("OrderCaptainOffers")
+                    .HasForeignKey("CaptainId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("Domain.Entities.Order", "Order")
+                    .WithMany("OrderCaptainOffers")
+                    .HasForeignKey("OrderId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Captain");
+
+                b.Navigation("Order");
+            });
+
         modelBuilder.Entity("Domain.Entities.OrderFinancial", b =>
             {
                 b.HasOne("Domain.Entities.Captain", "Captain")
@@ -2420,6 +2454,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.Navigation("Location");
 
+                b.Navigation("OrderCaptainOffers");
+
                 b.Navigation("OrderFinancials");
 
                 b.Navigation("Vehicle")
@@ -2506,6 +2542,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Notifications");
 
                 b.Navigation("OrderAttachments");
+
+                b.Navigation("OrderCaptainOffers");
 
                 b.Navigation("OrderFinancial")
                     .IsRequired();

@@ -88,6 +88,8 @@ namespace Application.Features.Orders.Commands.CreateParcelOrder
 
             var order = _mapper.Map<Order>(request);
             order.PassengerId = passenger.Id;
+            order.EstimatedDistanceMeters = routeData.DistanceMeters;
+            order.EstimatedDurationSeconds = durationSeconds;
 
             var parcelOrder = _mapper.Map<ParcelOrder>(request);
             parcelOrder.OrderId = order.Id;

@@ -7,12 +7,6 @@ namespace Domain.Entities
     {
         public Guid OrderId { get; set; }
         public Order Order { get; set; } = default!;
-        public string PickupLabel { get; set; } = string.Empty;
-        public double PickupLatitude { get; set; }
-        public double PickupLongitude { get; set; }
-        public string DestinationLabel { get; set; } = string.Empty;
-        public double DestinationLatitude { get; set; }
-        public double DestinationLongitude { get; set; }
         public string SenderName { get; set; } = string.Empty;
         public string SenderPhone { get; set; } = string.Empty;
         public string ReceiverName { get; set; } = string.Empty;

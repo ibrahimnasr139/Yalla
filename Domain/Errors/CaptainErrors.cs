@@ -12,5 +12,8 @@ namespace Domain.Errors
 
         public static Error CaptainNotOnline =>
             new("Captain.CaptainNotOnline", "الكابتن غير متاح.", HttpStatusCode.BadRequest);
+
+        public static Error CaptainLocationNotFound =>
+            new("Captain.CaptainLocationNotFound", "موقع الكابتن غير موجود.", HttpStatusCode.NotFound);
     }
 }

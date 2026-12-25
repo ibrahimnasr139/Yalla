@@ -48,14 +48,14 @@ namespace Infrastructure.Repositories
                     {
                         ServiceType.PARCEL => o.ParcelOrder!.ReceiverName,
                         ServiceType.STORE_DELIVERY => o.StoreDeliveryOrder?.StoreNameSnapshot ?? "Unknown",
-                        ServiceType.RIDE => o.RideOrder?.DestinationAddress ?? "Unknown",
+                        ServiceType.RIDE => o.DestinationLabel ?? "Unknown",
                         _ => "Unknown"
                     },
                     Subtitle = o.ServiceType switch
                     {
-                        ServiceType.PARCEL => o.ParcelOrder!.PickupLabel,
+                        ServiceType.PARCEL => o.PickupLabel,
                         ServiceType.STORE_DELIVERY => $"{o.StoreDeliveryOrder?.DeliveryItems.Count ?? 0} items",
-                        ServiceType.RIDE => o.RideOrder?.PickupAddress ?? "Unknown",
+                        ServiceType.RIDE => o.PickupLabel ?? "Unknown",
                         _ => "Unknown"
                     },
                     TotalPiastres = o.Payments.Sum(p => p.AmountPiastres),

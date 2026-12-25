@@ -144,6 +144,8 @@ namespace Application.Features.Orders.Commands.CreateStoreOrder
 
             var order = _mapper.Map<Order>(request);
             order.PassengerId = passenger.Id;
+            order.EstimatedDistanceMeters = routeData.DistanceMeters;
+            order.EstimatedDurationSeconds = durationSeconds;
 
             var storeDeliveryOrder = _mapper.Map<StoreDeliveryOrder>(request);
             storeDeliveryOrder.OrderId = order.Id;
@@ -151,8 +153,6 @@ namespace Application.Features.Orders.Commands.CreateStoreOrder
             storeDeliveryOrder.CartId = cart?.Id;
             storeDeliveryOrder.StoreNameSnapshot = store?.Name ?? request.Pickup.Label;
             storeDeliveryOrder.StorePhoneSnapshot = store?.Phone;
-            storeDeliveryOrder.EstimatedDistanceMeters = routeData.DistanceMeters;
-            storeDeliveryOrder.EstimatedDurationSeconds = durationSeconds;
             storeDeliveryOrder.Source = isMenuOrder ? SourceType.MENU : SourceType.FREE_TEXT;
             storeDeliveryOrder.DeliveryItems = deliveryItems;
 

@@ -7,6 +7,7 @@ using Application.Features.Captains.Commands.UploadCaptainVehiclePhotos;
 using Application.Features.Captains.Queries.GetCaptainProfile;
 using Application.Features.Captains.Queries.GetCaptainTodayStats;
 using Application.Features.Captains.Queries.GetCaptainVehicleDetails;
+using Application.Features.Captains.Queries.GetOpenOffers;
 using Application.Features.Captains.Queries.GetVerificationStatus;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -106,6 +107,17 @@ namespace API.Controllers
         public async Task<IActionResult> UpdateCaptainAvailability([FromBody] UpdateCaptainAvailabilityCommand command, CancellationToken cancellationToken)
         {
             var result = await _mediator.Send(command, cancellationToken);
+            return result.Match<IActionResult>(
+                 success => Ok(success),
+                 error => StatusCode((int)error.StatusCode, new ErrorDto { Error = error.Message })
+            );
+        }
+
+
+        [HttpGet("offers/open")]
+        public async Task<IActionResult> GetOpenOffers(CancellationToken cancellationToken)
+        {
+            var result = await _mediator.Send(new GetOpenOffersQuery(), cancellationToken);
             return result.Match<IActionResult>(
                  success => Ok(success),
                  error => StatusCode((int)error.StatusCode, new ErrorDto { Error = error.Message })
