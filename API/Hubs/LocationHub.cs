@@ -11,51 +11,11 @@ namespace API.Hubs
     public sealed class LocationHub : Hub
     {
         private readonly ISender _sender;
-        private readonly ILogger<LocationHub> _logger;
-
-        public LocationHub(ISender sender, ILogger<LocationHub> logger)
+        public LocationHub(ISender sender)
         {
             _sender = sender;
-            _logger = logger;
         }
 
-        public override async Task OnConnectedAsync()
-        {
-            var userId = Context.UserIdentifier;
-            var connectionId = Context.ConnectionId;
-
-            _logger.LogWarning(
-                "SignalR connection established. UserId: {UserId}, ConnectionId: {ConnectionId}, IsAuthenticated: {IsAuthenticated}",
-                userId,
-                connectionId,
-                Context.User?.Identity?.IsAuthenticated);
-
-            await base.OnConnectedAsync();
-        }
-
-        public override async Task OnDisconnectedAsync(Exception? exception)
-        {
-            var userId = Context.UserIdentifier;
-            var connectionId = Context.ConnectionId;
-
-            if (exception is not null)
-            {
-                _logger.LogWarning(
-                    exception,
-                    "SignalR connection disconnected unexpectedly. UserId: {UserId}, ConnectionId: {ConnectionId}",
-                    userId,
-                    connectionId);
-            }
-            else
-            {
-                _logger.LogWarning(
-                    "SignalR connection disconnected. UserId: {UserId}, ConnectionId: {ConnectionId}",
-                    userId,
-                    connectionId);
-            }
-
-            await base.OnDisconnectedAsync(exception);
-        }
         [Authorize(Roles = RoleConstants.CAPTAIN)]
         public async Task<HubResponse<Unit>> LocationUpdate(double latitude, double longitude, double heading, double? speed)
         {
