@@ -59,5 +59,6 @@ app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapHub<LocationHub>("/hubs/location");
+app.MapHub<OrderHub>("/hubs/order");
 app.MapControllers();
 app.Run();
