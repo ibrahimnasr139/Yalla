@@ -1,6 +1,7 @@
 ﻿using Application.Features.Captains.Dtos;
 using AutoMapper;
 using AutoMapper.QueryableExtensions;
+using Domain.Enums;
 
 namespace Infrastructure.Repositories
 {
@@ -41,6 +42,21 @@ namespace Infrastructure.Repositories
                 .ProjectTo<CaptainVerificationDto>(_mapper.ConfigurationProvider)
                 .FirstOrDefaultAsync(cancellationToken);
             return result!;
+        }
+        public async Task<IReadOnlyCollection<Guid>> GetEligibleCaptainIdsAsync(IReadOnlyCollection<Guid> captainIds, CancellationToken cancellationToken)
+        {
+            if (captainIds.Count == 0)
+                return [];
+
+            return await _context.Captains
+                .Where(c => captainIds.Contains(c.Id))
+                .Where(c => c.User.IsActive && c.IsVerified &&
+                    c.AvailabilityStatus == AvailabilityStatus.ONLINE &&
+                    c.Vehicle.VerificationStatus == VerificationStatus.VERIFIED &&
+                    !c.OrderCaptainOffers.Any(o => o.Status == CaptainOfferStatus.WAITING
+                    || o.Status == CaptainOfferStatus.ACCEPTED))
+                .Select(c => c.Id)
+                .ToListAsync(cancellationToken);
         }
     }
 }

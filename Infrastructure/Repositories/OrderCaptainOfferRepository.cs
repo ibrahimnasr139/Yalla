@@ -12,6 +12,22 @@ namespace Infrastructure.Repositories
         {
             _context = context;
         }
+        public async Task CreateOrderCaptainOffersAsync(IEnumerable<OrderCaptainOffer> offers, CancellationToken cancellationToken)
+        {
+            await _context.OrderCaptainOffers.AddRangeAsync(offers, cancellationToken);
+        }
+        public async Task<int> GetLastDispatchRoundAsync(Guid orderId, CancellationToken cancellationToken)
+        {
+            var lastDispatchRound = await _context.OrderCaptainOffers
+                .Where(o => o.OrderId == orderId)
+                .MaxAsync(o => (int?)o.DispatchRound, cancellationToken);
+            return lastDispatchRound ?? 0;
+        }
+        public async Task<bool> CaptainHasOrderOffer(Guid captainId, CancellationToken cancellationToken)
+        {
+            return await _context.OrderCaptainOffers
+                .AnyAsync(o => o.CaptainId == captainId && o.Status == CaptainOfferStatus.WAITING, cancellationToken);
+        }
         public async Task<List<OpenOfferDto>> GetOpenOffersByCaptainIdAsync(Guid captainId, CancellationToken cancellationToken)
         {
             var openOffers = await _context.OrderCaptainOffers

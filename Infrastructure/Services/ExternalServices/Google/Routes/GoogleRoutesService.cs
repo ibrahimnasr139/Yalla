@@ -78,6 +78,61 @@ namespace Infrastructure.Services.ExternalServices.Google.Routes
             var result = await response.Content.ReadFromJsonAsync<List<RouteMatrixElementResponse>>(JsonOptions, cancellationToken);
             return result ?? [];
         }
+        public async Task<IReadOnlyList<RouteMatrixElementResponse>> ComputeRouteMatrixAsync(RouteMatrixMultipleOriginsRequest request, CancellationToken cancellationToken)
+        {
+            ValidateMultipleOriginsRequest(request);
+
+            using var httpRequest = new HttpRequestMessage(HttpMethod.Post, ComputeRouteMatrixEndpoint);
+
+            httpRequest.Headers.Add("X-Goog-Api-Key", _options.ApiKey);
+            httpRequest.Headers.Add("X-Goog-FieldMask", FieldMask);
+
+            httpRequest.Content = JsonContent.Create(
+                new
+                {
+                    origins = request.Origins.Select(origin => new
+                    {
+                        waypoint = new
+                        {
+                            location = new
+                            {
+                                latLng = new
+                                {
+                                    latitude = origin.Latitude,
+                                    longitude = origin.Longitude
+                                }
+                            }
+                        }
+                    }),
+
+                    destinations = request.Destinations.Select(destination => new
+                    {
+                        waypoint = new
+                        {
+                            location = new
+                            {
+                                latLng = new
+                                {
+                                    latitude = destination.Latitude,
+                                    longitude = destination.Longitude
+                                }
+                            }
+                        }
+                    }),
+
+                    travelMode = request.TravelMode,
+                    routingPreference = request.RoutingPreference
+                },
+                options: JsonOptions);
+
+            using var response = await _httpClient.SendAsync(httpRequest, cancellationToken);
+
+            response.EnsureSuccessStatusCode();
+
+            var result = await response.Content.ReadFromJsonAsync<List<RouteMatrixElementResponse>>(JsonOptions, cancellationToken);
+
+            return result ?? [];
+        }
         public async Task<ComputeRouteResponse> ComputeRouteAsync(ComputeRouteRequest request, CancellationToken cancellationToken)
         {
             ValidateComputeRouteRequest(request);
@@ -170,5 +225,35 @@ namespace Infrastructure.Services.ExternalServices.Google.Routes
             if (string.IsNullOrWhiteSpace(request.RoutingPreference))
                 throw new ArgumentException("يجب تحديد طريقة حساب الطريق.", nameof(request.RoutingPreference));
         }
+        private static void ValidateMultipleOriginsRequest(RouteMatrixMultipleOriginsRequest request)
+        {
+            ArgumentNullException.ThrowIfNull(request);
+            ArgumentNullException.ThrowIfNull(request.Origins);
+            ArgumentNullException.ThrowIfNull(request.Destinations);
+
+            if (request.Origins.Count == 0)
+                throw new ArgumentException("يجب إرسال Origin واحد على الأقل.", nameof(request.Origins));
+
+            if (request.Destinations.Count == 0)
+                throw new ArgumentException("يجب إرسال Destination واحدة على الأقل.", nameof(request.Destinations));
+
+            var totalElements = (long)request.Origins.Count * request.Destinations.Count;
+
+            if (totalElements > MaxRouteElements)
+                throw new ArgumentOutOfRangeException(nameof(request), "عدد عناصر Route Matrix يتجاوز الحد المسموح به.");
+
+            foreach (var origin in request.Origins)
+                ValidateLocation(origin);
+
+            foreach (var destination in request.Destinations)
+                ValidateLocation(destination);
+
+            if (string.IsNullOrWhiteSpace(request.TravelMode))
+                throw new ArgumentException("يجب تحديد وسيلة الانتقال.", nameof(request.TravelMode));
+
+            if (string.IsNullOrWhiteSpace(request.RoutingPreference))
+                throw new ArgumentException("يجب تحديد طريقة حساب الطريق.", nameof(request.RoutingPreference));
+        }
+
     }
 }

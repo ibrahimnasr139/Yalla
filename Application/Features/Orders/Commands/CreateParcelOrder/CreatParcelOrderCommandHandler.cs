@@ -2,7 +2,9 @@
 using Application.Contracts.ExternalServices.Google.Routes;
 using Application.Contracts.ExternalServices.Google.Routes.Dtos.ComputeRoute;
 using Application.Contracts.ExternalServices.Google.Routes.Dtos.ComputeRouteMatrix;
+using Application.Contracts.Geographic;
 using Application.Contracts.Repositories;
+using Application.Features.Captains.Dtos;
 using Application.Helpers;
 using Microsoft.AspNetCore.Identity;
 
@@ -10,12 +12,17 @@ namespace Application.Features.Orders.Commands.CreateParcelOrder
 {
     internal sealed class CreatParcelOrderCommandHandler : IRequestHandler<CreatParcelOrderCommand, OneOf<Guid, Error>>
     {
+        public const double searchRadiusMeters = 10_000;
+        private readonly ICaptainLocationIndexService _captainLocationIndexService;
+        private readonly IOrderCaptainOfferRepository _orderCaptainOfferRepository;
         private readonly IOrderPaymentRepository _orderPaymentRepository;
         private readonly IParcelOrderRepository _parcelOrderRepository;
         private readonly IDeliveryFeeCalculator _deliveryFeeCalculator;
         private readonly IPassengerRepository _passengerRepository;
         private readonly IGoogleRoutesService _googleRoutesService;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly ICaptainRepository _captainRepository;
+        private readonly IH3SearchService _h3SearchService;
         private readonly IOrderRepository _orderRepository;
         private readonly ICurrentUser _currentUser;
         private readonly IUnitOfWork _unitOfWork;
@@ -23,14 +30,20 @@ namespace Application.Features.Orders.Commands.CreateParcelOrder
         public CreatParcelOrderCommandHandler(ICurrentUser currentUser, UserManager<ApplicationUser> userManager,
             IOrderRepository orderRepository, IParcelOrderRepository parcelOrderRepository, IUnitOfWork unitOfWork,
             IPassengerRepository passengerRepository, IOrderPaymentRepository orderPaymentRepository, IMapper mapper,
-            IDeliveryFeeCalculator deliveryFeeCalculator, IGoogleRoutesService googleRoutesService)
+            IDeliveryFeeCalculator deliveryFeeCalculator, IGoogleRoutesService googleRoutesService,
+            IH3SearchService h3SearchService, IOrderCaptainOfferRepository orderCaptainOfferRepository,
+            ICaptainLocationIndexService captainLocationIndexService, ICaptainRepository captainRepository)
         {
+            _captainLocationIndexService = captainLocationIndexService;
+            _orderCaptainOfferRepository = orderCaptainOfferRepository;
             _orderPaymentRepository = orderPaymentRepository;
             _parcelOrderRepository = parcelOrderRepository;
             _deliveryFeeCalculator = deliveryFeeCalculator;
             _passengerRepository = passengerRepository;
             _googleRoutesService = googleRoutesService;
+            _captainRepository = captainRepository;
             _orderRepository = orderRepository;
+            _h3SearchService = h3SearchService;
             _currentUser = currentUser;
             _userManager = userManager;
             _unitOfWork = unitOfWork;
@@ -61,6 +74,8 @@ namespace Application.Features.Orders.Commands.CreateParcelOrder
 
             if (!ValidLocationHelper.IsValidLocation(request.Destination.Location.Latitude, request.Destination.Location.Longitude))
                 return OrderErrors.InvalidDestinationLocation;
+
+            var searchCells = _h3SearchService.GetCellsCoveringRadius(request.Pickup.Location.Latitude, request.Pickup.Location.Longitude, searchRadiusMeters, 9);
 
             var existingOrder = await _orderRepository.GetOrderByIdempotencyKeyAsync(passenger.Id, request.IdempotencyKey, cancellationToken);
             if (existingOrder is not null)
@@ -115,7 +130,90 @@ namespace Application.Features.Orders.Commands.CreateParcelOrder
                 await _unitOfWork.RollbackTransactionAsync(cancellationToken);
                 throw;
             }
+            var captainIds = await _captainLocationIndexService.GetCaptainIdsByCellsAsync(searchCells, cancellationToken);
+            var eligibleCaptainIds = await _captainRepository.GetEligibleCaptainIdsAsync(captainIds, cancellationToken);
+            var locations = await _captainLocationIndexService.GetCaptainLocationsAsync(eligibleCaptainIds, cancellationToken);
 
+            var nearbyCaptains = locations
+                .Where(location => HaversineDistanceHelper.CalculateDistanceMeters
+                (
+                    request.Pickup.Location.Latitude,
+                    request.Pickup.Location.Longitude,
+                    location.Latitude,
+                    location.Longitude
+                ) <= searchRadiusMeters).ToArray();
+
+            var bestCaptains = Array.Empty<(CaptainLocationDto Captain, int DistanceMeters, int DurationSeconds)>();
+            if (nearbyCaptains.Length > 0)
+            {
+                var origins = nearbyCaptains
+                    .Select(captain => new RouteLocation(captain.Latitude, captain.Longitude)).ToArray();
+
+                var matrixRequest = new RouteMatrixMultipleOriginsRequest
+                {
+                    Origins = origins,
+                    Destinations =
+                    [
+                        new RouteLocation( request.Pickup.Location.Latitude, request.Pickup.Location.Longitude)
+                    ]
+                };
+
+                var matrixResults = await _googleRoutesService.ComputeRouteMatrixAsync(matrixRequest, cancellationToken);
+                var rankedCaptains = new List<(CaptainLocationDto Captain, int DistanceMeters, int DurationSeconds)>();
+
+                foreach (var result in matrixResults)
+                {
+                    if (result.OriginIndex < 0 || result.OriginIndex >= nearbyCaptains.Length)
+                        continue;
+
+                    if (result.DestinationIndex != 0)
+                        continue;
+
+                    if (result.Status?.Code != 0)
+                        continue;
+
+                    if (result.Condition != "ROUTE_EXISTS")
+                        continue;
+
+                    if (result.DistanceMeters is null || string.IsNullOrWhiteSpace(result.Duration))
+                        continue;
+
+                    if (!GoogleDurationHelper.TryParse(result.Duration, out var captainDurationSeconds))
+                        continue;
+
+                    var captain = nearbyCaptains[result.OriginIndex];
+
+                    rankedCaptains.Add((captain, result.DistanceMeters.Value, captainDurationSeconds));
+                }
+
+                bestCaptains = rankedCaptains
+                    .OrderBy(c => c.DurationSeconds)
+                    .ThenBy(c => c.DistanceMeters)
+                    .Take(3)
+                    .ToArray();
+            }
+            if (bestCaptains.Length > 0)
+            {
+                var orderCaptainOffers = bestCaptains
+                    .Select(captain => new OrderCaptainOffer
+                    {
+                        OrderId = order.Id,
+                        CaptainId = captain.Captain.CaptainId,
+                        PassengerOfferedFarePiastres = _deliveryFeeCalculator.Calculate(routeData.DistanceMeters),
+                    }).ToList();
+
+                await _unitOfWork.BeginTransactionAsync(cancellationToken);
+                try
+                {
+                    await _orderCaptainOfferRepository.CreateOrderCaptainOffersAsync(orderCaptainOffers, cancellationToken);
+                    await _unitOfWork.CommitTransactionAsync(cancellationToken);
+                }
+                catch
+                {
+                    await _unitOfWork.RollbackTransactionAsync(cancellationToken);
+                    throw;
+                }
+            }
             return order.Id;
         }
     }

@@ -1,25 +1,35 @@
-﻿using Application.Contracts.Repositories;
+﻿using Application.Contracts.Geographic;
+using Application.Contracts.Repositories;
 using Application.Features.Captains.Dtos;
+using Application.Helpers;
 using Microsoft.AspNetCore.Identity;
 
 namespace Application.Features.Captains.Commands.UpdateLocation
 {
     internal sealed class UpdateLocationCommandHandler : IRequestHandler<UpdateLocationCommand, OneOf<Unit, Error>>
     {
+        private readonly IOrderCaptainOfferRepository _orderCaptainOfferRepository;
+        private readonly ICaptainLocationIndexService _captainLocationIndexService;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly ICaptainRepository _captainRepository;
+        private readonly IH3SearchService _h3SearchService;
         private readonly ICurrentUser _currentUser;
-        private readonly HybridCache _hybridCache;
         public UpdateLocationCommandHandler(ICurrentUser currentUser, UserManager<ApplicationUser> userManager,
-             ICaptainRepository captainRepository, HybridCache hybridCache)
+             ICaptainRepository captainRepository, IH3SearchService h3SearchService, ICaptainLocationIndexService captainLocationIndexService,
+             IOrderCaptainOfferRepository orderCaptainOfferRepository)
         {
+            _orderCaptainOfferRepository = orderCaptainOfferRepository;
+            _captainLocationIndexService = captainLocationIndexService;
             _captainRepository = captainRepository;
-            _hybridCache = hybridCache;
+            _h3SearchService = h3SearchService;
             _currentUser = currentUser;
             _userManager = userManager;
         }
         public async Task<OneOf<Unit, Error>> Handle(UpdateLocationCommand request, CancellationToken cancellationToken)
         {
+            if (!(ValidLocationHelper.IsValidLocation(request.Latitude, request.Longitude)))
+                return OrderErrors.InvalidPickupLocation;
+
             var userId = _currentUser.UserId;
             if (userId is null)
                 return UserErrors.Unauthorized;
@@ -47,19 +57,24 @@ namespace Application.Features.Captains.Commands.UpdateLocation
             if (captain.Vehicle.VerificationStatus is not VerificationStatus.VERIFIED)
                 return CpatainVehicleErrors.CaptainVehicleNotVerified;
 
+            var hasOpenOffers = await _orderCaptainOfferRepository.CaptainHasOrderOffer(captain.Id, cancellationToken);
+            if (hasOpenOffers)
+                return CaptainErrors.CaptainHasOpenOffers;
+
+            // DoCheck OF order assignment
+
             var captainLocation = new CaptainLocationDto
             {
+                CaptainId = captain.Id,
                 Latitude = request.Latitude,
                 Longitude = request.Longitude,
                 Heading = request.Heading,
                 Speed = request.Speed,
-                UpdatedAt = DateTimeOffset.UtcNow
+                H3CellId = _h3SearchService.GetCellId(request.Latitude, request.Longitude, 9)
             };
-            var cacheKey = $"{CacheKeysConstants.CaptainLocationKey}:{captain.Id}";
-            await _hybridCache.SetAsync(cacheKey, captainLocation, new HybridCacheEntryOptions
-            {
-                Expiration = TimeSpan.FromSeconds(30)
-            }, cancellationToken: cancellationToken);
+            var isUpdated = await _captainLocationIndexService.UpdateCaptainLocationAsync(captain.Id, captainLocation, cancellationToken);
+            if (!isUpdated)
+                return CaptainErrors.LocationUpdateRejected;
 
             return Unit.Value;
         }

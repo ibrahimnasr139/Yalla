@@ -1,5 +1,6 @@
 ﻿using Application.Contracts.ExternalServices.Google.Routes;
 using Application.Contracts.ExternalServices.Google.Routes.Dtos.ComputeRouteMatrix;
+using Application.Contracts.Geographic;
 using Application.Contracts.Repositories;
 using Application.Features.Captains.Dtos;
 using Application.Helpers;
@@ -10,19 +11,19 @@ namespace Application.Features.Captains.Queries.GetOpenOffers
     internal sealed class GetOpenOffersQueryHandler : IRequestHandler<GetOpenOffersQuery, OneOf<List<OpenOfferDto>, Error>>
     {
         private readonly IOrderCaptainOfferRepository _orderCaptainOfferRepository;
+        private readonly ICaptainLocationIndexService _captainLocationIndexService;
         private readonly IGoogleRoutesService _googleRoutesService;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly ICaptainRepository _captainRepository;
         private readonly ICurrentUser _currentUser;
-        private readonly HybridCache _hybridCache;
         public GetOpenOffersQueryHandler(ICurrentUser currentUser, UserManager<ApplicationUser> userManager,
             ICaptainRepository captainRepository, IOrderCaptainOfferRepository orderCaptainOfferRepository,
-            IGoogleRoutesService googleRoutesService, HybridCache hybridCache)
+            IGoogleRoutesService googleRoutesService, ICaptainLocationIndexService captainLocationIndexService)
         {
             _orderCaptainOfferRepository = orderCaptainOfferRepository;
+            _captainLocationIndexService = captainLocationIndexService;
             _googleRoutesService = googleRoutesService;
             _captainRepository = captainRepository;
-            _hybridCache = hybridCache;
             _currentUser = currentUser;
             _userManager = userManager;
         }
@@ -55,14 +56,7 @@ namespace Application.Features.Captains.Queries.GetOpenOffers
             if (captain.Vehicle.VerificationStatus is not VerificationStatus.VERIFIED)
                 return CpatainVehicleErrors.CaptainVehicleNotVerified;
 
-            var captainLocationKey = $"{CacheKeysConstants.CaptainLocationKey}:{captain.Id}";
-            var captainLocation = await _hybridCache.GetOrCreateAsync
-            (
-                captainLocationKey,
-                async _ => await Task.FromResult<CaptainLocationDto?>(null),
-                cancellationToken: cancellationToken
-            );
-
+            var captainLocation = await _captainLocationIndexService.GetCaptainLocationAsync(captain.Id, cancellationToken);
             if (captainLocation is null)
                 return CaptainErrors.CaptainLocationNotFound;
 

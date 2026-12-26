@@ -15,5 +15,11 @@ namespace Domain.Errors
 
         public static Error CaptainLocationNotFound =>
             new("Captain.CaptainLocationNotFound", "موقع الكابتن غير موجود.", HttpStatusCode.NotFound);
+
+        public static Error CaptainHasOpenOffers =>
+            new("Captain.CaptainHasOpenOffers", "الكابتن لديه عروض مفتوحة.", HttpStatusCode.BadRequest);
+
+        public static Error LocationUpdateRejected =>
+            new("Captain.LocationUpdateRejected", "تم رفض تحديث موقع الكابتن.", HttpStatusCode.BadRequest);
     }
 }

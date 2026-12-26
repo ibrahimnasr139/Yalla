@@ -5,6 +5,7 @@ using Application.Contracts.ExternalServices.Google.Places;
 using Application.Contracts.ExternalServices.Google.Routes;
 using Application.Contracts.ExternalServices.Notification;
 using Application.Contracts.ExternalServices.Sms;
+using Application.Contracts.Geographic;
 using Infrastructure.Seeders;
 using Infrastructure.Services;
 using Infrastructure.Services.ExternalServices.Files;
@@ -13,6 +14,7 @@ using Infrastructure.Services.ExternalServices.Google.Places;
 using Infrastructure.Services.ExternalServices.Google.Routes;
 using Infrastructure.Services.ExternalServices.Notification;
 using Infrastructure.Services.ExternalServices.Sms;
+using Infrastructure.Services.Geographic;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using StackExchange.Redis;
@@ -153,6 +155,8 @@ namespace Infrastructure.Extensions
             builder.Services.AddHttpClient<ISendNotificationService, SendNotificationService>();
 
             builder.Services.AddSingleton<IOtpRateLimitService, OtpRateLimitService>();
+            builder.Services.AddSingleton<IH3SearchService, H3SearchService>();
+            builder.Services.AddSingleton<ICaptainLocationIndexService, CaptainLocationIndexService>();
 
             builder.Services.AddScoped<ISeeder, Seeder>();
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
