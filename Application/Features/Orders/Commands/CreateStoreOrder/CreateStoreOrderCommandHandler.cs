@@ -271,29 +271,6 @@ namespace Application.Features.Orders.Commands.CreateStoreOrder
                     .Take(3)
                     .ToArray();
             }
-            //if (bestCaptains.Length > 0)
-            //{
-            //    var orderCaptainOffers = bestCaptains
-            //        .Select(captain => new OrderCaptainOffer
-            //        {
-            //            OrderId = order.Id,
-            //            CaptainId = captain.Captain.CaptainId,
-            //            PassengerOfferedFarePiastres = _deliveryFeeCalculator.Calculate(routeData.DistanceMeters),
-            //        }).ToList();
-
-            //    await _unitOfWork.BeginTransactionAsync(cancellationToken);
-            //    try
-            //    {
-            //        await _orderCaptainOfferRepository.CreateOrderCaptainOffersAsync(orderCaptainOffers, cancellationToken);
-            //        await _unitOfWork.CommitTransactionAsync(cancellationToken);
-            //    }
-            //    catch
-            //    {
-            //        await _unitOfWork.RollbackTransactionAsync(cancellationToken);
-            //        throw;
-            //    }
-            //}
-
             if (bestCaptains.Length > 0)
             {
                 var orderCaptainOffers = bestCaptains
@@ -326,7 +303,7 @@ namespace Application.Features.Orders.Commands.CreateStoreOrder
                         OfferId = offer.Id,
                         OrderId = order.Id,
                         OrderNumber = order.OrderNumber,
-                        ServiceType = order.ServiceType,
+                        ServiceType = order.ServiceType.ToString().ToUpperInvariant(),
                         Pickup = new PickupDto
                         {
                             Label = order.PickupLabel,

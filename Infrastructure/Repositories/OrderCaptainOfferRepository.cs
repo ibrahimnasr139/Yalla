@@ -37,7 +37,7 @@ namespace Infrastructure.Repositories
                     OfferId = o.Id,
                     OrderId = o.OrderId,
                     OrderNumber = o.Order.OrderNumber,
-                    ServiceType = o.Order.ServiceType,
+                    ServiceType = o.Order.ServiceType.ToString().ToUpperInvariant(),
                     Pickup = new PickupDto
                     {
                         Label = o.Order.PickupLabel,

@@ -7,7 +7,7 @@ namespace Application.Features.Captains.Dtos
         public Guid OfferId { get; set; }
         public Guid OrderId { get; set; }
         public string OrderNumber { get; set; } = default!;
-        public ServiceType ServiceType { get; set; }
+        public string ServiceType { get; set; } = default!;
         public PickupDto Pickup { get; set; } = new();
         public PickupDto Destination { get; set; } = new();
         public int? PickupDistanceMeters { get; set; }
