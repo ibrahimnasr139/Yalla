@@ -57,9 +57,9 @@ namespace Application.Features.Captains.Commands.UpdateLocation
             if (captain.Vehicle.VerificationStatus is not VerificationStatus.VERIFIED)
                 return CpatainVehicleErrors.CaptainVehicleNotVerified;
 
-            var hasOpenOffers = await _orderCaptainOfferRepository.CaptainHasOrderOffer(captain.Id, cancellationToken);
-            if (hasOpenOffers)
-                return CaptainErrors.CaptainHasOpenOffers;
+            //var hasOpenOffers = await _orderCaptainOfferRepository.CaptainHasOrderOffer(captain.Id, cancellationToken);
+            //if (hasOpenOffers)
+            //    return CaptainErrors.CaptainHasOpenOffers;
 
             // DoCheck OF order assignment
 
