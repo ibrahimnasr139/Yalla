@@ -1,5 +1,7 @@
-﻿using API.Middlewares;
+﻿using API.Hubs.Services.Notifications;
+using API.Middlewares;
 using Application.Constants;
+using Application.Contracts.Notifications;
 using Microsoft.AspNetCore.HttpOverrides;
 using Serilog;
 using System.Text.Json.Serialization;
@@ -80,6 +82,8 @@ namespace API.Extensions
                 options.KnownProxies.Clear();
                 options.ForwardLimit = 1;
             });
+
+            builder.Services.AddScoped<IOrderHubNotificationService, OrderHubNotificationService>();
         }
     }
 }

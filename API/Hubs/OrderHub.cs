@@ -1,29 +1,41 @@
-﻿using API.Hubs.Common;
+﻿using Application.Common;
 using Application.Constants;
-using Application.Features.Captains.Dtos;
-using Application.Features.Captains.Queries.GetOpenOffers;
+using Application.Contracts.Repositories;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 
 namespace API.Hubs
 {
-    [Authorize(Roles = $"{RoleConstants.CAPTAIN},{RoleConstants.PASSENGER}")]
+    [Authorize(Roles = $"{RoleConstants.CAPTAIN}")]
     public sealed class OrderHub : Hub
     {
+        private readonly ICaptainRepository _captainRepository;
+        private readonly ICurrentUser _currentUser;
         private readonly ISender _sender;
-        public OrderHub(ISender sender)
+        public OrderHub(ISender sender, ICurrentUser currentUser, ICaptainRepository captainRepository)
         {
+            _captainRepository = captainRepository;
+            _currentUser = currentUser;
             _sender = sender;
         }
-        public async Task<HubResponse<List<OpenOfferDto>>> NewOrderRequest()
+        public override async Task OnConnectedAsync()
         {
-            var result = await _sender.Send(new GetOpenOffersQuery(), Context.ConnectionAborted);
-            return result.Match
-            (
-                success => new HubResponse<List<OpenOfferDto>> { Success = true, Data = success },
-                error => new HubResponse<List<OpenOfferDto>> { Success = false, Error = error.Message }
-            );
+            var userId = _currentUser.UserId;
+            if (userId is null)
+            {
+                Context.Abort();
+                return;
+            }
+            var captain = await _captainRepository.GetCaptainByUserIdAsync(userId, Context.ConnectionAborted);
+            if (captain is null)
+            {
+                Context.Abort();
+                return;
+            }
+            var groupName = $"captain:{captain.Id}";
+            await Groups.AddToGroupAsync(Context.ConnectionId, groupName, Context.ConnectionAborted);
+            await base.OnConnectedAsync();
         }
     }
 }

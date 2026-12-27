@@ -1,10 +1,13 @@
 ﻿using Application.Contracts.Abstractions;
+using Application.Contracts.ExternalServices.Google.Places.Dtos.Common;
 using Application.Contracts.ExternalServices.Google.Routes;
 using Application.Contracts.ExternalServices.Google.Routes.Dtos.ComputeRoute;
 using Application.Contracts.ExternalServices.Google.Routes.Dtos.ComputeRouteMatrix;
 using Application.Contracts.Geographic;
+using Application.Contracts.Notifications;
 using Application.Contracts.Repositories;
 using Application.Features.Captains.Dtos;
+using Application.Features.Orders.Dtos;
 using Application.Helpers;
 using Microsoft.AspNetCore.Identity;
 
@@ -15,6 +18,7 @@ namespace Application.Features.Orders.Commands.CreateParcelOrder
         public const double searchRadiusMeters = 10_000;
         private readonly ICaptainLocationIndexService _captainLocationIndexService;
         private readonly IOrderCaptainOfferRepository _orderCaptainOfferRepository;
+        private readonly IOrderHubNotificationService _orderHubNotificationService;
         private readonly IOrderPaymentRepository _orderPaymentRepository;
         private readonly IParcelOrderRepository _parcelOrderRepository;
         private readonly IDeliveryFeeCalculator _deliveryFeeCalculator;
@@ -32,10 +36,12 @@ namespace Application.Features.Orders.Commands.CreateParcelOrder
             IPassengerRepository passengerRepository, IOrderPaymentRepository orderPaymentRepository, IMapper mapper,
             IDeliveryFeeCalculator deliveryFeeCalculator, IGoogleRoutesService googleRoutesService,
             IH3SearchService h3SearchService, IOrderCaptainOfferRepository orderCaptainOfferRepository,
-            ICaptainLocationIndexService captainLocationIndexService, ICaptainRepository captainRepository)
+            ICaptainLocationIndexService captainLocationIndexService, ICaptainRepository captainRepository,
+            IOrderHubNotificationService orderHubNotificationService)
         {
             _captainLocationIndexService = captainLocationIndexService;
             _orderCaptainOfferRepository = orderCaptainOfferRepository;
+            _orderHubNotificationService = orderHubNotificationService;
             _orderPaymentRepository = orderPaymentRepository;
             _parcelOrderRepository = parcelOrderRepository;
             _deliveryFeeCalculator = deliveryFeeCalculator;
@@ -192,6 +198,30 @@ namespace Application.Features.Orders.Commands.CreateParcelOrder
                     .Take(3)
                     .ToArray();
             }
+            //if (bestCaptains.Length > 0)
+            //{
+            //    var orderCaptainOffers = bestCaptains
+            //        .Select(captain => new OrderCaptainOffer
+            //        {
+            //            OrderId = order.Id,
+            //            CaptainId = captain.Captain.CaptainId,
+            //            PassengerOfferedFarePiastres = _deliveryFeeCalculator.Calculate(routeData.DistanceMeters),
+            //        }).ToList();
+
+            //    await _unitOfWork.BeginTransactionAsync(cancellationToken);
+            //    try
+            //    {
+            //        await _orderCaptainOfferRepository.CreateOrderCaptainOffersAsync(orderCaptainOffers, cancellationToken);
+            //        await _unitOfWork.CommitTransactionAsync(cancellationToken);
+            //    }
+            //    catch
+            //    {
+            //        await _unitOfWork.RollbackTransactionAsync(cancellationToken);
+            //        throw;
+            //    }
+            //}
+
+
             if (bestCaptains.Length > 0)
             {
                 var orderCaptainOffers = bestCaptains
@@ -199,7 +229,7 @@ namespace Application.Features.Orders.Commands.CreateParcelOrder
                     {
                         OrderId = order.Id,
                         CaptainId = captain.Captain.CaptainId,
-                        PassengerOfferedFarePiastres = _deliveryFeeCalculator.Calculate(routeData.DistanceMeters),
+                        PassengerOfferedFarePiastres = deliveryFeePiastres,
                     }).ToList();
 
                 await _unitOfWork.BeginTransactionAsync(cancellationToken);
@@ -212,6 +242,65 @@ namespace Application.Features.Orders.Commands.CreateParcelOrder
                 {
                     await _unitOfWork.RollbackTransactionAsync(cancellationToken);
                     throw;
+                }
+
+                var captainRoutes = bestCaptains.ToDictionary(captain => captain.Captain.CaptainId);
+                foreach (var offer in orderCaptainOffers)
+                {
+                    var captain = captainRoutes[offer.CaptainId];
+
+                    var openOffer = new OpenOfferDto
+                    {
+                        OfferId = offer.Id,
+                        OrderId = order.Id,
+                        OrderNumber = order.OrderNumber,
+                        ServiceType = order.ServiceType,
+                        Pickup = new PickupDto
+                        {
+                            Label = order.PickupLabel,
+                            Location = new GooglePlaceLocationDto
+                            {
+                                Latitude = order.PickupLatitude,
+                                Longitude = order.PickupLongitude
+                            }
+                        },
+                        Destination = new PickupDto
+                        {
+                            Label = order.DestinationLabel,
+                            Location = new GooglePlaceLocationDto
+                            {
+                                Latitude = order.DestinationLatitude,
+                                Longitude = order.DestinationLongitude
+                            }
+                        },
+                        PickupDistanceMeters = captain.DistanceMeters,
+                        PickupEtaSeconds = captain.DurationSeconds,
+                        TripDistanceMeters = order.EstimatedDistanceMeters,
+                        TripDurationSeconds = order.EstimatedDurationSeconds,
+                        Pricing = new PricingDto
+                        {
+                            FarePiastres = offer.PassengerOfferedFarePiastres,
+                            EstimatedCaptainNetPiastres =
+                                offer.PassengerOfferedFarePiastres -
+                                (int)Math.Round(offer.PassengerOfferedFarePiastres * 0.15m, MidpointRounding.AwayFromZero),
+                            CanCounter = false,
+                            MinCounterFarePiastres = offer.PassengerOfferedFarePiastres * 80 / 100,
+                            MaxCounterFarePiastres = offer.PassengerOfferedFarePiastres * 120 / 100
+                        },
+                        ExpiresAt = offer.ExpiresAt,
+                        Details = new OfferDetailsDto
+                        {
+                            PackageType = parcelOrder.PackageType,
+                            PackageSize = parcelOrder.PackageSize,
+                            Description = parcelOrder.PackageDescription,
+                            Quantity = parcelOrder.Quantity,
+                            IsFragile = parcelOrder.IsFragile,
+                            DeclaredValuePiastres = parcelOrder.DeclaredValuePiastres,
+                            PaidBy = parcelOrder.PaidBy,
+                            DeliveryNotes = parcelOrder.DeliveryNotes
+                        }
+                    };
+                    await _orderHubNotificationService.SendNewOrderRequestAsync(offer.CaptainId, openOffer, cancellationToken);
                 }
             }
             return order.Id;

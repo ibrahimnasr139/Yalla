@@ -1,5 +1,7 @@
-﻿using Application.Features.Notifications.Dtos;
+﻿using Application.Features.Captains.Dtos;
+using Application.Features.Notifications.Dtos;
 using AutoMapper;
+using Microsoft.AspNetCore.SignalR;
 
 namespace Infrastructure.Repositories
 {
@@ -7,7 +9,6 @@ namespace Infrastructure.Repositories
     {
         private readonly AppDbContext _context;
         private readonly IMapper _mapper;
-
         public NotificationRepository(AppDbContext context, IMapper mapper)
         {
             _context = context;
@@ -58,5 +59,6 @@ namespace Infrastructure.Repositories
                               cancellationToken
                           );
         }
+        
     }
 }
