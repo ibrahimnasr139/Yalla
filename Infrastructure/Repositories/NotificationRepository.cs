@@ -1,7 +1,5 @@
-﻿using Application.Features.Captains.Dtos;
-using Application.Features.Notifications.Dtos;
+﻿using Application.Features.Notifications.Dtos;
 using AutoMapper;
-using Microsoft.AspNetCore.SignalR;
 
 namespace Infrastructure.Repositories
 {
@@ -59,6 +57,6 @@ namespace Infrastructure.Repositories
                               cancellationToken
                           );
         }
-        
+
     }
 }

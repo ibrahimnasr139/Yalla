@@ -142,7 +142,8 @@ namespace Application.Features.Orders.Commands.CreateStoreOrder
                     return FileErrors.InvalidAttachments;
             }
 
-            var route = await _googleRoutesService.ComputeRouteAsync(
+            var route = await _googleRoutesService.ComputeRouteAsync
+            (
                 new ComputeRouteRequest
                 {
                     Origin = new RouteLocation(request.Pickup.Location.Latitude, request.Pickup.Location.Longitude),
@@ -160,7 +161,7 @@ namespace Application.Features.Orders.Commands.CreateStoreOrder
             if (!_deliveryFeeCalculator.IsWithinDeliveryRange(routeData.DistanceMeters))
                 return OrderErrors.DeliveryOutOfRange;
 
-            var order = _mapper.Map<Domain.Entities.Order>(request);
+            var order = _mapper.Map<Order>(request);
             order.PassengerId = passenger.Id;
             order.EstimatedDistanceMeters = routeData.DistanceMeters;
             order.EstimatedDurationSeconds = durationSeconds;
@@ -297,60 +298,6 @@ namespace Application.Features.Orders.Commands.CreateStoreOrder
                 {
                     var captain = captainRoutes[offer.CaptainId];
 
-                    //var openOffer = new OpenOfferDto
-                    //{
-                    //    OfferId = offer.Id,
-                    //    OrderId = order.Id,
-                    //    OrderNumber = order.OrderNumber,
-                    //    ServiceType = order.ServiceType.ToString().ToUpperInvariant(),
-                    //    Pickup = new PickupDto
-                    //    {
-                    //        Label = order.PickupLabel,
-                    //        Location = new GooglePlaceLocationDto
-                    //        {
-                    //            Latitude = order.PickupLatitude,
-                    //            Longitude = order.PickupLongitude
-                    //        }
-                    //    },
-                    //    Destination = new PickupDto
-                    //    {
-                    //        Label = order.DestinationLabel,
-                    //        Location = new GooglePlaceLocationDto
-                    //        {
-                    //            Latitude = order.DestinationLatitude,
-                    //            Longitude = order.DestinationLongitude
-                    //        }
-                    //    },
-                    //    PickupDistanceMeters = captain.DistanceMeters,
-                    //    PickupEtaSeconds = captain.DurationSeconds,
-                    //    TripDistanceMeters = order.EstimatedDistanceMeters,
-                    //    TripDurationSeconds = order.EstimatedDurationSeconds,
-                    //    Pricing = new PricingDto
-                    //    {
-                    //        FarePiastres = offer.PassengerOfferedFarePiastres,
-                    //        EstimatedCaptainNetPiastres =
-                    //            offer.PassengerOfferedFarePiastres -
-                    //            (int)Math.Round(offer.PassengerOfferedFarePiastres * 0.15m, MidpointRounding.AwayFromZero),
-                    //    },
-                    //    ExpiresAt = offer.ExpiresAt,
-                    //    Details = new OfferDetailsDto
-                    //    {
-                    //        StoreName = storeDeliveryOrder.StoreNameSnapshot,
-                    //        Items = storeDeliveryOrder.DeliveryItems
-                    //                    .Select(item => new OfferDeliveryItemDto
-                    //                    {
-                    //                        Name = item.Name,
-                    //                        Quantity = item.Quantity,
-                    //                        Unit = item.Unit,
-                    //                        Details = item.Details
-                    //                    }).ToList(),
-
-                    //        Source = storeDeliveryOrder.Source.ToString().ToUpperInvariant(),
-                    //        EstimatedItemsAmountPiastres = storeDeliveryOrder.ItemsSubtotalPiastres,
-                    //        CustomerInstructions = storeDeliveryOrder.CustomerInstructions
-
-                    //}
-                    //};
                     var openOffer = _mapper.Map<OpenOfferDto>(offer);
                     openOffer.Details = _mapper.Map<OfferDetailsDto>(storeDeliveryOrder);
                     openOffer.PickupDistanceMeters = captain.DistanceMeters;
