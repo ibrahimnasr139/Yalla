@@ -21,5 +21,8 @@ namespace Domain.Errors
 
         public static Error LocationUpdateRejected =>
             new("Captain.LocationUpdateRejected", "تم رفض تحديث موقع الكابتن.", HttpStatusCode.BadRequest);
+
+        public static Error CaptainHasActiveAssignment =>
+            new("Captain.CaptainHasActiveAssignment", "الكابتن لديه مهمة نشطة.", HttpStatusCode.BadRequest);
     }
 }

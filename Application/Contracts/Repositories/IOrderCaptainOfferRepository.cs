@@ -8,5 +8,8 @@ namespace Application.Contracts.Repositories
         Task<int> GetLastDispatchRoundAsync(Guid orderId, CancellationToken cancellationToken);
         Task<bool> CaptainHasOrderOffer(Guid captainId, CancellationToken cancellationToken);
         Task<List<OpenOfferDto>> GetOpenOffersByCaptainIdAsync(Guid captainId, CancellationToken cancellationToken);
+        Task<OrderCaptainOffer?> GetCaptainOfferByOrderIdAsync(Guid captainId, Guid orderId, CancellationToken cancellationToken);
+        Task CancelOtherOffersAsync(Guid orderId, Guid acceptedOfferId, CancellationToken cancellationToken);
+        Task<bool> TryAcceptOfferAsync(Guid offerId, CancellationToken cancellationToken);
     }
 }

@@ -22,5 +22,6 @@ namespace Domain.Entities
         public Captain Captain { get; set; } = default!;
         public Guid OrderId { get; set; }
         public Order Order { get; set; } = default!;
+        public OrderAssignment? OrderAssignment { get; set; }
     }
 }

@@ -188,6 +188,7 @@ namespace Infrastructure.Extensions
             builder.Services.AddScoped<INotificationSettingRepository, NotificationSettingRepository>();
             builder.Services.AddScoped<IOrderFinancialRepository, OrderFinancialRepository>();
             builder.Services.AddScoped<IOrderCaptainOfferRepository, OrderCaptainOfferRepository>();
+            builder.Services.AddScoped<IOrderAssignmentRepository, OrderAssignmentRepository>();
         }
         private static string BuildPostgresConnectionString(IConfiguration configuration)
         {

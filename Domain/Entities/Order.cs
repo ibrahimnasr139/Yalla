@@ -38,5 +38,6 @@ namespace Domain.Entities
         public ICollection<Notification> Notifications { get; set; } = [];
         public OrderFinancial OrderFinancial { get; set; } = default!;
         public ICollection<OrderCaptainOffer> OrderCaptainOffers { get; set; } = [];
+        public ICollection<OrderAssignment> OrderAssignments { get; set; } = [];
     }
 }

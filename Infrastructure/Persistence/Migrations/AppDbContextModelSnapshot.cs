@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261225175609_UpdateOrderTableAgain";
+    public override string LastMigrationId => "20261227231443_UpdateOrderAssignmentConfiguration";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1218,6 +1218,58 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     });
             });
 
+        modelBuilder.Entity("Domain.Entities.OrderAssignment", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("AcceptedOfferId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTime>("AssignedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTime?>("CaptainArrivedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid>("CaptainId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTime?>("EndedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid>("OrderId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTime?>("StartedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int>("Status")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("Id");
+
+                b.HasIndex("AcceptedOfferId")
+                    .IsUnique();
+
+                b.HasIndex("CaptainId")
+                    .IsUnique()
+                    .HasFilter("\"Status\" IN (0, 1, 2)");
+
+                b.HasIndex("OrderId")
+                    .IsUnique()
+                    .HasFilter("\"Status\" IN (0, 1, 2)");
+
+                b.ToTable("OrderAssignments");
+            });
+
         modelBuilder.Entity("Domain.Entities.OrderAttachment", b =>
             {
                 b.Property<Guid>("Id")
@@ -2214,6 +2266,33 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Passenger");
             });
 
+        modelBuilder.Entity("Domain.Entities.OrderAssignment", b =>
+            {
+                b.HasOne("Domain.Entities.OrderCaptainOffer", "AcceptedOffer")
+                    .WithOne("OrderAssignment")
+                    .HasForeignKey("Domain.Entities.OrderAssignment", "AcceptedOfferId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("Domain.Entities.Captain", "Captain")
+                    .WithMany("OrderAssignments")
+                    .HasForeignKey("CaptainId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("Domain.Entities.Order", "Order")
+                    .WithMany("OrderAssignments")
+                    .HasForeignKey("OrderId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("AcceptedOffer");
+
+                b.Navigation("Captain");
+
+                b.Navigation("Order");
+            });
+
         modelBuilder.Entity("Domain.Entities.OrderAttachment", b =>
             {
                 b.HasOne("Domain.Entities.FileUpload", "File")
@@ -2454,6 +2533,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.Navigation("Location");
 
+                b.Navigation("OrderAssignments");
+
                 b.Navigation("OrderCaptainOffers");
 
                 b.Navigation("OrderFinancials");
@@ -2541,6 +2622,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
             {
                 b.Navigation("Notifications");
 
+                b.Navigation("OrderAssignments");
+
                 b.Navigation("OrderAttachments");
 
                 b.Navigation("OrderCaptainOffers");
@@ -2555,6 +2638,11 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("RideOrder");
 
                 b.Navigation("StoreDeliveryOrder");
+            });
+
+        modelBuilder.Entity("Domain.Entities.OrderCaptainOffer", b =>
+            {
+                b.Navigation("OrderAssignment");
             });
 
         modelBuilder.Entity("Domain.Entities.OrderOffer", b =>

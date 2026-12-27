@@ -107,5 +107,27 @@ namespace Infrastructure.Repositories
                 }).ToListAsync(cancellationToken);
             return openOffers;
         }
+        public async Task<OrderCaptainOffer?> GetCaptainOfferByOrderIdAsync(Guid captainId, Guid orderId, CancellationToken cancellationToken)
+        {
+            return await _context.OrderCaptainOffers
+                .FirstOrDefaultAsync(oco => oco.CaptainId == captainId && oco.OrderId == orderId &&
+                    oco.Status == CaptainOfferStatus.WAITING && oco.ExpiresAt > DateTime.UtcNow, cancellationToken);
+        }
+        public async Task CancelOtherOffersAsync(Guid orderId, Guid acceptedOfferId, CancellationToken cancellationToken)
+        {
+            var offers = await _context.OrderCaptainOffers
+                .Where(x => x.OrderId == orderId && x.Id != acceptedOfferId && x.Status == CaptainOfferStatus.WAITING)
+                .ToListAsync(cancellationToken);
+
+            foreach (var offer in offers)
+                offer.Status = CaptainOfferStatus.EXPIRED;
+        }
+        public async Task<bool> TryAcceptOfferAsync(Guid offerId, CancellationToken cancellationToken)
+        {
+            var affectedRows = await _context.OrderCaptainOffers
+                .Where(x => x.Id == offerId && x.Status == CaptainOfferStatus.WAITING && x.ExpiresAt > DateTime.UtcNow)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(x => x.Status, CaptainOfferStatus.ACCEPTED), cancellationToken);
+            return affectedRows == 1;
+        }
     }
 }

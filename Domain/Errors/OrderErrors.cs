@@ -30,5 +30,17 @@ namespace Domain.Errors
 
         public static Error DeliveryOutOfRange =>
             new("Orders.DeliveryOutOfRange", "المسافة تتجاوز الحد الأقصى للتوصيل.", HttpStatusCode.BadRequest);
+
+        public static Error OrderNotFound =>
+            new("Orders.OrderNotFound", "الطلب غير موجود.", HttpStatusCode.NotFound);
+
+        public static Error OrderNotSearching =>
+            new("Orders.OrderNotSearching", "الطلب ليس في حالة البحث عن سائق.", HttpStatusCode.BadRequest);
+
+        public static Error OrderAlreadyAssigned =>
+            new("Orders.OrderAlreadyAssigned", "تم تعيين الطلب بالفعل لسائق آخر.", HttpStatusCode.Conflict);
+
+        public static Error OfferNotAvailable =>
+            new("Orders.OfferNotAvailable", "العرض غير متاح أو انتهت صلاحيته.", HttpStatusCode.BadRequest);
     }
 }

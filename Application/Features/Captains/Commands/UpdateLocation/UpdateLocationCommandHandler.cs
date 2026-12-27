@@ -8,18 +8,18 @@ namespace Application.Features.Captains.Commands.UpdateLocation
 {
     internal sealed class UpdateLocationCommandHandler : IRequestHandler<UpdateLocationCommand, OneOf<Unit, Error>>
     {
-        private readonly IOrderCaptainOfferRepository _orderCaptainOfferRepository;
         private readonly ICaptainLocationIndexService _captainLocationIndexService;
+        private readonly IOrderAssignmentRepository _orderAssignmentRepository;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly ICaptainRepository _captainRepository;
         private readonly IH3SearchService _h3SearchService;
         private readonly ICurrentUser _currentUser;
         public UpdateLocationCommandHandler(ICurrentUser currentUser, UserManager<ApplicationUser> userManager,
              ICaptainRepository captainRepository, IH3SearchService h3SearchService, ICaptainLocationIndexService captainLocationIndexService,
-             IOrderCaptainOfferRepository orderCaptainOfferRepository)
+             IOrderAssignmentRepository orderAssignmentRepository)
         {
-            _orderCaptainOfferRepository = orderCaptainOfferRepository;
             _captainLocationIndexService = captainLocationIndexService;
+            _orderAssignmentRepository = orderAssignmentRepository;
             _captainRepository = captainRepository;
             _h3SearchService = h3SearchService;
             _currentUser = currentUser;
@@ -61,7 +61,9 @@ namespace Application.Features.Captains.Commands.UpdateLocation
             //if (hasOpenOffers)
             //    return CaptainErrors.CaptainHasOpenOffers;
 
-            // DoCheck OF order assignment
+            var captainHasActiveAssignment = await _orderAssignmentRepository.CaptainHasActiveAssignmentAsync(captain.Id, cancellationToken);
+            if (captainHasActiveAssignment)
+                return CaptainErrors.CaptainHasActiveAssignment;
 
             var captainLocation = new CaptainLocationDto
             {

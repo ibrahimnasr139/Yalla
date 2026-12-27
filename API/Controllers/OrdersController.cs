@@ -1,5 +1,6 @@
 ﻿using Application.Common;
 using Application.Constants;
+using Application.Features.Orders.Commands.AcceptOrder;
 using Application.Features.Orders.Commands.CreateParcelOrder;
 using Application.Features.Orders.Commands.CreateStoreOrder;
 using Application.Features.Orders.Queries.GetOrders;
@@ -70,6 +71,18 @@ namespace API.Controllers
         public async Task<IActionResult> GetOrders([FromQuery] GetOrdersQuery query, CancellationToken cancellationToken)
         {
             var result = await _mediator.Send(query, cancellationToken);
+            return result.Match<IActionResult>(
+                success => Ok(success),
+                error => StatusCode((int)error.StatusCode, new ErrorDto { Error = error.Message })
+            );
+        }
+
+
+        [Authorize(Roles = RoleConstants.CAPTAIN)]
+        [HttpPost("{orderId}/accept")]
+        public async Task<IActionResult> AcceptOrder(Guid orderId, CancellationToken cancellationToken)
+        {
+            var result = await _mediator.Send(new AcceptOrderCommand(orderId), cancellationToken);
             return result.Match<IActionResult>(
                 success => Ok(success),
                 error => StatusCode((int)error.StatusCode, new ErrorDto { Error = error.Message })
