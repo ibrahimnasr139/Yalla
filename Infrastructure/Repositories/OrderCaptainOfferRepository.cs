@@ -99,7 +99,7 @@ namespace Infrastructure.Repositories
                                             Details = item.Details
                                         }).ToList(),
 
-                                    Source = o.Order.StoreDeliveryOrder!.Source,
+                                    Source = o.Order.StoreDeliveryOrder!.Source.ToString().ToUpperInvariant(),
                                     EstimatedItemsAmountPiastres = o.Order.StoreDeliveryOrder!.ItemsSubtotalPiastres,
                                     CustomerInstructions = o.Order.StoreDeliveryOrder.CustomerInstructions
                                 }

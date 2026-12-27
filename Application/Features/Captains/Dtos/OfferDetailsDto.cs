@@ -46,7 +46,7 @@ namespace Application.Features.Captains.Dtos
         public List<OfferDeliveryItemDto>? Items { get; set; }
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-        public SourceType? Source { get; set; }
+        public string? Source { get; set; }
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public int? EstimatedItemsAmountPiastres { get; set; }
