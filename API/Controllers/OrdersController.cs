@@ -13,7 +13,6 @@ using Microsoft.AspNetCore.Mvc;
 namespace API.Controllers
 {
     [Route("api/[controller]")]
-    [Authorize(Roles = RoleConstants.PASSENGER)]
     [ApiController]
     public class OrdersController : ControllerBase
     {
@@ -23,6 +22,7 @@ namespace API.Controllers
             _mediator = mediator;
         }
 
+        [Authorize(Roles = RoleConstants.PASSENGER)]
         [HttpGet("parcel/quote")]
         public async Task<IActionResult> GetParcelOrderQuote([FromQuery] GetParcelQuoteQuery query, CancellationToken cancellationToken)
         {
@@ -34,6 +34,7 @@ namespace API.Controllers
         }
 
 
+        [Authorize(Roles = RoleConstants.PASSENGER)]
         [HttpGet("store/quote")]
         public async Task<IActionResult> GetStoreQuote([FromQuery] GetStoreQuoteQuery query, CancellationToken cancellationToken)
         {
@@ -45,6 +46,7 @@ namespace API.Controllers
         }
 
 
+        [Authorize(Roles = RoleConstants.PASSENGER)]
         [HttpPost("parcel")]
         public async Task<IActionResult> CreateParcelOrder([FromBody] CreatParcelOrderCommand command, CancellationToken cancellationToken)
         {
@@ -56,6 +58,7 @@ namespace API.Controllers
         }
 
 
+        [Authorize(Roles = RoleConstants.PASSENGER)]
         [HttpPost("store")]
         public async Task<IActionResult> CreateStoreOrder([FromBody] CreateStoreOrderCommand command, CancellationToken cancellationToken)
         {
@@ -67,6 +70,7 @@ namespace API.Controllers
         }
 
 
+        [Authorize(Roles = RoleConstants.PASSENGER)]
         [HttpGet]
         public async Task<IActionResult> GetOrders([FromQuery] GetOrdersQuery query, CancellationToken cancellationToken)
         {
