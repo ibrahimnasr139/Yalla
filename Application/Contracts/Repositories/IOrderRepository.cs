@@ -8,6 +8,6 @@ namespace Application.Contracts.Repositories
         Task<Order?> GetOrderByIdAsync(Guid orderId, CancellationToken cancellationToken);
         Task<Order?> GetOrderByIdempotencyKeyAsync(Guid passengerId, string idempotencyKey, CancellationToken cancellationToken);
         Task<OrdersDto> GetOrdersAsync(Guid passengerId, Scope scope, int limit, CancellationToken cancellationToken);
-        Task<bool> TryAssignOrderAsync(Guid orderId, CancellationToken cancellationToken);
+        Task<bool> TryAcceptOrderAsync(Guid orderId, CancellationToken cancellationToken);
     }
 }

@@ -73,7 +73,7 @@ namespace Application.Features.Orders.Commands.AcceptOrder
             await _unitOfWork.BeginTransactionAsync(cancellationToken);
             try
             {
-                var isAssigned = await _orderRepository.TryAssignOrderAsync(request.OrderId, cancellationToken);
+                var isAssigned = await _orderRepository.TryAcceptOrderAsync(request.OrderId, cancellationToken);
                 if (!isAssigned)
                 {
                     await _unitOfWork.RollbackTransactionAsync(cancellationToken);

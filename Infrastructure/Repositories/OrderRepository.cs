@@ -63,11 +63,11 @@ namespace Infrastructure.Repositories
                 }).ToList()
             };
         }
-        public async Task<bool> TryAssignOrderAsync(Guid orderId, CancellationToken cancellationToken)
+        public async Task<bool> TryAcceptOrderAsync(Guid orderId, CancellationToken cancellationToken)
         {
             var affectedRows = await _context.Orders
                 .Where(x => x.Id == orderId && x.Status == OrderStatus.SEARCHING)
-                .ExecuteUpdateAsync(setters => setters.SetProperty(x => x.Status, OrderStatus.ASSIGNED), cancellationToken);
+                .ExecuteUpdateAsync(setters => setters.SetProperty(x => x.Status, OrderStatus.ACCEPTED), cancellationToken);
 
             return affectedRows == 1;
         }

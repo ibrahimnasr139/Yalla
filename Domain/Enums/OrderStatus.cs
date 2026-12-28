@@ -8,7 +8,6 @@
         IN_PROGRESS,
         COMPLETED,
         EXPIRED,
-        CANCELLED,
-        ASSIGNED
+        CANCELLED
     }
 }
