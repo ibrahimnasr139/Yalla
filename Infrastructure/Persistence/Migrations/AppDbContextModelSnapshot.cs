@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261227231443_UpdateOrderAssignmentConfiguration";
+    public override string LastMigrationId => "20261228165400_AddOrderDispatchAttemptTable";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1306,38 +1306,26 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .ValueGeneratedOnAdd()
                     .HasColumnType("uuid");
 
-                b.Property<int?>("CaptainCounterFarePiastres")
-                    .HasColumnType("integer");
-
                 b.Property<Guid>("CaptainId")
                     .HasColumnType("uuid");
-
-                b.Property<string>("CaptainMessage")
-                    .HasColumnType("text");
 
                 b.Property<DateTime?>("CaptainRespondedAt")
                     .HasColumnType("timestamp with time zone");
 
-                b.Property<int?>("CounterOfferStatus")
-                    .HasColumnType("integer");
-
                 b.Property<DateTime>("CreatedAt")
                     .HasColumnType("timestamp with time zone");
 
-                b.Property<int>("DispatchRound")
-                    .HasColumnType("integer");
-
                 b.Property<DateTime>("ExpiresAt")
                     .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid>("OrderDispatchAttemptId")
+                    .HasColumnType("uuid");
 
                 b.Property<Guid>("OrderId")
                     .HasColumnType("uuid");
 
                 b.Property<int>("PassengerOfferedFarePiastres")
                     .HasColumnType("integer");
-
-                b.Property<DateTime?>("PassengerRespondedAt")
-                    .HasColumnType("timestamp with time zone");
 
                 b.Property<DateTime>("SentAt")
                     .HasColumnType("timestamp with time zone");
@@ -1352,9 +1340,45 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("CaptainId");
 
+                b.HasIndex("OrderDispatchAttemptId");
+
                 b.HasIndex("OrderId");
 
                 b.ToTable("OrderCaptainOffers");
+            });
+
+        modelBuilder.Entity("Domain.Entities.OrderDispatchAttempt", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<int>("AttemptNumber")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime?>("CompletedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid>("OrderId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTime>("StartedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int>("Status")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("Id");
+
+                b.HasIndex("OrderId");
+
+                b.ToTable("OrderDispatchAttempts");
             });
 
         modelBuilder.Entity("Domain.Entities.OrderFinancial", b =>
@@ -1626,6 +1650,59 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("UserId");
 
                 b.ToTable("RefreshTokens");
+            });
+
+        modelBuilder.Entity("Domain.Entities.RideFareCounterOffer", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Message")
+                    .HasColumnType("text");
+
+                b.Property<Guid>("OrderCaptainOfferId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid?>("PreviousCounterOfferId")
+                    .HasColumnType("uuid");
+
+                b.Property<int>("ProposedByType")
+                    .HasColumnType("integer");
+
+                b.Property<int>("ProposedFarePiastres")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime?>("RespondedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int>("RoundNumber")
+                    .HasColumnType("integer");
+
+                b.Property<int>("Status")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("Id");
+
+                b.HasIndex("PreviousCounterOfferId")
+                    .IsUnique()
+                    .HasFilter("\"PreviousCounterOfferId\" IS NOT NULL");
+
+                b.HasIndex("OrderCaptainOfferId", "RoundNumber")
+                    .IsUnique();
+
+                b.ToTable("RideFareCounterOffers", t =>
+                    {
+                        t.HasCheckConstraint("CK_RideFareCounterOffers_ProposedFarePiastres", "\"ProposedFarePiastres\" > 0");
+
+                        t.HasCheckConstraint("CK_RideFareCounterOffers_RoundNumber", "\"RoundNumber\" >= 1");
+                    });
             });
 
         modelBuilder.Entity("Domain.Entities.RideOrder", b =>
@@ -2320,6 +2397,12 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
+                b.HasOne("Domain.Entities.OrderDispatchAttempt", "OrderDispatchAttempt")
+                    .WithMany("Offers")
+                    .HasForeignKey("OrderDispatchAttemptId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
                 b.HasOne("Domain.Entities.Order", "Order")
                     .WithMany("OrderCaptainOffers")
                     .HasForeignKey("OrderId")
@@ -2327,6 +2410,19 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
 
                 b.Navigation("Captain");
+
+                b.Navigation("Order");
+
+                b.Navigation("OrderDispatchAttempt");
+            });
+
+        modelBuilder.Entity("Domain.Entities.OrderDispatchAttempt", b =>
+            {
+                b.HasOne("Domain.Entities.Order", "Order")
+                    .WithMany("OrderDispatchAttempts")
+                    .HasForeignKey("OrderId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
 
                 b.Navigation("Order");
             });
@@ -2421,6 +2517,24 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
 
                 b.Navigation("User");
+            });
+
+        modelBuilder.Entity("Domain.Entities.RideFareCounterOffer", b =>
+            {
+                b.HasOne("Domain.Entities.OrderCaptainOffer", "OrderCaptainOffer")
+                    .WithMany("RideFareCounterOffers")
+                    .HasForeignKey("OrderCaptainOfferId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Domain.Entities.RideFareCounterOffer", "PreviousCounterOffer")
+                    .WithMany()
+                    .HasForeignKey("PreviousCounterOfferId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.Navigation("OrderCaptainOffer");
+
+                b.Navigation("PreviousCounterOffer");
             });
 
         modelBuilder.Entity("Domain.Entities.RideOrder", b =>
@@ -2628,6 +2742,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.Navigation("OrderCaptainOffers");
 
+                b.Navigation("OrderDispatchAttempts");
+
                 b.Navigation("OrderFinancial")
                     .IsRequired();
 
@@ -2643,6 +2759,13 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("Domain.Entities.OrderCaptainOffer", b =>
             {
                 b.Navigation("OrderAssignment");
+
+                b.Navigation("RideFareCounterOffers");
+            });
+
+        modelBuilder.Entity("Domain.Entities.OrderDispatchAttempt", b =>
+            {
+                b.Navigation("Offers");
             });
 
         modelBuilder.Entity("Domain.Entities.OrderOffer", b =>

@@ -1,4 +1,5 @@
 ﻿using Application.Contracts.Abstractions;
+using Application.Contracts.BackgroundJobs;
 using Application.Contracts.ExternalServices.Files;
 using Application.Contracts.ExternalServices.Google.Geocoding;
 using Application.Contracts.ExternalServices.Google.Places;
@@ -6,6 +7,7 @@ using Application.Contracts.ExternalServices.Google.Routes;
 using Application.Contracts.ExternalServices.Notification;
 using Application.Contracts.ExternalServices.Sms;
 using Application.Contracts.Geographic;
+using Infrastructure.BackgroundJobs;
 using Infrastructure.Seeders;
 using Infrastructure.Services;
 using Infrastructure.Services.ExternalServices.Files;
@@ -158,6 +160,13 @@ namespace Infrastructure.Extensions
             builder.Services.AddSingleton<IH3SearchService, H3SearchService>();
             builder.Services.AddSingleton<ICaptainLocationIndexService, CaptainLocationIndexService>();
 
+            builder.Services.AddTransient<OfferExpirationJob>();
+            builder.Services.AddScoped<IOfferExpirationScheduler, HangfireOfferExpirationScheduler>();
+
+            builder.Services.AddScoped<IDispatchRetryScheduler, DispatchRetryScheduler>();
+
+            builder.Services.AddScoped<IOrderDispatchService, OrderDispatchService>();
+
             builder.Services.AddScoped<ISeeder, Seeder>();
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
             builder.Services.AddScoped<ITokenProvider, TokenProvider>();
@@ -189,6 +198,7 @@ namespace Infrastructure.Extensions
             builder.Services.AddScoped<IOrderFinancialRepository, OrderFinancialRepository>();
             builder.Services.AddScoped<IOrderCaptainOfferRepository, OrderCaptainOfferRepository>();
             builder.Services.AddScoped<IOrderAssignmentRepository, OrderAssignmentRepository>();
+            builder.Services.AddScoped<IOrderDispatchAttemptRepository, OrderDispatchAttemptRepository>();
         }
         private static string BuildPostgresConnectionString(IConfiguration configuration)
         {

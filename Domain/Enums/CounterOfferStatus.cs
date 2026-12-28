@@ -5,6 +5,7 @@
         PENDING,
         ACCEPTED,
         REJECTED,
+        SUPERSEDED,
         EXPIRED
     }
 }

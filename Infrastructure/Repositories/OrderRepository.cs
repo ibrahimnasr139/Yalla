@@ -71,5 +71,13 @@ namespace Infrastructure.Repositories
 
             return affectedRows == 1;
         }
+        public async Task<Order?> GetOrderForDispatchRetryAsync(Guid orderId, CancellationToken cancellationToken)
+        {
+            return await _context.Orders
+                .Include(x => x.ParcelOrder)
+                .Include(x => x.StoreDeliveryOrder)
+                .Include(x => x.RideOrder)
+                .FirstOrDefaultAsync(x => x.Id == orderId, cancellationToken);
+        }
     }
 }

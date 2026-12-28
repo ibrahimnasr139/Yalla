@@ -37,10 +37,13 @@ namespace Domain.Errors
         public static Error OrderNotSearching =>
             new("Orders.OrderNotSearching", "الطلب ليس في حالة البحث عن سائق.", HttpStatusCode.BadRequest);
 
-        public static Error OrderAlreadyAssigned =>
-            new("Orders.OrderAlreadyAssigned", "تم تعيين الطلب بالفعل لسائق آخر.", HttpStatusCode.Conflict);
+        public static Error OrderAlreadyAccepted =>
+            new("Orders.OrderAlreadyAssigned", "تمت الموافقه علي الطلب بالفعل لسائق آخر.", HttpStatusCode.Conflict);
 
         public static Error OfferNotAvailable =>
             new("Orders.OfferNotAvailable", "العرض غير متاح أو انتهت صلاحيته.", HttpStatusCode.BadRequest);
+
+        public static Error OrderAlreadyAssigned =>
+            new("Orders.OrderAlreadyAssigned", "تم تعيين الطلب بالفعل لسائق آخر.", HttpStatusCode.Conflict);
     }
 }

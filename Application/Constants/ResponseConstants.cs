@@ -11,5 +11,6 @@
         public static string ReadAllNotification = "تم قراءه جميع الاشعارات بنجاح.";
         public static string CaptainDocumentUploaded = "تم رفع المستند بنجاح.";
         public static string CaptainVehiclePhotoUploaded = "تم رفع صورة المركبة بنجاح.";
+        public static string OrderRejected = "تم رفض الطلب بنجاح.";
     }
 }

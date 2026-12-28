@@ -6,6 +6,7 @@ namespace Application.Features.Orders.Commands.AcceptOrder
 {
     internal sealed class AcceptOrderCommandHandler : IRequestHandler<AcceptOrderCommand, OneOf<AcceptOrderDto, Error>>
     {
+        private readonly IOrderDispatchAttemptRepository _orderDispatchAttemptRepository;
         private readonly IOrderCaptainOfferRepository _orderCaptainOfferRepository;
         private readonly IOrderAssignmentRepository _orderAssignmentRepository;
         private readonly UserManager<ApplicationUser> _userManager;
@@ -16,8 +17,9 @@ namespace Application.Features.Orders.Commands.AcceptOrder
         public AcceptOrderCommandHandler(ICurrentUser currentUser, UserManager<ApplicationUser> userManager,
             IOrderAssignmentRepository orderAssignmentRepository, IOrderRepository orderRepository,
             ICaptainRepository captainRepository, IOrderCaptainOfferRepository orderCaptainOfferRepository,
-            IUnitOfWork unitOfWork)
+            IUnitOfWork unitOfWork, IOrderDispatchAttemptRepository orderDispatchAttemptRepository)
         {
+            _orderDispatchAttemptRepository = orderDispatchAttemptRepository;
             _orderCaptainOfferRepository = orderCaptainOfferRepository;
             _orderAssignmentRepository = orderAssignmentRepository;
             _captainRepository = captainRepository;
@@ -73,17 +75,23 @@ namespace Application.Features.Orders.Commands.AcceptOrder
             await _unitOfWork.BeginTransactionAsync(cancellationToken);
             try
             {
-                var isAssigned = await _orderRepository.TryAcceptOrderAsync(request.OrderId, cancellationToken);
-                if (!isAssigned)
+                var isAccepted = await _orderRepository.TryAcceptOrderAsync(request.OrderId, cancellationToken);
+                if (!isAccepted)
                 {
                     await _unitOfWork.RollbackTransactionAsync(cancellationToken);
-                    return OrderErrors.OrderAlreadyAssigned;
+                    return OrderErrors.OrderAlreadyAccepted;
                 }
-                var isOfferAccepted = await _orderCaptainOfferRepository.TryAcceptOfferAsync(captainOffer.Id, cancellationToken);
+                var isOfferAccepted = await _orderCaptainOfferRepository.TryAcceptOfferAsync(captainOffer.Id, captain.Id, order.Id, cancellationToken);
                 if (!isOfferAccepted)
                 {
                     await _unitOfWork.RollbackTransactionAsync(cancellationToken);
                     return OrderErrors.OfferNotAvailable;
+                }
+                var isAssigned = await _orderDispatchAttemptRepository.TryAssignedOrderDispatchAsync(captainOffer.OrderDispatchAttemptId, cancellationToken);
+                if (!isAssigned)
+                {
+                    await _unitOfWork.RollbackTransactionAsync(cancellationToken);
+                    return OrderErrors.OrderAlreadyAssigned;
                 }
 
                 await _orderCaptainOfferRepository.CancelOtherOffersAsync(request.OrderId, captainOffer.Id, cancellationToken);

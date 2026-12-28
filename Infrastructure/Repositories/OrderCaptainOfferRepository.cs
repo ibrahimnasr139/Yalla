@@ -16,13 +16,6 @@ namespace Infrastructure.Repositories
         {
             await _context.OrderCaptainOffers.AddRangeAsync(offers, cancellationToken);
         }
-        public async Task<int> GetLastDispatchRoundAsync(Guid orderId, CancellationToken cancellationToken)
-        {
-            var lastDispatchRound = await _context.OrderCaptainOffers
-                .Where(o => o.OrderId == orderId)
-                .MaxAsync(o => (int?)o.DispatchRound, cancellationToken);
-            return lastDispatchRound ?? 0;
-        }
         public async Task<bool> CaptainHasOrderOffer(Guid captainId, CancellationToken cancellationToken)
         {
             return await _context.OrderCaptainOffers
@@ -122,12 +115,54 @@ namespace Infrastructure.Repositories
             foreach (var offer in offers)
                 offer.Status = CaptainOfferStatus.EXPIRED;
         }
-        public async Task<bool> TryAcceptOfferAsync(Guid offerId, CancellationToken cancellationToken)
+        public async Task<bool> TryAcceptOfferAsync(Guid offerId, Guid captainId, Guid orderId, CancellationToken cancellationToken)
         {
             var affectedRows = await _context.OrderCaptainOffers
-                .Where(x => x.Id == offerId && x.Status == CaptainOfferStatus.WAITING && x.ExpiresAt > DateTime.UtcNow)
-                .ExecuteUpdateAsync(setters => setters.SetProperty(x => x.Status, CaptainOfferStatus.ACCEPTED), cancellationToken);
+                .Where(x => x.Id == offerId && x.CaptainId == captainId && x.OrderId == orderId &&
+                    x.Status == CaptainOfferStatus.WAITING && x.ExpiresAt > DateTime.UtcNow)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(x => x.Status, CaptainOfferStatus.ACCEPTED)
+                    .SetProperty(x => x.CaptainRespondedAt, DateTime.UtcNow), cancellationToken);
             return affectedRows == 1;
+        }
+        public async Task<bool> TryRejectOfferAsync(Guid offerId, Guid captainId, Guid orderId, CancellationToken cancellationToken)
+        {
+            var affectedRows = await _context.OrderCaptainOffers
+             .Where(x => x.Id == offerId && x.CaptainId == captainId && x.OrderId == orderId &&
+                 x.Status == CaptainOfferStatus.WAITING && x.ExpiresAt > DateTime.UtcNow)
+             .ExecuteUpdateAsync(setters => setters
+                .SetProperty(x => x.Status, CaptainOfferStatus.REJECTED)
+                .SetProperty(x => x.CaptainRespondedAt, DateTime.UtcNow), cancellationToken);
+            return affectedRows == 1;
+        }
+        public async Task<bool> TryExpireOfferAsync(Guid offerId)
+        {
+            var affectedRows = await _context.OrderCaptainOffers
+                .Where(x => x.Id == offerId && x.Status == CaptainOfferStatus.WAITING && x.ExpiresAt <= DateTime.UtcNow)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(x => x.Status, CaptainOfferStatus.EXPIRED)
+                    .SetProperty(x => x.UpdatedAt, DateTime.UtcNow));
+            return affectedRows == 1;
+        }
+        public async Task<List<Guid>> GetPreviouslyOfferedCaptainIdsAsync(Guid orderId, CancellationToken cancellationToken)
+        {
+            return await _context.OrderCaptainOffers
+                .Where(x => x.OrderId == orderId)
+                .Select(x => x.CaptainId)
+                .Distinct()
+                .ToListAsync(cancellationToken);
+        }
+        public async Task<int?> GetPreviousOfferFarePiastresAsync(Guid orderId, CancellationToken cancellationToken)
+        {
+            return await _context.OrderCaptainOffers
+                .Where(x => x.OrderId == orderId)
+                .OrderBy(x => x.CreatedAt)
+                .Select(x => (int?)x.PassengerOfferedFarePiastres)
+                .FirstOrDefaultAsync(cancellationToken);
+        }
+        public async Task<OrderCaptainOffer?> GetByIdAsync(Guid offerId, CancellationToken cancellationToken)
+        {
+            return await _context.OrderCaptainOffers.FirstOrDefaultAsync(x => x.Id == offerId, cancellationToken);
         }
     }
 }
