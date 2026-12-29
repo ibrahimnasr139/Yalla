@@ -24,7 +24,6 @@ namespace Domain.Entities
         public DateTime? UpdatedAt { get; set; }
         public string UserId { get; set; } = default!;
         public ApplicationUser User { get; set; } = default!;
-        public CaptainLocation? Location { get; set; }
         public CaptainVehicle Vehicle { get; set; } = default!;
         public ICollection<CaptainDocument> Documents { get; set; } = [];
         public ICollection<OrderFinancial> OrderFinancials { get; set; } = [];

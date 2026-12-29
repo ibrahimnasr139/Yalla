@@ -48,7 +48,7 @@ namespace Infrastructure.BackgroundJobs
                 await _dispatchAttemptRepository.TryCancelOrderAndDispatchAsync(dispatchAttemptId, cancellationToken);
                 return;
             }
-            
+
             var exhausted = await _dispatchAttemptRepository.TryExhaustOrderDispatchAsync(dispatchAttemptId, cancellationToken);
             if (!exhausted)
                 return;

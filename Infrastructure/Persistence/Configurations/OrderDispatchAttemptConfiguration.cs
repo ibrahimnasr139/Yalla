@@ -4,7 +4,7 @@
     {
         public void Configure(EntityTypeBuilder<OrderDispatchAttempt> builder)
         {
-            builder.HasOne(x =>x.Order)
+            builder.HasOne(x => x.Order)
                 .WithMany(o => o.OrderDispatchAttempts)
                 .HasForeignKey(x => x.OrderId)
                 .OnDelete(DeleteBehavior.Cascade);

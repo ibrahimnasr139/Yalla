@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261228165400_AddOrderDispatchAttemptTable";
+    public override string LastMigrationId => "20261229143341_RemoveCaptainLocationTable";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -292,50 +292,6 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("CaptainDocumentFiles");
-            });
-
-        modelBuilder.Entity("Domain.Entities.CaptainLocation", b =>
-            {
-                b.Property<Guid>("CaptainId")
-                    .HasColumnType("uuid");
-
-                b.Property<double?>("Accuracy")
-                    .HasColumnType("double precision");
-
-                b.Property<DateTime>("CreatedAt")
-                    .HasColumnType("timestamp with time zone");
-
-                b.Property<string>("H3Index")
-                    .IsRequired()
-                    .HasMaxLength(20)
-                    .HasColumnType("character varying(20)");
-
-                b.Property<double?>("Heading")
-                    .HasColumnType("double precision");
-
-                b.Property<double>("Latitude")
-                    .HasColumnType("double precision");
-
-                b.Property<double>("Longitude")
-                    .HasColumnType("double precision");
-
-                b.Property<DateTime?>("UpdatedAt")
-                    .HasColumnType("timestamp with time zone");
-
-                b.HasKey("CaptainId");
-
-                b.HasIndex("H3Index");
-
-                b.ToTable("CaptainLocations", t =>
-                    {
-                        t.HasCheckConstraint("CK_CaptainLocations_Accuracy", "\"Accuracy\" IS NULL OR \"Accuracy\" >= 0");
-
-                        t.HasCheckConstraint("CK_CaptainLocations_Heading", "\"Heading\" IS NULL OR (\"Heading\" >= 0 AND \"Heading\" < 360)");
-
-                        t.HasCheckConstraint("CK_CaptainLocations_Latitude", "\"Latitude\" >= -90 AND \"Latitude\" <= 90");
-
-                        t.HasCheckConstraint("CK_CaptainLocations_Longitude", "\"Longitude\" >= -180 AND \"Longitude\" <= 180");
-                    });
             });
 
         modelBuilder.Entity("Domain.Entities.CaptainVehicle", b =>
@@ -2047,17 +2003,6 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("FileUpload");
             });
 
-        modelBuilder.Entity("Domain.Entities.CaptainLocation", b =>
-            {
-                b.HasOne("Domain.Entities.Captain", "Captain")
-                    .WithOne("Location")
-                    .HasForeignKey("Domain.Entities.CaptainLocation", "CaptainId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
-
-                b.Navigation("Captain");
-            });
-
         modelBuilder.Entity("Domain.Entities.CaptainVehicle", b =>
             {
                 b.HasOne("Domain.Entities.Captain", "Captain")
@@ -2644,8 +2589,6 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("Domain.Entities.Captain", b =>
             {
                 b.Navigation("Documents");
-
-                b.Navigation("Location");
 
                 b.Navigation("OrderAssignments");
 
