@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261229143341_RemoveCaptainLocationTable";
+    public override string LastMigrationId => "20261229183630_AddOrderRatingTable";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -554,6 +554,39 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("StoreDeliveryOrderId");
 
                 b.ToTable("DeliveryItems");
+            });
+
+        modelBuilder.Entity("Domain.Entities.DeliveryReceipt", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<int>("AmountPiastres")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid>("FileUploadId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTime>("PurchasedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid>("StoreDeliveryOrderId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("Id");
+
+                b.HasIndex("FileUploadId");
+
+                b.HasIndex("StoreDeliveryOrderId");
+
+                b.ToTable("DeliveryReceipt");
             });
 
         modelBuilder.Entity("Domain.Entities.DevicePushToken", b =>
@@ -1483,6 +1516,51 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("OrderPayments");
             });
 
+        modelBuilder.Entity("Domain.Entities.OrderRating", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("CaptainId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Comment")
+                    .HasColumnType("text");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid>("OrderId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("PassengerId")
+                    .HasColumnType("uuid");
+
+                b.Property<int>("Stars")
+                    .HasColumnType("integer");
+
+                b.Property<int>("TipPiastres")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CaptainId");
+
+                b.HasIndex("OrderId")
+                    .IsUnique();
+
+                b.HasIndex("PassengerId");
+
+                b.HasIndex("OrderId", "PassengerId", "CaptainId")
+                    .IsUnique();
+
+                b.ToTable("OrderRating");
+            });
+
         modelBuilder.Entity("Domain.Entities.ParcelOrder", b =>
             {
                 b.Property<Guid>("OrderId")
@@ -2115,6 +2193,25 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("StoreDeliveryOrder");
             });
 
+        modelBuilder.Entity("Domain.Entities.DeliveryReceipt", b =>
+            {
+                b.HasOne("Domain.Entities.FileUpload", "FileUpload")
+                    .WithMany("DeliveryReceipts")
+                    .HasForeignKey("FileUploadId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Domain.Entities.StoreDeliveryOrder", "StoreDeliveryOrder")
+                    .WithMany("DeliveryReceipts")
+                    .HasForeignKey("StoreDeliveryOrderId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("FileUpload");
+
+                b.Navigation("StoreDeliveryOrder");
+            });
+
         modelBuilder.Entity("Domain.Entities.DevicePushToken", b =>
             {
                 b.HasOne("Domain.Entities.ApplicationUser", "User")
@@ -2431,6 +2528,33 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Order");
             });
 
+        modelBuilder.Entity("Domain.Entities.OrderRating", b =>
+            {
+                b.HasOne("Domain.Entities.Captain", "Captain")
+                    .WithMany("OrderRatings")
+                    .HasForeignKey("CaptainId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("Domain.Entities.Order", "Order")
+                    .WithOne("OrderRating")
+                    .HasForeignKey("Domain.Entities.OrderRating", "OrderId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Domain.Entities.Passenger", "Passenger")
+                    .WithMany("OrderRatings")
+                    .HasForeignKey("PassengerId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Captain");
+
+                b.Navigation("Order");
+
+                b.Navigation("Passenger");
+            });
+
         modelBuilder.Entity("Domain.Entities.ParcelOrder", b =>
             {
                 b.HasOne("Domain.Entities.Order", "Order")
@@ -2596,6 +2720,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.Navigation("OrderFinancials");
 
+                b.Navigation("OrderRatings");
+
                 b.Navigation("Vehicle")
                     .IsRequired();
             });
@@ -2631,6 +2757,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("CaptainDocumentFiles");
 
                 b.Navigation("CaptainVehiclePhotos");
+
+                b.Navigation("DeliveryReceipts");
 
                 b.Navigation("OrderAttachments");
             });
@@ -2690,6 +2818,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("OrderFinancial")
                     .IsRequired();
 
+                b.Navigation("OrderRating")
+                    .IsRequired();
+
                 b.Navigation("ParcelOrder");
 
                 b.Navigation("Payments");
@@ -2720,6 +2851,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
             {
                 b.Navigation("Carts");
 
+                b.Navigation("OrderRatings");
+
                 b.Navigation("Orders");
             });
 
@@ -2737,6 +2870,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("Domain.Entities.StoreDeliveryOrder", b =>
             {
                 b.Navigation("DeliveryItems");
+
+                b.Navigation("DeliveryReceipts");
             });
 #pragma warning restore 612, 618
     }

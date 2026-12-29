@@ -14,5 +14,6 @@ namespace Domain.Entities
         public ApplicationUser User { get; set; } = default!;
         public ICollection<Cart> Carts { get; set; } = [];
         public ICollection<Order> Orders { get; set; } = [];
+        public ICollection<OrderRating> OrderRatings { get; set; } = [];
     }
 }

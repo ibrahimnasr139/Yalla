@@ -21,5 +21,6 @@ namespace Domain.Entities
         public Guid? StoreId { get; set; }
         public Store? Store { get; set; }
         public ICollection<DeliveryItem> DeliveryItems { get; set; } = [];
+        public ICollection<DeliveryReceipt> DeliveryReceipts { get; set; } = [];
     }
 }

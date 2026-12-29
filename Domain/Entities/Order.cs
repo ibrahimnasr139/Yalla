@@ -40,5 +40,6 @@ namespace Domain.Entities
         public ICollection<OrderCaptainOffer> OrderCaptainOffers { get; set; } = [];
         public ICollection<OrderAssignment> OrderAssignments { get; set; } = [];
         public ICollection<OrderDispatchAttempt> OrderDispatchAttempts { get; set; } = [];
+        public OrderRating OrderRating { get; set; } = default!;
     }
 }

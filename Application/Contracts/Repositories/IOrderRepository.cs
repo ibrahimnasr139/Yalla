@@ -10,5 +10,6 @@ namespace Application.Contracts.Repositories
         Task<OrdersDto> GetOrdersAsync(Guid passengerId, Scope scope, int limit, CancellationToken cancellationToken);
         Task<bool> TryAcceptOrderAsync(Guid orderId, CancellationToken cancellationToken);
         Task<Order?> GetOrderForDispatchRetryAsync(Guid orderId, CancellationToken cancellationToken);
+        Task<OrderDto?> GetOrderDetailsAsync(Guid orderId, CancellationToken cancellationToken);
     }
 }

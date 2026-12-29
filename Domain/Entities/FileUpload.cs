@@ -19,5 +19,6 @@ namespace Domain.Entities
         public ICollection<OrderAttachment> OrderAttachments { get; set; } = [];
         public ICollection<CaptainVehiclePhoto> CaptainVehiclePhotos { get; set; } = [];
         public ICollection<CaptainDocumentFile> CaptainDocumentFiles { get; set; } = [];
+        public ICollection<DeliveryReceipt> DeliveryReceipts { get; set; } = [];
     }
 }
