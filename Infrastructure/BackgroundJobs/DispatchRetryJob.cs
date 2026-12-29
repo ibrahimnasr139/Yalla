@@ -1,27 +1,23 @@
 ﻿using Application.Contracts.Abstractions;
 using Domain.Enums;
-using Microsoft.Extensions.Logging;
 
 namespace Infrastructure.BackgroundJobs
 {
     public sealed class DispatchRetryJob
     {
-        private readonly IOrderDispatchAttemptRepository _dispatchAttemptRepository;
         private readonly IOrderCaptainOfferRepository _orderCaptainOfferRepository;
+        private readonly IOrderDispatchAttemptRepository _dispatchAttemptRepository;
         private readonly IOrderDispatchService _orderDispatchService;
         private readonly IOrderRepository _orderRepository;
-        private readonly ILogger<DispatchRetryJob> _logger;
         public DispatchRetryJob(IOrderDispatchAttemptRepository dispatchAttemptRepository, IOrderRepository orderRepository,
-            IOrderCaptainOfferRepository orderCaptainOfferRepository, IOrderDispatchService orderDispatchService,
-            ILogger<DispatchRetryJob> logger)
+            IOrderCaptainOfferRepository orderCaptainOfferRepository, IOrderDispatchService orderDispatchService)
         {
             _orderCaptainOfferRepository = orderCaptainOfferRepository;
             _dispatchAttemptRepository = dispatchAttemptRepository;
             _orderDispatchService = orderDispatchService;
             _orderRepository = orderRepository;
-            _logger = logger;
         }
-        public async Task ExecuteAsync(Guid dispatchAttemptId, CancellationToken cancellationToken = default)
+        public async Task ExecuteAsync(Guid dispatchAttemptId, CancellationToken cancellationToken)
         {
             var currentAttempt = await _dispatchAttemptRepository.GetByIdAsync(dispatchAttemptId, cancellationToken);
             if (currentAttempt is null || currentAttempt.Status != DispatchAttemptStatus.SEARCHING)
@@ -33,10 +29,7 @@ namespace Infrastructure.BackgroundJobs
 
             var farePiastres = await _orderCaptainOfferRepository.GetPreviousOfferFarePiastresAsync(order.Id, cancellationToken);
             if (farePiastres is null)
-            {
-                _logger.LogWarning("No previous offer fare found for Order {OrderId}", order.Id);
                 return;
-            }
 
             var exhausted = await _dispatchAttemptRepository.TryExhaustOrderDispatchAsync(dispatchAttemptId, cancellationToken);
             if (!exhausted)

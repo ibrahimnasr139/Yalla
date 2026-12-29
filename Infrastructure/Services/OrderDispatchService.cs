@@ -6,7 +6,6 @@ using Application.Contracts.Geographic;
 using Application.Contracts.Notifications;
 using Application.Features.Captains.Dtos;
 using Domain.Enums;
-using Microsoft.Extensions.Logging;
 using System.Globalization;
 
 namespace Infrastructure.Services
@@ -26,12 +25,11 @@ namespace Infrastructure.Services
         private readonly IH3SearchService _h3SearchService;
         private readonly IOrderRepository _orderRepository;
         private readonly IUnitOfWork _unitOfWork;
-        private readonly ILogger<OrderDispatchService> _logger;
         public OrderDispatchService(IOrderRepository orderRepository, IOrderCaptainOfferRepository orderCaptainOfferRepository,
             ICaptainRepository captainRepository, ICaptainLocationIndexService locationIndexService,
             IH3SearchService h3SearchService, IGoogleRoutesService googleRoutesService,
             IOfferExpirationScheduler expirationScheduler, IOrderHubNotificationService notificationService,
-            IUnitOfWork unitOfWork, ILogger<OrderDispatchService> logger)
+            IUnitOfWork unitOfWork)
         {
             _orderCaptainOfferRepository = orderCaptainOfferRepository;
             _locationIndexService = locationIndexService;
@@ -42,9 +40,7 @@ namespace Infrastructure.Services
             _orderRepository = orderRepository;
             _h3SearchService = h3SearchService;
             _unitOfWork = unitOfWork;
-            _logger = logger;
         }
-
         public async Task DispatchAsync(Guid orderId, Guid dispatchAttemptId, int farePiastres, CancellationToken cancellationToken)
         {
             var order = await _orderRepository.GetOrderForDispatchRetryAsync(orderId, cancellationToken);
@@ -100,12 +96,10 @@ namespace Infrastructure.Services
                 var openOffers = await _orderCaptainOfferRepository.GetOpenOffersByCaptainIdAsync(offer.CaptainId, cancellationToken);
                 var openOffer = openOffers.FirstOrDefault(x => x.OfferId == offer.Id);
                 if (openOffer is null)
-                {
-                    _logger.LogWarning("Could not retrieve offer {OfferId} for captain {CaptainId}", offer.Id, offer.CaptainId);
                     continue;
-                }
-                _expirationScheduler.Schedule(offer.Id, OfferExpirationDelay);
+
                 await _notificationService.SendNewOrderRequestAsync(offer.CaptainId, openOffer, cancellationToken);
+                _expirationScheduler.Schedule(offer.Id, OfferExpirationDelay);
             }
         }
         private async Task<List<RankedCaptain>> GetRankedCaptainsAsync(IReadOnlyCollection<CaptainLocationDto> captainLocations, double pickupLatitude, double pickupLongitude, CancellationToken cancellationToken)

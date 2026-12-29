@@ -163,9 +163,11 @@ namespace Infrastructure.Extensions
             builder.Services.AddTransient<OfferExpirationJob>();
             builder.Services.AddScoped<IOfferExpirationScheduler, HangfireOfferExpirationScheduler>();
 
-            builder.Services.AddScoped<IDispatchRetryScheduler, DispatchRetryScheduler>();
+            builder.Services.AddScoped<IDispatchRetryScheduler, HangfireDispatchRetryScheduler>();
 
             builder.Services.AddScoped<IOrderDispatchService, OrderDispatchService>();
+
+            builder.Services.AddScoped<IOrderDispatchScheduler, HangfireOrderDispatchScheduler>();
 
             builder.Services.AddScoped<ISeeder, Seeder>();
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();

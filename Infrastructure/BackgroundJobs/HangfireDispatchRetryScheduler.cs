@@ -2,7 +2,7 @@
 
 namespace Infrastructure.BackgroundJobs
 {
-    public sealed class DispatchRetryScheduler : IDispatchRetryScheduler
+    public sealed class HangfireDispatchRetryScheduler : IDispatchRetryScheduler
     {
         public void Schedule(Guid dispatchAttemptId)
         {

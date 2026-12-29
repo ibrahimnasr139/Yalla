@@ -12,14 +12,13 @@ namespace Infrastructure.Repositories
         {
             _context = context;
         }
+        public async Task<OrderCaptainOffer?> GetByIdAsync(Guid offerId, CancellationToken cancellationToken)
+        {
+            return await _context.OrderCaptainOffers.FirstOrDefaultAsync(x => x.Id == offerId, cancellationToken);
+        }
         public async Task CreateOrderCaptainOffersAsync(IEnumerable<OrderCaptainOffer> offers, CancellationToken cancellationToken)
         {
             await _context.OrderCaptainOffers.AddRangeAsync(offers, cancellationToken);
-        }
-        public async Task<bool> CaptainHasOrderOffer(Guid captainId, CancellationToken cancellationToken)
-        {
-            return await _context.OrderCaptainOffers
-                .AnyAsync(o => o.CaptainId == captainId && o.Status == CaptainOfferStatus.WAITING, cancellationToken);
         }
         public async Task<List<OpenOfferDto>> GetOpenOffersByCaptainIdAsync(Guid captainId, CancellationToken cancellationToken)
         {
@@ -159,10 +158,6 @@ namespace Infrastructure.Repositories
                 .OrderBy(x => x.CreatedAt)
                 .Select(x => (int?)x.PassengerOfferedFarePiastres)
                 .FirstOrDefaultAsync(cancellationToken);
-        }
-        public async Task<OrderCaptainOffer?> GetByIdAsync(Guid offerId, CancellationToken cancellationToken)
-        {
-            return await _context.OrderCaptainOffers.FirstOrDefaultAsync(x => x.Id == offerId, cancellationToken);
         }
     }
 }

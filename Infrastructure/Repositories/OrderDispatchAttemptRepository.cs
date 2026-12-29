@@ -9,6 +9,10 @@ namespace Infrastructure.Repositories
         {
             _context = context;
         }
+        public async Task<OrderDispatchAttempt?> GetByIdAsync(Guid id, CancellationToken cancellationToken)
+        {
+            return await _context.OrderDispatchAttempts.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+        }
         public async Task CreateOrderDispatchAttemptAsync(OrderDispatchAttempt orderDispatchAttempt, CancellationToken cancellationToken)
         {
             await _context.OrderDispatchAttempts.AddAsync(orderDispatchAttempt, cancellationToken);
@@ -34,10 +38,6 @@ namespace Infrastructure.Repositories
                     .SetProperty(x => x.UpdatedAt, DateTime.UtcNow), cancellationToken);
 
             return affectedRows == 1;
-        }
-        public async Task<OrderDispatchAttempt?> GetByIdAsync(Guid id, CancellationToken cancellationToken)
-        {
-            return await _context.OrderDispatchAttempts.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
         }
     }
 }

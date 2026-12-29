@@ -11,15 +11,14 @@ namespace Infrastructure.BackgroundJobs
             _offerRepository = offerRepository;
             _dispatchRetryScheduler = dispatchRetryScheduler;
         }
-
         public async Task ExecuteAsync(Guid offerId)
         {
-            var expired = await _offerRepository.TryExpireOfferAsync(offerId);
-            if (!expired)
-                return;
-
             var offer = await _offerRepository.GetByIdAsync(offerId, CancellationToken.None);
             if (offer is null)
+                return;
+
+            var expired = await _offerRepository.TryExpireOfferAsync(offerId);
+            if (!expired)
                 return;
 
             _dispatchRetryScheduler.Schedule(offer.OrderDispatchAttemptId);
