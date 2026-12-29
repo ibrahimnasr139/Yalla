@@ -1,4 +1,5 @@
-﻿using Domain.Enums;
+﻿using Application.Constants;
+using Domain.Enums;
 
 namespace Infrastructure.Repositories
 {
@@ -39,17 +40,44 @@ namespace Infrastructure.Repositories
 
             return affectedRows == 1;
         }
-        public async Task<bool> TryCancelOrderDispatchAsync(Guid id, CancellationToken cancellationToken)
+        public async Task<bool> TryCancelOrderAndDispatchAsync(Guid id, CancellationToken cancellationToken)
         {
-            var affectedRows = await _context.OrderDispatchAttempts
+            var orderId = await _context.OrderDispatchAttempts
+                .Where(x => x.Id == id)
+                .Select(x => x.OrderId)
+                .FirstOrDefaultAsync(cancellationToken);
+            if (orderId == Guid.Empty)
+                return false;
+
+            await using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
+            var now = DateTime.UtcNow;
+
+            var affectedAttempts = await _context.OrderDispatchAttempts
                 .Where(x => x.Id == id && x.Status == DispatchAttemptStatus.SEARCHING && x.Order.Status == OrderStatus.SEARCHING &&
                     !x.Offers.Any(o => o.Status == CaptainOfferStatus.WAITING || o.Status == CaptainOfferStatus.ACCEPTED))
                 .ExecuteUpdateAsync(setters => setters
                     .SetProperty(x => x.Status, DispatchAttemptStatus.CANCELLED)
-                    .SetProperty(x => x.CompletedAt, DateTime.UtcNow)
-                    .SetProperty(x => x.UpdatedAt, DateTime.UtcNow), cancellationToken);
+                    .SetProperty(x => x.CompletedAt, now)
+                    .SetProperty(x => x.UpdatedAt, now), cancellationToken);
 
-            return affectedRows == 1;
+            if (affectedAttempts != 1)
+                return false;
+
+            var affectedOrders = await _context.Orders
+                .Where(x => x.Id == orderId && x.Status == OrderStatus.SEARCHING)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(x => x.Status, OrderStatus.CANCELLED)
+                    .SetProperty(x => x.CancelledAt, now)
+                    .SetProperty(x => x.CancelledByType, CancelledByType.SYSTEM)
+                    .SetProperty(x => x.CancelReasonCode, CancelReasonCode.OTHER)
+                    .SetProperty(x => x.CancelReason, ResponseConstants.CaptainsNotAvailableNow)
+                    .SetProperty(x => x.UpdatedAt, now), cancellationToken);
+
+            if (affectedOrders != 1)
+                return false;
+
+            await transaction.CommitAsync(cancellationToken);
+            return true;
         }
     }
 }
