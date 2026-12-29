@@ -39,5 +39,17 @@ namespace Infrastructure.Repositories
 
             return affectedRows == 1;
         }
+        public async Task<bool> TryCancelOrderDispatchAsync(Guid id, CancellationToken cancellationToken)
+        {
+            var affectedRows = await _context.OrderDispatchAttempts
+                .Where(x => x.Id == id && x.Status == DispatchAttemptStatus.SEARCHING && x.Order.Status == OrderStatus.SEARCHING &&
+                    !x.Offers.Any(o => o.Status == CaptainOfferStatus.WAITING || o.Status == CaptainOfferStatus.ACCEPTED))
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(x => x.Status, DispatchAttemptStatus.CANCELLED)
+                    .SetProperty(x => x.CompletedAt, DateTime.UtcNow)
+                    .SetProperty(x => x.UpdatedAt, DateTime.UtcNow), cancellationToken);
+
+            return affectedRows == 1;
+        }
     }
 }

@@ -5,6 +5,7 @@
         Task CreateOrderDispatchAttemptAsync(OrderDispatchAttempt orderDispatchAttempt, CancellationToken cancellationToken);
         Task<bool> TryAssignedOrderDispatchAsync(Guid id, CancellationToken cancellationToken);
         Task<bool> TryExhaustOrderDispatchAsync(Guid id, CancellationToken cancellationToken);
+        Task<bool> TryCancelOrderDispatchAsync(Guid id, CancellationToken cancellationToken);
         Task<OrderDispatchAttempt?> GetByIdAsync(Guid id, CancellationToken cancellationToken);
     }
 }

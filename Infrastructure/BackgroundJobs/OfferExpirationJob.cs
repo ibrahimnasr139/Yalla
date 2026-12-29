@@ -21,7 +21,7 @@ namespace Infrastructure.BackgroundJobs
             if (!expired)
                 return;
 
-            _dispatchRetryScheduler.Schedule(offer.OrderDispatchAttemptId);
+            _dispatchRetryScheduler.Schedule(offer.OrderDispatchAttemptId, offer.PassengerOfferedFarePiastres);
         }
     }
 }

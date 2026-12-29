@@ -2,6 +2,6 @@
 {
     public interface IDispatchRetryScheduler
     {
-        void Schedule(Guid dispatchAttemptId);
+        void Schedule(Guid dispatchAttemptId, int farePiastres);
     }
 }

@@ -19,6 +19,7 @@ namespace Infrastructure.Services
         private readonly IOrderCaptainOfferRepository _orderCaptainOfferRepository;
         private readonly ICaptainLocationIndexService _locationIndexService;
         private readonly IOrderHubNotificationService _notificationService;
+        private readonly IDispatchRetryScheduler _dispatchRetryScheduler;
         private readonly IOfferExpirationScheduler _expirationScheduler;
         private readonly IGoogleRoutesService _googleRoutesService;
         private readonly ICaptainRepository _captainRepository;
@@ -28,12 +29,13 @@ namespace Infrastructure.Services
         public OrderDispatchService(IOrderRepository orderRepository, IOrderCaptainOfferRepository orderCaptainOfferRepository,
             ICaptainRepository captainRepository, ICaptainLocationIndexService locationIndexService,
             IH3SearchService h3SearchService, IGoogleRoutesService googleRoutesService,
-            IOfferExpirationScheduler expirationScheduler, IOrderHubNotificationService notificationService,
-            IUnitOfWork unitOfWork)
+            IOfferExpirationScheduler expirationScheduler, IDispatchRetryScheduler dispatchRetryScheduler,
+            IOrderHubNotificationService notificationService, IUnitOfWork unitOfWork)
         {
             _orderCaptainOfferRepository = orderCaptainOfferRepository;
             _locationIndexService = locationIndexService;
             _googleRoutesService = googleRoutesService;
+            _dispatchRetryScheduler = dispatchRetryScheduler;
             _expirationScheduler = expirationScheduler;
             _notificationService = notificationService;
             _captainRepository = captainRepository;
@@ -53,12 +55,18 @@ namespace Infrastructure.Services
             var cells = _h3SearchService.GetCellsCoveringRadius(order.PickupLatitude, order.PickupLongitude, SearchRadiusMeters, H3Resolution);
             var captainIds = await _locationIndexService.GetCaptainIdsByCellsAsync(cells, cancellationToken);
             if (captainIds.Count == 0)
+            {
+                _dispatchRetryScheduler.Schedule(dispatchAttemptId, farePiastres);
                 return;
+            }
 
             var eligibleCaptainIds = await _captainRepository.GetEligibleCaptainIdsAsync(captainIds.ToArray(), cancellationToken);
             var newCaptainIds = eligibleCaptainIds.Where(id => !previousCaptainIds.Contains(id)).ToArray();
             if (newCaptainIds.Length == 0)
+            {
+                _dispatchRetryScheduler.Schedule(dispatchAttemptId, farePiastres);
                 return;
+            }
 
             var locations = await _locationIndexService.GetCaptainLocationsAsync(newCaptainIds, cancellationToken);
             var captainLocations = locations
@@ -67,7 +75,10 @@ namespace Infrastructure.Services
                 .ToList();
 
             if (captainLocations.Count == 0)
+            {
+                _dispatchRetryScheduler.Schedule(dispatchAttemptId, farePiastres);
                 return;
+            }
 
             var rankedCaptains = await GetRankedCaptainsAsync(captainLocations, order.PickupLatitude, order.PickupLongitude, cancellationToken);
             var selectedCaptains = rankedCaptains
@@ -75,7 +86,10 @@ namespace Infrastructure.Services
                 .ToList();
 
             if (selectedCaptains.Count == 0)
+            {
+                _dispatchRetryScheduler.Schedule(dispatchAttemptId, farePiastres);
                 return;
+            }
 
             var offers = selectedCaptains.Select(captain =>
                 new OrderCaptainOffer
