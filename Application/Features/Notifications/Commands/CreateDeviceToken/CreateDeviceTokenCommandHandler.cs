@@ -6,18 +6,15 @@ namespace Application.Features.Notifications.Commands.CreateDeviceToken
     internal sealed class CreateDeviceTokenCommandHandler : IRequestHandler<CreateDeviceTokenCommand, OneOf<string, Error>>
     {
         private readonly IDevicePushTokenRepository _devicePushTokenRepository;
-        private readonly IPassengerRepository _passengerRepository;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly ICurrentUser _currentUser;
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
 
         public CreateDeviceTokenCommandHandler(ICurrentUser currentUser, UserManager<ApplicationUser> userManager,
-            IPassengerRepository passengerRepository, IUnitOfWork unitOfWork, IMapper mapper,
-            IDevicePushTokenRepository devicePushTokenRepository)
+            IUnitOfWork unitOfWork, IMapper mapper, IDevicePushTokenRepository devicePushTokenRepository)
         {
             _devicePushTokenRepository = devicePushTokenRepository;
-            _passengerRepository = passengerRepository;
             _currentUser = currentUser;
             _userManager = userManager;
             _unitOfWork = unitOfWork;
@@ -36,11 +33,8 @@ namespace Application.Features.Notifications.Commands.CreateDeviceToken
             if (!user.IsActive)
                 return UserErrors.AccountDisabled;
 
-            var passenger = await _passengerRepository.GetPassengerByUserIdAsync(userId, cancellationToken);
-            if (passenger is null)
-                return PassengerErrors.PassengerNotFound;
-
             var newPushToken = _mapper.Map<DevicePushToken>(request);
+            newPushToken.UserId = userId;
             await _devicePushTokenRepository.CreateDevicePushTokenAsync(newPushToken, cancellationToken);
             await _unitOfWork.SaveAsync(cancellationToken);
             return ResponseConstants.DevicePushTokenCreated;
