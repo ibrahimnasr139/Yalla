@@ -1,4 +1,5 @@
-﻿using Application.Contracts.Repositories;
+﻿using Application.Contracts.BackgroundJobs;
+using Application.Contracts.Repositories;
 using Microsoft.AspNetCore.Identity;
 
 namespace Application.Features.Orders.Commands.RejectOrder
@@ -6,14 +7,17 @@ namespace Application.Features.Orders.Commands.RejectOrder
     internal sealed class RejectOrderCommandHandler : IRequestHandler<RejectOrderCommand, OneOf<string, Error>>
     {
         private readonly IOrderCaptainOfferRepository _orderCaptainOfferRepository;
+        private readonly IDispatchRetryScheduler _dispatchRetryScheduler;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly ICaptainRepository _captainRepository;
         private readonly IOrderRepository _orderRepository;
         private readonly ICurrentUser _currentUser;
         public RejectOrderCommandHandler(ICurrentUser currentUser, UserManager<ApplicationUser> userManager,
-            IOrderRepository orderRepository, ICaptainRepository captainRepository, IOrderCaptainOfferRepository orderCaptainOfferRepository)
+            IOrderRepository orderRepository, ICaptainRepository captainRepository,
+            IOrderCaptainOfferRepository orderCaptainOfferRepository, IDispatchRetryScheduler dispatchRetryScheduler)
         {
             _orderCaptainOfferRepository = orderCaptainOfferRepository;
+            _dispatchRetryScheduler = dispatchRetryScheduler;
             _captainRepository = captainRepository;
             _orderRepository = orderRepository;
             _userManager = userManager;
@@ -63,6 +67,7 @@ namespace Application.Features.Orders.Commands.RejectOrder
             if (!isRejected)
                 return OrderErrors.OfferNotAvailable;
 
+            _dispatchRetryScheduler.Schedule(captainOffer.OrderDispatchAttemptId, captainOffer.PassengerOfferedFarePiastres);
             return ResponseConstants.OrderRejected;
         }
     }
