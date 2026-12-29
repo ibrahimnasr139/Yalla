@@ -49,8 +49,9 @@ if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
-    app.UseHangfireDashboard();
+    //app.UseHangfireDashboard();
 }
+app.UseHangfireDashboard("/hangfire");
 app.UseSerilogRequestLogging();
 app.UseHttpsRedirection();
 app.UseCors();
