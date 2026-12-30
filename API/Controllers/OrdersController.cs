@@ -68,7 +68,7 @@ namespace API.Controllers
         {
             var result = await _mediator.Send(command, cancellationToken);
             return result.Match<IActionResult>(
-                success => Ok(success),
+                success => Ok(new { Message = ResponseConstants.RideOrderCreated, OrderId = success }),
                 error => StatusCode((int)error.StatusCode, new ErrorDto { Error = error.Message })
             );
         }
