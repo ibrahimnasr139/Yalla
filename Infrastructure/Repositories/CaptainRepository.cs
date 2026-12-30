@@ -58,5 +58,14 @@ namespace Infrastructure.Repositories
                 .Select(c => c.Id)
                 .ToListAsync(cancellationToken);
         }
+        public async Task<List<Captain>> GetAllCaptainOnlineAsync(CancellationToken cancellationToken)
+        {
+            var result = await _context.Captains
+                .Include(c => c.Vehicle)
+                .Include(c => c.User)
+                .Where(c => c.AvailabilityStatus == AvailabilityStatus.ONLINE && c.Vehicle.VerificationStatus == VerificationStatus.VERIFIED)
+                .ToListAsync(cancellationToken);
+            return result!;
+        }
     }
 }

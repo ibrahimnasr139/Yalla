@@ -10,5 +10,6 @@ namespace Application.Contracts.Repositories
         Task<CaptainProfileDto> GetCaptainProfileAsync(string userId, CancellationToken cancellationToken);
         Task<CaptainVerificationDto> GetCaptainVerificationStatusAsync(string userId, Guid captainId, CancellationToken cancellationToken);
         Task<IReadOnlyCollection<Guid>> GetEligibleCaptainIdsAsync(IReadOnlyCollection<Guid> captainIds, CancellationToken cancellationToken);
+        Task<List<Captain>> GetAllCaptainOnlineAsync(CancellationToken cancellationToken);
     }
 }

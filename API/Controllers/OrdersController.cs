@@ -7,7 +7,7 @@ using Application.Features.Orders.Commands.RejectOrder;
 using Application.Features.Orders.Queries.GetOrder;
 using Application.Features.Orders.Queries.GetOrders;
 using Application.Features.Orders.Queries.GetParcelOrderQuote;
-using Application.Features.Orders.Queries.GetQuote;
+using Application.Features.Orders.Queries.GetRideQuote;
 using Application.Features.Orders.Queries.GetStoreQuote;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -122,8 +122,8 @@ namespace API.Controllers
 
 
         [Authorize(Roles = RoleConstants.PASSENGER)]
-        [HttpGet("quote")]
-        public async Task<IActionResult> GetQuote([FromQuery] GetQuoteQuery query, CancellationToken cancellationToken)
+        [HttpGet("ride/quote")]
+        public async Task<IActionResult> GetRideQuote([FromQuery] GetQuoteQuery query, CancellationToken cancellationToken)
         {
             var result = await _mediator.Send(query, cancellationToken);
             return result.Match<IActionResult>(

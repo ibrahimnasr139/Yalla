@@ -7,24 +7,24 @@ using Application.Features.Orders.Dtos;
 using Application.Helpers;
 using Microsoft.AspNetCore.Identity;
 
-namespace Application.Features.Orders.Queries.GetQuote
+namespace Application.Features.Orders.Queries.GetRideQuote
 {
     internal sealed class GetQuoteQueryHandler : IRequestHandler<GetQuoteQuery, OneOf<OrderQuoteDto, Error>>
     {
         private const int NegotiationRangePiastres = 1500;
-        private readonly ICaptainVehicleRepository _captainVehicleRepository;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IGoogleRoutesService _googleRoutesService;
         private readonly IPassengerRepository _passengerRepository;
+        private readonly ICaptainRepository _captainRepository;
         private readonly IFareCalculator _fareCalculator;
         private readonly ICurrentUser _currentUser;
         public GetQuoteQueryHandler(IPassengerRepository passengerRepository, IGoogleRoutesService googleRoutesService,
             ICurrentUser currentUser, UserManager<ApplicationUser> userManager, IFareCalculator fareCalculator,
-            ICaptainVehicleRepository captainVehicleRepository)
+            ICaptainRepository captainRepository)
         {
-            _captainVehicleRepository = captainVehicleRepository;
             _passengerRepository = passengerRepository;
             _googleRoutesService = googleRoutesService;
+            _captainRepository = captainRepository;
             _fareCalculator = fareCalculator;
             _userManager = userManager;
             _currentUser = currentUser;
@@ -50,7 +50,12 @@ namespace Application.Features.Orders.Queries.GetQuote
                 !(ValidLocationHelper.IsValidLocation(request.DestinationLatitude, request.DestinationLongitude)))
                 return StoreErrors.InvalidLocation;
 
-            var captainVehicles = await _captainVehicleRepository.GetAllCaptainVehiclesByVehicleTypeAsync(cancellationToken);
+            var captains = await _captainRepository.GetAllCaptainOnlineAsync(cancellationToken);
+            if (user.Gender == Gender.FEMALE)
+            {
+                captains = captains.Where(c => c.Vehicle.Type == VehicleType.CAR ||
+                 (c.Vehicle.Type is VehicleType.MOTORCYCLE or VehicleType.SCOOTER && c.User.Gender == Gender.FEMALE)).ToList();
+            }
 
             var routeRequest = new ComputeRouteRequest
             {
@@ -66,7 +71,7 @@ namespace Application.Features.Orders.Queries.GetQuote
             if (!GoogleDurationHelper.TryParse(route.Duration, out var durationSeconds))
                 return OrderErrors.InvalidRouteDuration;
 
-            var availableCategories = captainVehicles.Select(cv => new { cv.Type, cv.VehicleCategory })
+            var availableCategories = captains.Select(c => new { c.Vehicle.Type, c.Vehicle.VehicleCategory })
                 .Distinct()
                 .ToList();
 

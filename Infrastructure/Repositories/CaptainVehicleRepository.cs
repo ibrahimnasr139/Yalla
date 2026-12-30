@@ -26,12 +26,5 @@ namespace Infrastructure.Repositories
                 .FirstOrDefaultAsync(cancellationToken);
             return result!;
         }
-        public async Task<List<CaptainVehicle>> GetAllCaptainVehiclesByVehicleTypeAsync(CancellationToken cancellationToken)
-        {
-            var result = await _context.CaptainVehicles
-                .Where(cv => cv.VerificationStatus == VerificationStatus.VERIFIED)
-                .ToListAsync(cancellationToken);
-            return result!;
-        }
     }
 }
