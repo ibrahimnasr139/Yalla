@@ -2,6 +2,6 @@
 {
     public interface IOfferExpirationScheduler
     {
-        void Schedule(Guid offerId, TimeSpan delay);
+        void Schedule(Guid offerId, TimeSpan delay, string? optionId = null, Gender? passengerGender = null);
     }
 }

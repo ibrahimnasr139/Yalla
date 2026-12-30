@@ -48,15 +48,36 @@ namespace Infrastructure.Repositories
             if (captainIds.Count == 0)
                 return [];
 
-            return await _context.Captains
+            return await GetEligibleCaptainsQuery(captainIds)
+                .Select(c => c.Id)
+                .ToListAsync(cancellationToken);
+        }
+        public async Task<IReadOnlyCollection<Guid>> GetEligibleRideCaptainIdsAsync(IReadOnlyCollection<Guid> captainIds,
+            VehicleType vehicleType, VehicleCategory? vehicleCategory, Gender? passengerGender, CancellationToken cancellationToken)
+        {
+            if (captainIds.Count == 0)
+                return [];
+
+            var query = GetEligibleCaptainsQuery(captainIds)
+                .Where(c => c.Vehicle.Type == vehicleType);
+
+            if (vehicleType == VehicleType.CAR)
+                query = query.Where(c => c.Vehicle.VehicleCategory == vehicleCategory);
+
+            if (passengerGender == Gender.FEMALE && vehicleType != VehicleType.CAR)
+                query = query.Where(c => c.User.Gender == Gender.FEMALE);
+
+            return await query.Select(c => c.Id).ToListAsync(cancellationToken);
+        }
+        private IQueryable<Captain> GetEligibleCaptainsQuery(IReadOnlyCollection<Guid> captainIds)
+        {
+            return _context.Captains
                 .Where(c => captainIds.Contains(c.Id))
                 .Where(c => c.User.IsActive && c.IsVerified &&
                     c.AvailabilityStatus == AvailabilityStatus.ONLINE &&
                     c.Vehicle.VerificationStatus == VerificationStatus.VERIFIED &&
                     !c.OrderCaptainOffers.Any(o => o.Status == CaptainOfferStatus.WAITING
-                    || o.Status == CaptainOfferStatus.ACCEPTED))
-                .Select(c => c.Id)
-                .ToListAsync(cancellationToken);
+                    || o.Status == CaptainOfferStatus.ACCEPTED));
         }
         public async Task<List<Captain>> GetAllCaptainOnlineAsync(CancellationToken cancellationToken)
         {

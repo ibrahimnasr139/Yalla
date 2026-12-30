@@ -16,6 +16,9 @@ namespace Domain.Errors
         public static Error InvalidServiceType =>
             new("Orders.InvalidServiceType", "نوع الخدمة غير صالح.", HttpStatusCode.BadRequest);
 
+        public static Error InvalidRideOption =>
+            new("Orders.InvalidRideOption", "اختيار المركبة غير صالح.", HttpStatusCode.BadRequest);
+
         public static Error InvalidPackageCount =>
             new("Orders.InvalidPackageCount", "عدد الطرود يجب أن يكون أكبر من صفر.", HttpStatusCode.BadRequest);
 

@@ -1,4 +1,5 @@
 ﻿using Application.Contracts.BackgroundJobs;
+using Domain.Enums;
 
 namespace Infrastructure.BackgroundJobs
 {
@@ -9,9 +10,10 @@ namespace Infrastructure.BackgroundJobs
         {
             _backgroundJobClient = backgroundJobClient;
         }
-        public void Schedule(Guid offerId, TimeSpan delay)
+        public void Schedule(Guid offerId, TimeSpan delay, string? optionId = null, Gender? passengerGender = null)
         {
-            _backgroundJobClient.Schedule<OfferExpirationJob>(job => job.ExecuteAsync(offerId), delay);
+            _backgroundJobClient.Schedule<OfferExpirationJob>(job => job.ExecuteAsync(offerId, optionId,
+                passengerGender), delay);
         }
     }
 }

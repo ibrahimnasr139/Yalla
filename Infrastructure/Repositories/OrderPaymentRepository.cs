@@ -11,5 +11,9 @@
         {
             await _context.OrderPayments.AddRangeAsync(orderPayments, cancellationToken);
         }
+        public async Task CreateOrderPaymentAsync(OrderPayment orderPayment, CancellationToken cancellationToken)
+        {
+            await _context.OrderPayments.AddAsync(orderPayment, cancellationToken);
+        }
     }
 }

@@ -2,6 +2,7 @@
 using Application.Constants;
 using Application.Features.Orders.Commands.AcceptOrder;
 using Application.Features.Orders.Commands.CreateParcelOrder;
+using Application.Features.Orders.Commands.CreateRideOrder;
 using Application.Features.Orders.Commands.CreateStoreOrder;
 using Application.Features.Orders.Commands.RejectOrder;
 using Application.Features.Orders.Queries.GetOrder;
@@ -56,6 +57,18 @@ namespace API.Controllers
             var result = await _mediator.Send(command, cancellationToken);
             return result.Match<IActionResult>(
                 success => Ok(new { Message = ResponseConstants.ParcelOrderCreated, OrderId = success }),
+                error => StatusCode((int)error.StatusCode, new ErrorDto { Error = error.Message })
+            );
+        }
+
+
+        [Authorize(Roles = RoleConstants.PASSENGER)]
+        [HttpPost("ride")]
+        public async Task<IActionResult> CreateRideOrder([FromBody] CreateRideOrderCommand command, CancellationToken cancellationToken)
+        {
+            var result = await _mediator.Send(command, cancellationToken);
+            return result.Match<IActionResult>(
+                success => Ok(success),
                 error => StatusCode((int)error.StatusCode, new ErrorDto { Error = error.Message })
             );
         }

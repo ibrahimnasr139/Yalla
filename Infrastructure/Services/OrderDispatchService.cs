@@ -5,6 +5,7 @@ using Application.Contracts.ExternalServices.Google.Routes.Dtos.ComputeRouteMatr
 using Application.Contracts.Geographic;
 using Application.Contracts.Notifications;
 using Application.Features.Captains.Dtos;
+using Application.Helpers;
 using Domain.Enums;
 using System.Globalization;
 
@@ -43,8 +44,22 @@ namespace Infrastructure.Services
             _h3SearchService = h3SearchService;
             _unitOfWork = unitOfWork;
         }
-        public async Task DispatchAsync(Guid orderId, Guid dispatchAttemptId, int farePiastres, CancellationToken cancellationToken)
+        public Task DispatchAsync(Guid orderId, Guid dispatchAttemptId, int farePiastres, CancellationToken cancellationToken)
         {
+            return DispatchAsync(orderId, dispatchAttemptId, farePiastres, null, null, cancellationToken);
+        }
+        public async Task DispatchAsync(Guid orderId, Guid dispatchAttemptId, int farePiastres, string? optionId, Gender? passengerGender, CancellationToken cancellationToken)
+        {
+            VehicleType? vehicleType = null;
+            VehicleCategory? vehicleCategory = null;
+            if (optionId is not null)
+            {
+                if (!RideOptionHelper.TryGetVehicleSelection(optionId, out var selectedVehicleType, out vehicleCategory))
+                    throw new ArgumentException($"Unsupported ride option '{optionId}'.", nameof(optionId));
+
+                vehicleType = selectedVehicleType;
+            }
+
             var order = await _orderRepository.GetOrderForDispatchRetryAsync(orderId, cancellationToken);
             if (order is null || order.Status != OrderStatus.SEARCHING)
                 return;
@@ -56,15 +71,18 @@ namespace Infrastructure.Services
             var captainIds = await _locationIndexService.GetCaptainIdsByCellsAsync(cells, cancellationToken);
             if (captainIds.Count == 0)
             {
-                _dispatchRetryScheduler.Schedule(dispatchAttemptId, farePiastres);
+                _dispatchRetryScheduler.Schedule(dispatchAttemptId, farePiastres, optionId, passengerGender);
                 return;
             }
 
-            var eligibleCaptainIds = await _captainRepository.GetEligibleCaptainIdsAsync(captainIds.ToArray(), cancellationToken);
+            var eligibleCaptainIds = optionId is null
+                ? await _captainRepository.GetEligibleCaptainIdsAsync(captainIds.ToArray(), cancellationToken)
+                : await _captainRepository.GetEligibleRideCaptainIdsAsync(captainIds.ToArray(), vehicleType!.Value,
+                    vehicleCategory, passengerGender, cancellationToken);
             var newCaptainIds = eligibleCaptainIds.Where(id => !previousCaptainIds.Contains(id)).ToArray();
             if (newCaptainIds.Length == 0)
             {
-                _dispatchRetryScheduler.Schedule(dispatchAttemptId, farePiastres);
+                _dispatchRetryScheduler.Schedule(dispatchAttemptId, farePiastres, optionId, passengerGender);
                 return;
             }
 
@@ -76,7 +94,7 @@ namespace Infrastructure.Services
 
             if (captainLocations.Count == 0)
             {
-                _dispatchRetryScheduler.Schedule(dispatchAttemptId, farePiastres);
+                _dispatchRetryScheduler.Schedule(dispatchAttemptId, farePiastres, optionId, passengerGender);
                 return;
             }
 
@@ -87,7 +105,7 @@ namespace Infrastructure.Services
 
             if (selectedCaptains.Count == 0)
             {
-                _dispatchRetryScheduler.Schedule(dispatchAttemptId, farePiastres);
+                _dispatchRetryScheduler.Schedule(dispatchAttemptId, farePiastres, optionId, passengerGender);
                 return;
             }
 
@@ -113,7 +131,7 @@ namespace Infrastructure.Services
                     continue;
 
                 await _notificationService.SendNewOrderRequestAsync(offer.CaptainId, openOffer, cancellationToken);
-                _expirationScheduler.Schedule(offer.Id, OfferExpirationDelay);
+                _expirationScheduler.Schedule(offer.Id, OfferExpirationDelay, optionId, passengerGender);
             }
         }
         private async Task<List<RankedCaptain>> GetRankedCaptainsAsync(IReadOnlyCollection<CaptainLocationDto> captainLocations, double pickupLatitude, double pickupLongitude, CancellationToken cancellationToken)

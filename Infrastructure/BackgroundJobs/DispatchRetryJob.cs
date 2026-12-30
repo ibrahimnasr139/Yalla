@@ -22,13 +22,19 @@ namespace Infrastructure.BackgroundJobs
         }
         public Task ExecuteAsync(Guid dispatchAttemptId, CancellationToken cancellationToken)
         {
-            return ExecuteAsync(dispatchAttemptId, null, cancellationToken);
+            return ExecuteAsync(dispatchAttemptId, null, null, null, cancellationToken);
         }
         public Task ExecuteAsync(Guid dispatchAttemptId, int farePiastres, CancellationToken cancellationToken)
         {
-            return ExecuteAsync(dispatchAttemptId, (int?)farePiastres, cancellationToken);
+            return ExecuteAsync(dispatchAttemptId, farePiastres, null, null, cancellationToken);
         }
-        private async Task ExecuteAsync(Guid dispatchAttemptId, int? scheduledFarePiastres, CancellationToken cancellationToken)
+        public Task ExecuteAsync(Guid dispatchAttemptId, int farePiastres, string? optionId,
+            Gender? passengerGender, CancellationToken cancellationToken)
+        {
+            return ExecuteAsync(dispatchAttemptId, (int?)farePiastres, optionId, passengerGender, cancellationToken);
+        }
+        private async Task ExecuteAsync(Guid dispatchAttemptId, int? scheduledFarePiastres, string? optionId,
+            Gender? passengerGender, CancellationToken cancellationToken)
         {
             var currentAttempt = await _dispatchAttemptRepository.GetByIdAsync(dispatchAttemptId, cancellationToken);
             if (currentAttempt is null || currentAttempt.Status != DispatchAttemptStatus.SEARCHING)
@@ -61,7 +67,8 @@ namespace Infrastructure.BackgroundJobs
 
             await _dispatchAttemptRepository.CreateOrderDispatchAttemptAsync(nextAttempt, cancellationToken);
             await _unitOfWork.SaveAsync(cancellationToken);
-            await _orderDispatchService.DispatchAsync(order.Id, nextAttempt.Id, farePiastres.Value, cancellationToken);
+            await _orderDispatchService.DispatchAsync(order.Id, nextAttempt.Id, farePiastres.Value, optionId,
+                passengerGender, cancellationToken);
         }
     }
 }

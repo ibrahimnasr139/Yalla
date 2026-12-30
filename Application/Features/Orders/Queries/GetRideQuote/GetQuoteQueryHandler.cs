@@ -83,7 +83,7 @@ namespace Application.Features.Orders.Queries.GetRideQuote
                     var maximumFare = recommendedFare + NegotiationRangePiastres;
                     return new QuoteOptionDto
                     {
-                        Id = GetOptionId(category.Type, category.VehicleCategory),
+                        Id = RideOptionHelper.GetOptionId(category.Type, category.VehicleCategory),
                         VehicleType = category.Type,
                         VehicleCategory = category.VehicleCategory,
                         Name = GetOptionName(category.Type, category.VehicleCategory),
@@ -107,17 +107,6 @@ namespace Application.Features.Orders.Queries.GetRideQuote
                     EncodedPolyline = route.Polyline.EncodedPolyline,
                 },
                 Options = options
-            };
-        }
-        private static string GetOptionId(VehicleType vehicleType, VehicleCategory? vehicleCategory)
-        {
-            return vehicleType switch
-            {
-                VehicleType.CAR when vehicleCategory == VehicleCategory.ECONOMY => "CAR_ECONOMY",
-                VehicleType.CAR when vehicleCategory == VehicleCategory.COMFORT => "CAR_COMFORT",
-                VehicleType.MOTORCYCLE => "MOTORCYCLE",
-                VehicleType.SCOOTER => "SCOOTER",
-                _ => throw new ArgumentException("Invalid vehicle category.")
             };
         }
         private static string GetOptionName(VehicleType vehicleType, VehicleCategory? vehicleCategory)
