@@ -8,11 +8,11 @@ namespace Infrastructure.Repositories
 {
     internal sealed class OrderRepository : IOrderRepository
     {
-        private readonly IDeliveryFeeCalculator _deliveryFeeCalculator;
+        private readonly IFareCalculator _fareCalculator;
         private readonly AppDbContext _context;
-        public OrderRepository(AppDbContext context, IDeliveryFeeCalculator deliveryFeeCalculator)
+        public OrderRepository(AppDbContext context, IFareCalculator fareCalculator)
         {
-            _deliveryFeeCalculator = deliveryFeeCalculator;
+            _fareCalculator = fareCalculator;
             _context = context;
         }
         public async Task CreateOrderAsync(Order order, CancellationToken cancellationToken)
@@ -84,7 +84,6 @@ namespace Infrastructure.Repositories
                 .Include(x => x.RideOrder)
                 .FirstOrDefaultAsync(x => x.Id == orderId, cancellationToken);
         }
-
         public async Task<OrderDto?> GetOrderDetailsAsync(Guid orderId, CancellationToken cancellationToken)
         {
             var order = await _context.Orders
@@ -195,7 +194,7 @@ namespace Infrastructure.Repositories
                     new LineDto
                     {
                         Label = "حق التوصيل",
-                        AmountPiastres = _deliveryFeeCalculator.Calculate(order.EstimatedDistanceMeters),
+                        AmountPiastres = _fareCalculator.CalculateDeliveryFare(order.EstimatedDistanceMeters),
                         Kind = Kind.CHARGE.ToString().ToLowerInvariant()
                     }
                 ],

@@ -15,7 +15,7 @@ namespace Application.Features.Orders.Commands.CreateParcelOrder
         private readonly IOrderPaymentRepository _orderPaymentRepository;
         private readonly IOrderDispatchScheduler _orderDispatchScheduler;
         private readonly IParcelOrderRepository _parcelOrderRepository;
-        private readonly IDeliveryFeeCalculator _deliveryFeeCalculator;
+        private readonly IFareCalculator _fareCalculator;
         private readonly IPassengerRepository _passengerRepository;
         private readonly IGoogleRoutesService _googleRoutesService;
         private readonly UserManager<ApplicationUser> _userManager;
@@ -26,14 +26,14 @@ namespace Application.Features.Orders.Commands.CreateParcelOrder
         public CreatParcelOrderCommandHandler(ICurrentUser currentUser, UserManager<ApplicationUser> userManager,
             IOrderRepository orderRepository, IParcelOrderRepository parcelOrderRepository, IUnitOfWork unitOfWork,
             IPassengerRepository passengerRepository, IOrderPaymentRepository orderPaymentRepository, IMapper mapper,
-            IDeliveryFeeCalculator deliveryFeeCalculator, IGoogleRoutesService googleRoutesService,
+            IFareCalculator fareCalculator, IGoogleRoutesService googleRoutesService,
             IOrderDispatchScheduler orderDispatchScheduler, IOrderDispatchAttemptRepository orderDispatchAttemptRepository)
         {
             _orderDispatchAttemptRepository = orderDispatchAttemptRepository;
             _orderDispatchScheduler = orderDispatchScheduler;
             _orderPaymentRepository = orderPaymentRepository;
             _parcelOrderRepository = parcelOrderRepository;
-            _deliveryFeeCalculator = deliveryFeeCalculator;
+            _fareCalculator = fareCalculator;
             _passengerRepository = passengerRepository;
             _googleRoutesService = googleRoutesService;
             _orderRepository = orderRepository;
@@ -87,10 +87,10 @@ namespace Application.Features.Orders.Commands.CreateParcelOrder
             if (!GoogleDurationHelper.TryParse(routeData.Duration, out var durationSeconds))
                 return OrderErrors.InvalidRouteDuration;
 
-            if (!_deliveryFeeCalculator.IsWithinDeliveryRange(routeData.DistanceMeters))
+            if (!_fareCalculator.IsWithinDeliveryRange(routeData.DistanceMeters))
                 return OrderErrors.DeliveryOutOfRange;
 
-            var deliveryFeePiastres = _deliveryFeeCalculator.Calculate(routeData.DistanceMeters);
+            var deliveryFeePiastres = _fareCalculator.CalculateDeliveryFare(routeData.DistanceMeters);
 
             var order = _mapper.Map<Order>(request);
             order.PassengerId = passenger.Id;

@@ -1,0 +1,7 @@
+﻿using Application.Features.Orders.Dtos;
+
+namespace Application.Features.Orders.Queries.GetQuote
+{
+    public sealed record GetQuoteQuery(ServiceType ServiceType, int PickupLatitude, int PickupLongitude,
+        int DestinationLatitude, int DestinationLongitude, VehicleType VehicleType) : IRequest<OneOf<OrderQuoteDto, Error>>;
+}

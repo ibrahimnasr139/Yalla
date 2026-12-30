@@ -15,6 +15,7 @@ namespace Domain.Entities
         public bool IsActive { get; set; }
         public string? RejectionReason { get; set; }
         public VerificationStatus VerificationStatus { get; set; }
+        public VehicleCategory VehicleCategory { get; set; }
         public DateTime? ReviewedAt { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime? UpdatedAt { get; set; }

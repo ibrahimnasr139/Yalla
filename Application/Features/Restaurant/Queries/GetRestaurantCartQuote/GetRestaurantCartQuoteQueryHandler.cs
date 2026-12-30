@@ -11,7 +11,7 @@ namespace Application.Features.Restaurant.Queries.GetRestaurantCartQuote
 {
     internal sealed class GetRestaurantCartQuoteQueryHandler : IRequestHandler<GetRestaurantCartQuoteQuery, OneOf<RestaurantCartQuoteDto, Error>>
     {
-        private readonly IDeliveryFeeCalculator _deliveryFeeCalculator;
+        private readonly IFareCalculator _fareCalculator;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IGoogleRoutesService _googleRoutesService;
         private readonly IPassengerRepository _passengerRepository;
@@ -21,11 +21,11 @@ namespace Application.Features.Restaurant.Queries.GetRestaurantCartQuote
         private readonly ICurrentUser _currentUser;
 
         public GetRestaurantCartQuoteQueryHandler(UserManager<ApplicationUser> userManager, ICurrentUser currentUser,
-            IGoogleRoutesService googleRoutesService, IDeliveryFeeCalculator deliveryFeeCalculator,
+            IGoogleRoutesService googleRoutesService, IFareCalculator fareCalculator,
             IETACalculator etaCalculator, IStoreRepository storeRepository, IPassengerRepository passengerRepository,
             ICartRepository cartRepository)
         {
-            _deliveryFeeCalculator = deliveryFeeCalculator;
+            _fareCalculator = fareCalculator;
             _googleRoutesService = googleRoutesService;
             _passengerRepository = passengerRepository;
             _storeRepository = storeRepository;
@@ -76,14 +76,14 @@ namespace Application.Features.Restaurant.Queries.GetRestaurantCartQuote
             if (route is null)
                 return OrderErrors.RouteNotFound;
 
-            if (!_deliveryFeeCalculator.IsWithinDeliveryRange(route.DistanceMeters))
+            if (!_fareCalculator.IsWithinDeliveryRange(route.DistanceMeters))
                 return OrderErrors.DistanceExceeded;
 
             if (!GoogleDurationHelper.TryParse(route.Duration, out var durationSeconds))
                 return OrderErrors.InvalidRouteDuration;
 
             var (etaMin, etaMax) = _etaCalculator.Calculate(durationSeconds);
-            var shippingFee = _deliveryFeeCalculator.Calculate(route.DistanceMeters);
+            var shippingFee = _fareCalculator.CalculateDeliveryFare(route.DistanceMeters);
 
             var cart = cartDto.Cart;
             return new RestaurantCartQuoteDto

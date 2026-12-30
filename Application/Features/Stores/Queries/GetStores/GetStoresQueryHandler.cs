@@ -22,18 +22,18 @@ namespace Application.Features.Stores.Queries.GetStores
         private const int MaxPhotoConcurrency = 5;
 
         private readonly IGooglePlacePhotosService _googlePlacePhotosService;
-        private readonly IDeliveryFeeCalculator _deliveryFeeCalculator;
+        private readonly IFareCalculator _fareCalculator;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IGooglePlacesService _googlePlacesService;
         private readonly IGoogleRoutesService _googleRoutesService;
         private readonly ICurrentUser _currentUser;
         private readonly IETACalculator _etaCalculator;
         public GetStoresQueryHandler(UserManager<ApplicationUser> userManager, IGooglePlacesService googlePlacesService,
-            IGoogleRoutesService googleRoutesService, IDeliveryFeeCalculator deliveryFeeCalculator,
+            IGoogleRoutesService googleRoutesService, IFareCalculator fareCalculator,
             IGooglePlacePhotosService googlePlacePhotosService, ICurrentUser currentUser, IETACalculator etaCalculator)
         {
             _googlePlacePhotosService = googlePlacePhotosService;
-            _deliveryFeeCalculator = deliveryFeeCalculator;
+            _fareCalculator = fareCalculator;
             _googlePlacesService = googlePlacesService;
             _googleRoutesService = googleRoutesService;
             _etaCalculator = etaCalculator;
@@ -114,7 +114,7 @@ namespace Application.Features.Stores.Queries.GetStores
                 if (distance is null)
                     continue;
 
-                if (!_deliveryFeeCalculator.IsWithinDeliveryRange(distance.Value))
+                if (!_fareCalculator.IsWithinDeliveryRange(distance.Value))
                     continue;
 
                 if (!GoogleDurationHelper.TryParse(route.Duration, out var durationSeconds))
@@ -129,7 +129,7 @@ namespace Application.Features.Stores.Queries.GetStores
                     continue;
 
                 var (etaMin, etaMax) = _etaCalculator.Calculate(durationSeconds);
-                var deliveryFeePiastres = _deliveryFeeCalculator.Calculate(distance.Value);
+                var deliveryFeePiastres = _fareCalculator.CalculateDeliveryFare(distance.Value);
 
                 candidates.Add(new PlaceCandidate
                 (

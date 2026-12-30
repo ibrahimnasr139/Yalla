@@ -11,7 +11,7 @@ namespace Application.Features.Orders.Queries.GetStoreQuote
 {
     internal sealed class GetStoreQuoteQueryHandler : IRequestHandler<GetStoreQuoteQuery, OneOf<StoreQuoteDto, Error>>
     {
-        private readonly IDeliveryFeeCalculator _deliveryFeeCalculator;
+        private readonly IFareCalculator _fareCalculator;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IGooglePlacesService _googlePlacesService;
         private readonly IGoogleRoutesService _googleRoutesService;
@@ -20,9 +20,9 @@ namespace Application.Features.Orders.Queries.GetStoreQuote
 
         public GetStoreQuoteQueryHandler(ICurrentUser currentUser, UserManager<ApplicationUser> userManager,
             IGooglePlacesService googlePlacesService, IGoogleRoutesService googleRoutesService,
-            IDeliveryFeeCalculator deliveryFeeCalculator, IETACalculator eTACalculator)
+            IFareCalculator fareCalculator, IETACalculator eTACalculator)
         {
-            _deliveryFeeCalculator = deliveryFeeCalculator;
+            _fareCalculator = fareCalculator;
             _googlePlacesService = googlePlacesService;
             _googleRoutesService = googleRoutesService;
             _etaCalculator = eTACalculator;
@@ -84,14 +84,14 @@ namespace Application.Features.Orders.Queries.GetStoreQuote
             if (route is null)
                 return OrderErrors.RouteNotFound;
 
-            if (!_deliveryFeeCalculator.IsWithinDeliveryRange(route.DistanceMeters))
+            if (!_fareCalculator.IsWithinDeliveryRange(route.DistanceMeters))
                 return OrderErrors.DistanceExceeded;
 
             if (!GoogleDurationHelper.TryParse(route.Duration, out var durationSeconds))
                 return OrderErrors.InvalidRouteDuration;
 
             var (etaMin, etaMax) = _etaCalculator.Calculate(durationSeconds);
-            var deliveryFee = _deliveryFeeCalculator.Calculate(route.DistanceMeters);
+            var deliveryFee = _fareCalculator.CalculateDeliveryFare(route.DistanceMeters);
 
             return new StoreQuoteDto
             {

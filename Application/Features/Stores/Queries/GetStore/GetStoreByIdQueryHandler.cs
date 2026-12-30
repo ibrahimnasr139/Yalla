@@ -12,7 +12,7 @@ namespace Application.Features.Stores.Queries.GetStore
     internal sealed class GetStoreByIdQueryHandler : IRequestHandler<GetStoreByIdQuery, OneOf<StoreDto, Error>>
     {
         private readonly IGooglePlacePhotosService _googlePlacePhotosService;
-        private readonly IDeliveryFeeCalculator _deliveryFeeCalculator;
+        private readonly IFareCalculator _fareCalculator;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IGooglePlacesService _googlePlacesService;
         private readonly IGoogleRoutesService _googleRoutesService;
@@ -20,11 +20,11 @@ namespace Application.Features.Stores.Queries.GetStore
         private readonly ICurrentUser _currentUser;
 
         public GetStoreByIdQueryHandler(UserManager<ApplicationUser> userManager, IGooglePlacesService googlePlacesService,
-            IGoogleRoutesService googleRoutesService, IDeliveryFeeCalculator deliveryFeeCalculator,
+            IGoogleRoutesService googleRoutesService, IFareCalculator fareCalculator,
             IGooglePlacePhotosService googlePlacePhotosService, ICurrentUser currentUser, IStoreRepository restaurantRepository)
         {
             _googlePlacePhotosService = googlePlacePhotosService;
-            _deliveryFeeCalculator = deliveryFeeCalculator;
+            _fareCalculator = fareCalculator;
             _restaurantRepository = restaurantRepository;
             _googlePlacesService = googlePlacesService;
             _googleRoutesService = googleRoutesService;
@@ -83,8 +83,8 @@ namespace Application.Features.Stores.Queries.GetStore
                 return StoreErrors.InvalidLocation;
 
             int deliveryFeePiastres = 0;
-            if (_deliveryFeeCalculator.IsWithinDeliveryRange(distance))
-                deliveryFeePiastres = _deliveryFeeCalculator.Calculate(distance);
+            if (_fareCalculator.IsWithinDeliveryRange(distance))
+                deliveryFeePiastres = _fareCalculator.CalculateDeliveryFare(distance);
 
             var isOpen = place.CurrentOpeningHours?.OpenNow;
             return new StoreDto

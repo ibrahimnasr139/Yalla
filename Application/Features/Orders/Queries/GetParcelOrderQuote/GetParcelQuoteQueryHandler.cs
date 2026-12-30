@@ -10,17 +10,17 @@ namespace Application.Features.Orders.Queries.GetParcelOrderQuote
 {
     internal sealed class GetParcelQuoteQueryHandler : IRequestHandler<GetParcelQuoteQuery, OneOf<QuoteDto, Error>>
     {
-        private readonly IDeliveryFeeCalculator _deliveryFeeCalculator;
+        private readonly IFareCalculator _fareCalculator;
         private readonly IVehicleTypeCalculator _vehicleTypeCalculator;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IGoogleRoutesService _googleRoutesService;
         private readonly IETACalculator _etaCalculator;
         private readonly ICurrentUser _currentUser;
         public GetParcelQuoteQueryHandler(UserManager<ApplicationUser> userManager, ICurrentUser currentUser,
-            IGoogleRoutesService googleRoutesService, IDeliveryFeeCalculator deliveryFeeCalculator,
+            IGoogleRoutesService googleRoutesService, IFareCalculator fareCalculator,
             IVehicleTypeCalculator vehicleTypeCalculator, IETACalculator etaCalculator)
         {
-            _deliveryFeeCalculator = deliveryFeeCalculator;
+            _fareCalculator = fareCalculator;
             _vehicleTypeCalculator = vehicleTypeCalculator;
             _googleRoutesService = googleRoutesService;
             _etaCalculator = etaCalculator;
@@ -61,14 +61,14 @@ namespace Application.Features.Orders.Queries.GetParcelOrderQuote
             if (route is null)
                 return OrderErrors.RouteNotFound;
 
-            if (!_deliveryFeeCalculator.IsWithinDeliveryRange(route.DistanceMeters))
+            if (!_fareCalculator.IsWithinDeliveryRange(route.DistanceMeters))
                 return OrderErrors.DistanceExceeded;
 
             if (!GoogleDurationHelper.TryParse(route.Duration, out var durationSeconds))
                 return OrderErrors.InvalidRouteDuration;
 
             var (etaMin, etaMax) = _etaCalculator.Calculate(durationSeconds);
-            var shippingFee = _deliveryFeeCalculator.Calculate(route.DistanceMeters);
+            var shippingFee = _fareCalculator.CalculateDeliveryFare(route.DistanceMeters);
             var vehicleType = _vehicleTypeCalculator.Calculate(request.PackageSize, request.PackageCount);
 
             return new QuoteDto

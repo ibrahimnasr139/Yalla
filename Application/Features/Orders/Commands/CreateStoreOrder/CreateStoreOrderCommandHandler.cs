@@ -15,7 +15,7 @@ namespace Application.Features.Orders.Commands.CreateStoreOrder
         private readonly IStoreDeliveryOrderRepository _storeDeliveryOrderRepository;
         private readonly IOrderAttachmentRepository _orderAttachmentRepository;
         private readonly IOrderPaymentRepository _orderPaymentRepository;
-        private readonly IDeliveryFeeCalculator _deliveryFeeCalculator;
+        private readonly IFareCalculator _fareCalculator;
         private readonly IOrderDispatchScheduler _orderDispatchScheduler;
         private readonly IFileUploadRepository _fileUploadRepository;
         private readonly IPassengerRepository _passengerRepository;
@@ -31,7 +31,7 @@ namespace Application.Features.Orders.Commands.CreateStoreOrder
             IOrderRepository orderRepository, IStoreDeliveryOrderRepository storeDeliveryOrderRepository, IMapper mapper,
             IPassengerRepository passengerRepository, IOrderPaymentRepository orderPaymentRepository, IUnitOfWork unitOfWork,
             IStoreRepository storeRepository, IGoogleRoutesService googleRoutesService, IFileUploadRepository fileUploadRepository,
-            IDeliveryFeeCalculator deliveryFeeCalculator, IOrderAttachmentRepository orderAttachmentRepository,
+            IFareCalculator fareCalculator, IOrderAttachmentRepository orderAttachmentRepository,
             ICartRepository cartRepository, IOfferExpirationScheduler offerExpirationScheduler,
             IOrderDispatchAttemptRepository orderDispatchAttemptRepository, IOrderDispatchScheduler orderDispatchScheduler)
         {
@@ -40,7 +40,7 @@ namespace Application.Features.Orders.Commands.CreateStoreOrder
             _orderAttachmentRepository = orderAttachmentRepository;
             _orderPaymentRepository = orderPaymentRepository;
             _orderDispatchScheduler = orderDispatchScheduler;
-            _deliveryFeeCalculator = deliveryFeeCalculator;
+            _fareCalculator = fareCalculator;
             _fileUploadRepository = fileUploadRepository;
             _passengerRepository = passengerRepository;
             _googleRoutesService = googleRoutesService;
@@ -146,10 +146,10 @@ namespace Application.Features.Orders.Commands.CreateStoreOrder
             if (!GoogleDurationHelper.TryParse(routeData.Duration, out var durationSeconds))
                 return OrderErrors.InvalidRouteDuration;
 
-            if (!_deliveryFeeCalculator.IsWithinDeliveryRange(routeData.DistanceMeters))
+            if (!_fareCalculator.IsWithinDeliveryRange(routeData.DistanceMeters))
                 return OrderErrors.DeliveryOutOfRange;
 
-            var deliveryFeePiastres = _deliveryFeeCalculator.Calculate(routeData.DistanceMeters);
+            var deliveryFeePiastres = _fareCalculator.CalculateDeliveryFare(routeData.DistanceMeters);
 
             var order = _mapper.Map<Order>(request);
             order.PassengerId = passenger.Id;
