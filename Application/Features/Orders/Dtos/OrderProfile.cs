@@ -135,7 +135,14 @@ namespace Application.Features.Orders.Dtos
                         Longitude = src.DestinationLongitude
                     }
                 }))
-                .ForMember(dest => dest.Items, opt => opt.MapFrom(src => src.ServiceType == ServiceType.STORE_DELIVERY ? src.StoreDeliveryOrder!.DeliveryItems : null))
+                .ForMember(dest => dest.Items, opt => opt.MapFrom(src => src.ServiceType == ServiceType.STORE_DELIVERY ? src.StoreDeliveryOrder!.DeliveryItems
+                    .Select(item => new DeliveryItemDto
+                    {
+                        Name = item.Name,
+                        Unit = item.Unit,
+                        Quantity = item.Quantity
+                    }).ToList() : null)
+                )
                 .ForMember(dest => dest.DeliveryReceipt, opt => opt.MapFrom(src => src.ServiceType == ServiceType.STORE_DELIVERY ? src.StoreDeliveryOrder!.DeliveryReceipts
                     .Select(receipt => new DeliveryReceiptDto
                     {
@@ -163,8 +170,6 @@ namespace Application.Features.Orders.Dtos
             .ForMember(dest => dest.CanRate, opt => opt.MapFrom(src => src.Status == OrderStatus.COMPLETED))
             .ForMember(dest => dest.CanReorder, opt => opt.MapFrom(src => src.Status == OrderStatus.COMPLETED))
             .ForMember(dest => dest.Fare, opt => opt.Ignore());
-
-            CreateMap<DeliveryItem, DeliveryItemDto>();
 
             CreateMap<OrderPayment, OrderPaymentDto>();
         }
