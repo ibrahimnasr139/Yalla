@@ -9,7 +9,7 @@
         }
         public async Task CreateRideOrderAsync(RideOrder rideOrder, CancellationToken cancellationToken)
         {
-           await _context.RideOrders.AddAsync(rideOrder, cancellationToken);
+            await _context.RideOrders.AddAsync(rideOrder, cancellationToken);
         }
     }
 }
