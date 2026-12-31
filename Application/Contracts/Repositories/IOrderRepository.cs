@@ -12,5 +12,6 @@ namespace Application.Contracts.Repositories
         Task<Order?> GetOrderForDispatchRetryAsync(Guid orderId, CancellationToken cancellationToken);
         Task<OrderDto?> GetOrderDetailsAsync(Guid orderId, CancellationToken cancellationToken);
         Task<Order?> GetOrderDetailsForCaptainAsync(Guid orderId, Guid captainId, CancellationToken cancellationToken);
+        Task<Order?> GetOrderRouteForCaptainAsync(Guid orderId, Guid captainId, CancellationToken cancellationToken);
     }
 }

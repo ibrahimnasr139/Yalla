@@ -115,6 +115,12 @@ namespace Infrastructure.Repositories
             };
             return order;
         }
+        public async Task<Order?> GetOrderRouteForCaptainAsync(Guid orderId, Guid captainId, CancellationToken cancellationToken)
+        {
+            return await _context.Orders
+                .AsNoTracking()
+                .FirstOrDefaultAsync(order => order.Id == orderId && order.OrderAssignments.Any(assignment => assignment.CaptainId == captainId), cancellationToken);
+        }
 
         public async Task<Order?> GetOrderDetailsForCaptainAsync(Guid orderId, Guid captainId, CancellationToken cancellationToken)
         {

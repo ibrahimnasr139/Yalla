@@ -28,6 +28,9 @@ namespace Domain.Errors
         public static Error InvalidDestinationLocation =>
             new("Orders.InvalidDestinationLocation", "إحداثيات موقع التسليم غير صالحة.", HttpStatusCode.BadRequest);
 
+        public static Error InvalidRouteTarget =>
+            new("Orders.InvalidRouteTarget", "الوجهة المطلوبة للمسار غير صالحة.", HttpStatusCode.BadRequest);
+
         public static Error DuplicateOrder =>
             new("Orders.DuplicateOrder", "تم تقديم طلب مماثل مسبقًا.", HttpStatusCode.Conflict);
 

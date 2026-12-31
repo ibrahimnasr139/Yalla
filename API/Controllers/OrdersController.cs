@@ -6,6 +6,7 @@ using Application.Features.Orders.Commands.CreateRideOrder;
 using Application.Features.Orders.Commands.CreateStoreOrder;
 using Application.Features.Orders.Commands.RejectOrder;
 using Application.Features.Orders.Queries.GetOrder;
+using Application.Features.Orders.Queries.GetOrderRoute;
 using Application.Features.Orders.Queries.GetOrders;
 using Application.Features.Orders.Queries.GetParcelOrderQuote;
 using Application.Features.Orders.Queries.GetRideQuote;
@@ -139,6 +140,18 @@ namespace API.Controllers
         public async Task<IActionResult> GetRideQuote([FromQuery] GetQuoteQuery query, CancellationToken cancellationToken)
         {
             var result = await _mediator.Send(query, cancellationToken);
+            return result.Match<IActionResult>(
+                success => Ok(success),
+                error => StatusCode((int)error.StatusCode, new ErrorDto { Error = error.Message })
+            );
+        }
+
+
+        [Authorize(Roles = RoleConstants.CAPTAIN)]
+        [HttpGet("{orderId}/route")]
+        public async Task<IActionResult> GetOrderRoute([FromRoute] Guid orderId, [FromBody] GetOrderRouteQuery query, CancellationToken cancellationToken)
+        {
+            var result = await _mediator.Send(query with { OrderId = orderId }, cancellationToken);
             return result.Match<IActionResult>(
                 success => Ok(success),
                 error => StatusCode((int)error.StatusCode, new ErrorDto { Error = error.Message })
