@@ -12,6 +12,6 @@ namespace Application.Contracts.Repositories
         Task<IReadOnlyCollection<Guid>> GetEligibleCaptainIdsAsync(IReadOnlyCollection<Guid> captainIds, CancellationToken cancellationToken);
         Task<IReadOnlyCollection<Guid>> GetEligibleRideCaptainIdsAsync(IReadOnlyCollection<Guid> captainIds,
             VehicleType vehicleType, VehicleCategory? vehicleCategory, Gender? passengerGender, CancellationToken cancellationToken);
-        Task<List<Captain>> GetAllCaptainOnlineAsync(CancellationToken cancellationToken);
+        Task<List<Captain>> GetAvailableCaptainsForRideQuoteAsync(CancellationToken cancellationToken);
     }
 }

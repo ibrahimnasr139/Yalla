@@ -79,14 +79,17 @@ namespace Infrastructure.Repositories
                     !c.OrderCaptainOffers.Any(o => o.Status == CaptainOfferStatus.WAITING
                     || o.Status == CaptainOfferStatus.ACCEPTED));
         }
-        public async Task<List<Captain>> GetAllCaptainOnlineAsync(CancellationToken cancellationToken)
+        public async Task<List<Captain>> GetAvailableCaptainsForRideQuoteAsync(CancellationToken cancellationToken)
         {
-            var result = await _context.Captains
+            return await _context.Captains
                 .Include(c => c.Vehicle)
                 .Include(c => c.User)
-                .Where(c => c.AvailabilityStatus == AvailabilityStatus.ONLINE && c.Vehicle.VerificationStatus == VerificationStatus.VERIFIED)
+                .Where(c => c.User.IsActive && c.IsVerified && c.AvailabilityStatus == AvailabilityStatus.ONLINE &&
+                    c.Vehicle.VerificationStatus == VerificationStatus.VERIFIED &&
+                    !c.OrderAssignments.Any(assignment => assignment.Status == OrderAssignmentStatus.ASSIGNED ||
+                        assignment.Status == OrderAssignmentStatus.ARRIVED || assignment.Status == OrderAssignmentStatus.IN_PROGRESS) &&
+                    !c.OrderCaptainOffers.Any(offer => offer.Status == CaptainOfferStatus.WAITING || offer.Status == CaptainOfferStatus.ACCEPTED))
                 .ToListAsync(cancellationToken);
-            return result!;
         }
     }
 }

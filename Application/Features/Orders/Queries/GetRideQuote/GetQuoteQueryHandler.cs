@@ -50,7 +50,7 @@ namespace Application.Features.Orders.Queries.GetRideQuote
                 !(ValidLocationHelper.IsValidLocation(request.DestinationLatitude, request.DestinationLongitude)))
                 return StoreErrors.InvalidLocation;
 
-            var captains = await _captainRepository.GetAllCaptainOnlineAsync(cancellationToken);
+            var captains = await _captainRepository.GetAvailableCaptainsForRideQuoteAsync(cancellationToken);
             if (user.Gender == Gender.FEMALE)
             {
                 captains = captains.Where(c => c.Vehicle.Type == VehicleType.CAR ||
@@ -71,7 +71,9 @@ namespace Application.Features.Orders.Queries.GetRideQuote
             if (!GoogleDurationHelper.TryParse(route.Duration, out var durationSeconds))
                 return OrderErrors.InvalidRouteDuration;
 
-            var availableCategories = captains.Select(c => new { c.Vehicle.Type, c.Vehicle.VehicleCategory })
+            var availableCategories = captains
+                .Where(c => c.Vehicle.Type is VehicleType.CAR or VehicleType.MOTORCYCLE or VehicleType.SCOOTER)
+                .Select(c => new { c.Vehicle.Type, c.Vehicle.VehicleCategory })
                 .Distinct()
                 .ToList();
 
@@ -99,7 +101,6 @@ namespace Application.Features.Orders.Queries.GetRideQuote
             return new OrderQuoteDto
             {
                 ServiceType = request.ServiceType,
-                VehicleType = request.VehicleType,
                 EstimatedDistanceMeters = route.DistanceMeters,
                 EstimatedDurationSeconds = durationSeconds,
                 Route = new QuoteRouteDto
