@@ -1,7 +1,7 @@
 ﻿using Application.Contracts.Abstractions;
-using Application.Contracts.ExternalServices.Google.Places.Dtos.Common;
-using Application.Features.Captains.Dtos;
 using Application.Features.Orders.Dtos;
+using AutoMapper;
+using AutoMapper.QueryableExtensions;
 using Domain.Enums;
 
 namespace Infrastructure.Repositories
@@ -10,9 +10,11 @@ namespace Infrastructure.Repositories
     {
         private readonly IFareCalculator _fareCalculator;
         private readonly AppDbContext _context;
-        public OrderRepository(AppDbContext context, IFareCalculator fareCalculator)
+        private readonly IMapper _mapper;
+        public OrderRepository(AppDbContext context, IFareCalculator fareCalculator, IMapper mapper)
         {
             _fareCalculator = fareCalculator;
+            _mapper = mapper;
             _context = context;
         }
         public async Task CreateOrderAsync(Order order, CancellationToken cancellationToken)
@@ -87,108 +89,46 @@ namespace Infrastructure.Repositories
         public async Task<OrderDto?> GetOrderDetailsAsync(Guid orderId, CancellationToken cancellationToken)
         {
             var order = await _context.Orders
-                .Include(o => o.ParcelOrder)
-                .Include(o => o.StoreDeliveryOrder)
-                .Include(o => o.RideOrder)
-                .Include(o => o.Payments)
-                .FirstOrDefaultAsync(o => o.Id == orderId, cancellationToken);
+                .Where(o => o.Id == orderId)
+                .ProjectTo<OrderDto>(_mapper.ConfigurationProvider)
+                .FirstOrDefaultAsync(cancellationToken);
 
-            if (order == null)
+            if (order is null)
                 return null;
 
-            var fareLines = BuildFareLines(order);
+            var fareData = await _context.Orders
+                .Where(o => o.Id == orderId)
+                .Select(o => new OrderFareData
+                {
+                    ServiceType = o.ServiceType,
+                    EstimatedDistanceMeters = o.EstimatedDistanceMeters,
+                    AgreedFarePiastres = o.RideOrder != null ? (int?)o.RideOrder.AgreedFarePiastres : null,
+                    PassengerOfferedFarePiastres = o.RideOrder != null ? (int?)o.RideOrder.PassengerOfferedFarePiastres : null
+                }).FirstAsync(cancellationToken);
 
-            return new OrderDto
+            var fareLines = BuildFareLines(fareData);
+
+            order.Fare = new FareDto
             {
-                Id = order.Id,
-                OrderNumber = order.OrderNumber,
-                ServiceType = order.ServiceType,
-                Status = order.Status,
-                CreatedAt = order.CreatedAt,
-                Title = order.ServiceType switch
-                {
-                    ServiceType.PARCEL => "توصيل طلبيه",
-                    ServiceType.STORE_DELIVERY => "توصيل اوردر",
-                    ServiceType.RIDE => "مشوار",
-                    _ => "غير معرف"
-                },
-                Store = order.StoreDeliveryOrder?.StoreNameSnapshot,
-                Pickup = new PickupDto
-                {
-                    Label = order.PickupLabel,
-                    Location = new GooglePlaceLocationDto
-                    {
-                        Latitude = order.PickupLatitude,
-                        Longitude = order.PickupLongitude
-                    }
-                },
-                Destination = new PickupDto
-                {
-                    Label = order.DestinationLabel,
-                    Location = new GooglePlaceLocationDto
-                    {
-                        Latitude = order.DestinationLatitude,
-                        Longitude = order.DestinationLongitude
-                    }
-                },
-                Items = order.StoreDeliveryOrder?.DeliveryItems.Select(item => new DeliveryItemDto
-                {
-                    Name = item.Name,
-                    Unit = item.Unit,
-                    Quantity = item.Quantity,
-                }).ToList(),
-                DeliveryReceipt = order.StoreDeliveryOrder?.DeliveryReceipts.Select(receipt => new DeliveryReceiptDto
-                {
-                    Id = receipt.Id,
-                    FileUploadId = receipt.FileUploadId,
-                    AmountPiastres = receipt.AmountPiastres,
-                    Url = receipt.FileUpload.Url,
-                    PurchasedAt = receipt.PurchasedAt,
-                    UploadedAt = receipt.FileUpload.CreatedAt
-                }).FirstOrDefault(),
-                Captain = order.OrderAssignments
-                    .Select(oa => new CaptainDto
-                    {
-                        Id = oa.CaptainId,
-                        Name = $"{oa.Captain.User.FirstName} {oa.Captain.User.LastName}",
-                        Plate = oa.Captain.Vehicle.PlateNumber!,
-                        Vehicle = oa.Captain.Vehicle.Model
-                    }).FirstOrDefault(),
-                CancelReason = order.CancelReason,
-                Fare = new FareDto
-                {
-                    Lines = fareLines,
-                    TotalPiastres = fareLines.Sum(line => line.Kind == Kind.CHARGE.ToString().ToLowerInvariant()
-                        ? line.AmountPiastres
-                        : -line.AmountPiastres)
-                },
-                Payments = order.Payments.Select(p => new OrderPaymentDto
-                {
-                    AmountPiastres = p.AmountPiastres,
-                    Method = p.Method,
-                    Purpose = p.Purpose,
-                    Status = p.Status
-                }).ToList(),
-                MyRating = order.OrderRating.Stars,
-                CanRate = order.Status == OrderStatus.COMPLETED,
-                CanReorder = order.Status == OrderStatus.COMPLETED
+                Lines = fareLines,
+                TotalPiastres = fareLines.Sum(line => line.Kind == Kind.CHARGE.ToString().ToLowerInvariant() ? line.AmountPiastres : -line.AmountPiastres)
             };
+            return order;
         }
-        private List<LineDto> BuildFareLines(Order order)
+
+
+        private List<LineDto> BuildFareLines(OrderFareData order)
         {
             return order.ServiceType switch
             {
-                ServiceType.RIDE when order.RideOrder is not null =>
+                ServiceType.RIDE =>
                 [
                     new LineDto
                     {
                         Label = "حق المشوار",
-                        AmountPiastres = order.RideOrder.AgreedFarePiastres
-                            ?? order.RideOrder.PassengerOfferedFarePiastres,
-                        Kind = Kind.CHARGE.ToString().ToLowerInvariant()
+                        AmountPiastres = order.AgreedFarePiastres?? order.PassengerOfferedFarePiastres?? 0,                        Kind = Kind.CHARGE.ToString().ToLowerInvariant()
                     }
                 ],
-
                 ServiceType.PARCEL or ServiceType.STORE_DELIVERY =>
                 [
                     new LineDto
@@ -198,8 +138,15 @@ namespace Infrastructure.Repositories
                         Kind = Kind.CHARGE.ToString().ToLowerInvariant()
                     }
                 ],
-                _ => throw new InvalidOperationException($"Cannot build fare for order {order.Id} with service type {order.ServiceType}.")
+                _ => throw new InvalidOperationException($"Cannot build fare for service type {order.ServiceType}.")
             };
+        }
+        private sealed class OrderFareData
+        {
+            public ServiceType ServiceType { get; init; }
+            public int EstimatedDistanceMeters { get; init; }
+            public int? AgreedFarePiastres { get; init; }
+            public int? PassengerOfferedFarePiastres { get; init; }
         }
     }
 }

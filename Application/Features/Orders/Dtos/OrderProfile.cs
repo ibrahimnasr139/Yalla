@@ -112,6 +112,61 @@ namespace Application.Features.Orders.Dtos
 
             CreateMap<ParcelOrder, OfferDetailsDto>()
                 .ForMember(d => d.Description, opt => opt.MapFrom(s => s.PackageDescription));
+
+            CreateMap<Order, OrderDto>()
+                .ForMember(dest => dest.Title, opt => opt.MapFrom(src => src.ServiceType == ServiceType.PARCEL ? "توصيل طلبيه" :
+                    src.ServiceType == ServiceType.STORE_DELIVERY ? "توصيل اوردر" : src.ServiceType == ServiceType.RIDE ? "مشوار" : "غير معرف"))
+                .ForMember(dest => dest.Store, opt => opt.MapFrom(src => src.ServiceType == ServiceType.STORE_DELIVERY ? src.StoreDeliveryOrder!.StoreNameSnapshot : null))
+                .ForMember(dest => dest.Pickup, opt => opt.MapFrom(src => new PickupDto
+                {
+                    Label = src.PickupLabel,
+                    Location = new GooglePlaceLocationDto
+                    {
+                        Latitude = src.PickupLatitude,
+                        Longitude = src.PickupLongitude
+                    }
+                }))
+                .ForMember(dest => dest.Destination, opt => opt.MapFrom(src => new PickupDto
+                {
+                    Label = src.DestinationLabel,
+                    Location = new GooglePlaceLocationDto
+                    {
+                        Latitude = src.DestinationLatitude,
+                        Longitude = src.DestinationLongitude
+                    }
+                }))
+                .ForMember(dest => dest.Items, opt => opt.MapFrom(src => src.ServiceType == ServiceType.STORE_DELIVERY ? src.StoreDeliveryOrder!.DeliveryItems : null))
+                .ForMember(dest => dest.DeliveryReceipt, opt => opt.MapFrom(src => src.ServiceType == ServiceType.STORE_DELIVERY ? src.StoreDeliveryOrder!.DeliveryReceipts
+                    .Select(receipt => new DeliveryReceiptDto
+                    {
+                        Id = receipt.Id,
+                        FileUploadId = receipt.FileUploadId,
+                        AmountPiastres = receipt.AmountPiastres,
+                        Url = receipt.FileUpload.Url,
+                        PurchasedAt = receipt.PurchasedAt,
+                        UploadedAt = receipt.FileUpload.CreatedAt
+                    })
+                    .FirstOrDefault() : null)
+                )
+
+               .ForMember(dest => dest.Captain, opt => opt.MapFrom(src => src.OrderAssignments
+                    .Select(oa => new CaptainDto
+                    {
+                        Id = oa.CaptainId,
+                        Name = $"{oa.Captain.User.FirstName} {oa.Captain.User.LastName}",
+                        Plate = oa.Captain.Vehicle.PlateNumber!,
+                        Vehicle = oa.Captain.Vehicle.Model
+                    }).FirstOrDefault())
+               )
+            .ForMember(dest => dest.Payments, opt => opt.MapFrom(src => src.Payments))
+            .ForMember(dest => dest.MyRating, opt => opt.MapFrom(src => src.OrderRating != null ? src.OrderRating.Stars : 0))
+            .ForMember(dest => dest.CanRate, opt => opt.MapFrom(src => src.Status == OrderStatus.COMPLETED))
+            .ForMember(dest => dest.CanReorder, opt => opt.MapFrom(src => src.Status == OrderStatus.COMPLETED))
+            .ForMember(dest => dest.Fare, opt => opt.Ignore());
+
+            CreateMap<DeliveryItem, DeliveryItemDto>();
+
+            CreateMap<OrderPayment, OrderPaymentDto>();
         }
     }
 }
