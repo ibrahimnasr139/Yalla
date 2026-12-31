@@ -116,6 +116,27 @@ namespace Infrastructure.Repositories
             return order;
         }
 
+        public async Task<Order?> GetOrderDetailsForCaptainAsync(Guid orderId, Guid captainId, CancellationToken cancellationToken)
+        {
+            return await _context.Orders
+                .AsNoTracking()
+                .Where(order => order.Id == orderId && order.OrderAssignments.Any(assignment => assignment.CaptainId == captainId))
+                .Include(order => order.Passenger)
+                    .ThenInclude(passenger => passenger.User)
+                .Include(order => order.ParcelOrder)
+                .Include(order => order.StoreDeliveryOrder)
+                    .ThenInclude(storeOrder => storeOrder!.DeliveryItems)
+                .Include(order => order.StoreDeliveryOrder)
+                    .ThenInclude(storeOrder => storeOrder!.DeliveryReceipts)
+                .Include(order => order.RideOrder)
+                .Include(order => order.OrderFinancial)
+                .Include(order => order.OrderRating)
+                .Include(order => order.Payments)
+                .Include(order => order.OrderAssignments.Where(assignment => assignment.CaptainId == captainId))
+                    .ThenInclude(assignment => assignment.AcceptedOffer)
+                .AsSplitQuery()
+                .FirstOrDefaultAsync(cancellationToken);
+        }
 
         private List<LineDto> BuildFareLines(OrderFareData order)
         {
