@@ -13,5 +13,7 @@ namespace Application.Contracts.Repositories
         Task<OrderDto?> GetOrderDetailsAsync(Guid orderId, CancellationToken cancellationToken);
         Task<Order?> GetOrderDetailsForCaptainAsync(Guid orderId, Guid captainId, CancellationToken cancellationToken);
         Task<Order?> GetOrderRouteForCaptainAsync(Guid orderId, Guid captainId, CancellationToken cancellationToken);
+        Task<bool> IsPassengerOrderAsync(Guid orderId, Guid passengerId, CancellationToken cancellationToken);
+        Task<bool> IsCaptainAssignedToOrderAsync(Guid orderId, Guid captainId, CancellationToken cancellationToken);
     }
 }

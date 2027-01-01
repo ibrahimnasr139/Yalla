@@ -11,10 +11,6 @@
         public string? ImageUrl { get; set; }
         public bool? IsOpen { get; set; }
         public string? Badge { get; set; }
-        public int? DistanceMeters { get; set; }
-        public int? EtaMin { get; set; }
-        public int? EtaMax { get; set; }
-        public decimal DeliveryFee { get; set; }
-        public bool FreeDelivery { get; set; }
+        public double? DistanceMeters { get; set; }
     }
 }

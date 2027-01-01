@@ -121,7 +121,15 @@ namespace Infrastructure.Repositories
                 .AsNoTracking()
                 .FirstOrDefaultAsync(order => order.Id == orderId && order.OrderAssignments.Any(assignment => assignment.CaptainId == captainId), cancellationToken);
         }
-
+        public async Task<bool> IsPassengerOrderAsync(Guid orderId, Guid passengerId, CancellationToken cancellationToken)
+        {
+            return await _context.Orders
+                .AnyAsync(order => order.Id == orderId && order.PassengerId == passengerId, cancellationToken);
+        }
+        public async Task<bool> IsCaptainAssignedToOrderAsync(Guid orderId, Guid captainId, CancellationToken cancellationToken)
+        {
+            return await _context.Orders.AnyAsync(order => order.Id == orderId && order.OrderAssignments.Any(assignment => assignment.CaptainId == captainId), cancellationToken);
+        }
         public async Task<Order?> GetOrderDetailsForCaptainAsync(Guid orderId, Guid captainId, CancellationToken cancellationToken)
         {
             return await _context.Orders

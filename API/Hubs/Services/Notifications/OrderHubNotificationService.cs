@@ -13,7 +13,7 @@ namespace API.Hubs.Services.Notifications
         }
         public async Task SendNewOrderRequestAsync(Guid captainId, OpenOfferDto offer, CancellationToken cancellationToken)
         {
-            var groupName = $"captain:{captainId}";
+            var groupName = OrderHubGroups.Captain(captainId);
             await _hubContext.Clients.Group(groupName).SendAsync("NewOrderRequest", offer, cancellationToken);
         }
     }
